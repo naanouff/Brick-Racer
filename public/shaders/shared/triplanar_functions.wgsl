@@ -33,10 +33,16 @@ fn triplanar_sample(
   // (Ajouter un epsilon pour éviter la division par zéro sur les normales nulles)
   weights = weights / (weights.x + weights.y + weights.z + 0.0001);
 
-  // 3. Calculer les coordonnées UV pour chaque projection
-  let uv_y = pos.xz; // Projection Y (Top/Bottom) utilise les coords XZ
-  let uv_x = pos.zy; // Projection X (Left/Right) utilise les coords ZY
-  let uv_z = pos.xy; // Projection Z (Front/Back) utilise les coords XY
+  // 3. UV par plan. Sans flip, les faces −X/−Y/+Z miroirent la texture (labels debugTex).
+  // Convention Ben Golus / Catlike : inverser U selon le signe de la normale.
+  // Sol (+Y) : +U → +X, +V → +Z.
+  let axis_sign = sign(norm);
+  var uv_y = pos.xz; // Y (Top/Bottom)
+  var uv_x = pos.zy; // X (Left/Right)
+  var uv_z = pos.xy; // Z (Front/Back)
+  uv_y.x *= axis_sign.y;
+  uv_x.x *= axis_sign.x;
+  uv_z.x *= -axis_sign.z;
 
   // 4. Échantillonner les textures
   // Note : texTop est utilisée pour la projection Y

@@ -38,11 +38,13 @@ import {
 } from '../../racer/levels/brickLab/brickLabCamera';
 import {
   applyMcpCommand,
+  clearEditorDraft,
   createEmptyEditorState,
   editorStateToManual,
   findOpAtCell,
   findTopOpAtStud,
   isValidManualStem,
+  loadEditorDraft,
   manualToEditorState,
   mcpCommandNeedsSceneSync,
   moveEditorBrick,
@@ -51,6 +53,7 @@ import {
   removeEditorBrick,
   rotateEditorBrush,
   rotateSelectedBrick,
+  saveEditorDraft,
   screenToStudHit,
   stackHeightUnder,
   undoEditor,
@@ -58,6 +61,7 @@ import {
   type EditorState,
   type EditorTool,
 } from '../../racer/levels/brickLab/editor';
+import { setEditingManualStem } from '../../racer/hub/brick/manuals/registry';
 
 import {
   Focus,
@@ -120,8 +124,8 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       onSelectBrickLabView,
       onStats,
     } = props;
-    const [state, setState] = useState<EditorState>(() =>
-      createEmptyEditorState('untitled', 'Nouvelle structure')
+    const [state, setState] = useState<EditorState>(
+      () => loadEditorDraft() ?? createEmptyEditorState('untitled', 'Nouvelle structure')
     );
     const [msg, setMsg] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -134,6 +138,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     const [hostsReady, setHostsReady] = useState(0);
     const stateRef = useRef(state);
     stateRef.current = state;
+    const draftRestoredRef = useRef(state.ops.length > 0 || state.stem !== 'untitled');
     const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const dragOpIdRef = useRef<string | null>(null);
     const dragMovedRef = useRef(false);
@@ -149,6 +154,16 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       for (const part of readStaging()) {
         registerPartRuntime(part);
       }
+    }, []);
+
+    /** ED4 — keep draft + editing stem so save/HMR does not wipe the session. */
+    useEffect(() => {
+      saveEditorDraft(state);
+      setEditingManualStem(state.stem);
+    }, [state]);
+
+    useEffect(() => {
+      return () => setEditingManualStem(null);
     }, []);
 
     const onStatsRef = useRef(onStats);
@@ -198,11 +213,20 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     commitRef.current = commit;
 
     const onNew = useCallback((): void => {
+      clearEditorDraft();
+      setEditingManualStem(null);
       const next = createEmptyEditorState('untitled', 'Nouvelle structure');
       setState(next);
       syncScene(next);
       setMsg('Nouvelle structure');
     }, [syncScene]);
+
+    /** After remount, push restored draft back into the 3D scene. */
+    useEffect(() => {
+      if (!host || !draftRestoredRef.current) return;
+      draftRestoredRef.current = false;
+      syncScene(stateRef.current);
+    }, [host, syncScene]);
 
     const writeStructure = useCallback(async (stemRaw: string): Promise<boolean> => {
       const stem = stemRaw.trim().toLowerCase();

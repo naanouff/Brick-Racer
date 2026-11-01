@@ -30,6 +30,13 @@ export {
   manualToEditorState,
   validateEditorManual,
 } from './editorIo';
+export {
+  BRICK_LAB_EDITOR_DRAFT_KEY,
+  clearEditorDraft,
+  loadEditorDraft,
+  saveEditorDraft,
+  type DraftStorage,
+} from './editorDraft';
 export { screenToStudHit, type StudHit } from './editorRay';
 export {
   applyMcpCommand,

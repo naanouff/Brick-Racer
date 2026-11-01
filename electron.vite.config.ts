@@ -68,7 +68,9 @@ export default defineConfig({
         allow: fsAllow,
       },
       watch: {
-        ignored: ['**/tmp/**'],
+        // ED4: IPC save writes manuals/*.manual.json; eager registry glob must not
+        // HMR-remount brick-lab (that wiped the live editor to empty untitled).
+        ignored: ['**/tmp/**', '**/hub/brick/manuals/**/*.manual.json'],
       },
     },
   },

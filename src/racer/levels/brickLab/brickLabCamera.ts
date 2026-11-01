@@ -44,21 +44,38 @@ export function brickLabViewLabel(view: BrickLabView): string {
   }
 }
 
-function orbital(engine: Engine): OrbitalCameraController | null {
-  engine.setGameViewCameraPreference('orbital');
+function orbital(
+  engine: Engine,
+  opts?: { claimPreference?: boolean }
+): OrbitalCameraController | null {
+  // claimPreference defaults true for view snaps; false when only clearing LMB mode
+  // so unmounting brick-lab cannot overwrite race/city chase preference.
+  if (opts?.claimPreference !== false) {
+    engine.setGameViewCameraPreference('orbital');
+  }
   const active = engine.cameraControllerManager.getActiveController();
   return active instanceof OrbitalCameraController ? active : null;
 }
 
+/** True when tool mode must bind the orbital game-view preference. */
+export function brickLabMouseModeClaimsOrbital(
+  mode: 'rotate' | 'pan' | null
+): boolean {
+  return mode === 'rotate' || mode === 'pan';
+}
+
 /**
  * LT2 — left-mouse camera mode for brick-lab tools.
- * `null` locks the view so brush / select own the left button.
+ * `null` locks the view so brush / select own the left button — does **not**
+ * force `orbital` preference (leaving the lab must keep chase on race/city).
  */
 export function setBrickLabLeftMouseMode(
   engine: Engine,
   mode: 'rotate' | 'pan' | null
 ): boolean {
-  const ctrl = orbital(engine);
+  const ctrl = orbital(engine, {
+    claimPreference: brickLabMouseModeClaimsOrbital(mode),
+  });
   if (!ctrl) return false;
   ctrl.leftMouseMode = mode;
   return true;
