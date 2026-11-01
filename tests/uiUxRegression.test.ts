@@ -261,6 +261,82 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
       /\.br-atelier\.is-rail-collapsed\s*\{[^}]*--rail-w\s*:\s*56px/,
     );
   });
+
+  it('brick-lab hierarchy + collapsible panels (HV5/HV6)', () => {
+    const css = read(ATELIER_CSS);
+    const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
+    const hierarchy = read(
+      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickHierarchyPanel.tsx'),
+    );
+    const mock = read(ATELIER_HTML);
+
+    expect(css).toMatch(/\.br-atelier-tree\b/);
+    expect(css).toMatch(/is-tree-collapsed/);
+    expect(css).toMatch(/is-drawer-collapsed/);
+    expect(css).toMatch(
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*padding:\s*0/,
+    );
+    const collapsedHead = css.match(
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree__head[\s\S]*?\{([^}]*)\}/,
+    );
+    expect(collapsedHead, 'collapsed head rule').toBeTruthy();
+    expect(collapsedHead![1]).not.toMatch(/transform/);
+    const menuZ = css.match(/\.br-atelier-menubar\s*\{[^}]*z-index:\s*(\d+)/);
+    const stripZ = css.match(
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*z-index:\s*(\d+)/,
+    );
+    expect(menuZ, 'menubar z-index').toBeTruthy();
+    expect(stripZ, 'collapsed strip z-index').toBeTruthy();
+    expect(Number(menuZ![1])).toBeGreaterThan(Number(stripZ![1]));
+    expect(css).toMatch(
+      /\.br-atelier\.is-brick-lab\s*\{[^}]*grid-template-columns:\s*var\(--rail-w\)\s+var\(--tree-w\)/,
+    );
+    expect(shell).toContain('br-atelier-tree');
+    expect(shell).toContain("e.key === '['");
+    expect(shell).toContain("e.key === ']'");
+    expect(shell).toContain('br.brickLab.panels');
+    expect(hierarchy).toContain('role="tree"');
+    expect(hierarchy).toContain('treeitem');
+    expect(mock).toContain('id="hierarchy-tree"');
+    expect(mock).toContain('is-brick-lab');
+    expect(mock).toMatch(/e\.key === "\["/);
+  });
+
+  it('brick-lab prefab tabs (PF4/PF5/PF6)', () => {
+    const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
+    const main = read(join(ROOT, 'src', 'renderer', 'main.tsx'));
+    const prefab = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickPrefabPanel.tsx'));
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const mock = read(ATELIER_HTML);
+    const css = read(ATELIER_CSS);
+
+    expect(shell).toContain('role="tablist"');
+    expect(shell).toContain('role="tab"');
+    expect(shell).toContain('drawerTab');
+    expect(shell).toContain("drawerTab === 'prefab'");
+    expect(shell).toContain('brickPrefabHost');
+    expect(main).toContain('brickPrefabHostRef');
+    expect(main).toContain('br-brick-prefab-host');
+    expect(main).toContain('prefabHost={brickPrefabHostRef}');
+    expect(prefab).toContain('Pinceau');
+    expect(prefab).toContain('Modifier');
+    expect(prefab).toContain('PREFAB_CATEGORIES');
+    expect(prefab).toContain('br-catalog__list');
+    expect(prefab).toContain('br-catalog__grid');
+    expect(prefab).toContain('br-catalog__row-thumb');
+    expect(prefab).toContain("useState<ViewMode>('list')");
+    expect(prefab).toContain('brickManualOverlayUrl');
+    expect(build).toContain('placeEditorPrefab');
+    expect(build).toContain('saveAsPrefab');
+    expect(css).toMatch(/\.br-atelier-drawer-tab\b/);
+    expect(css).toMatch(/\.br-atelier-prefab\b/);
+    expect(css).toMatch(/\.br-atelier-drawer__pane\s*\{[^}]*min-height:\s*0/);
+    expect(css).toMatch(/\.br-atelier-drawer__pane\[hidden\]\s*\{[^}]*display:\s*none/);
+    expect(shell).toContain('br-atelier-drawer__pane');
+    expect(mock).toContain('role="tablist"');
+    expect(mock).toContain('data-drawer-tab="prefab"');
+    expect(mock).toContain('id="panel-prefab"');
+  });
 });
 
 describe('UI/UX anti-patterns', () => {

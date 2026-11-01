@@ -99,10 +99,17 @@ function App(): ReactElement {
   const brickBuildRef = useRef<BrickLabBuildHandle | null>(null);
   const brickToolbarHostRef = useRef<HTMLDivElement | null>(null);
   const brickCatalogHostRef = useRef<HTMLDivElement | null>(null);
+  const brickPrefabHostRef = useRef<HTMLDivElement | null>(null);
+  const brickHierarchyHostRef = useRef<HTMLDivElement | null>(null);
   const [brickHostsReady, setBrickHostsReady] = useState(false);
 
   const markBrickHosts = (): void => {
-    if (brickToolbarHostRef.current && brickCatalogHostRef.current) {
+    if (
+      brickToolbarHostRef.current &&
+      brickCatalogHostRef.current &&
+      brickPrefabHostRef.current &&
+      brickHierarchyHostRef.current
+    ) {
       setBrickHostsReady(true);
     }
   };
@@ -328,6 +335,28 @@ function App(): ReactElement {
               />
             ) : null
           }
+          brickPrefabHost={
+            levelId === 'brick-lab' ? (
+              <div
+                className="br-brick-prefab-host"
+                ref={(el) => {
+                  brickPrefabHostRef.current = el;
+                  markBrickHosts();
+                }}
+              />
+            ) : null
+          }
+          brickHierarchyHost={
+            levelId === 'brick-lab' ? (
+              <div
+                className="br-atelier-tree__host"
+                ref={(el) => {
+                  brickHierarchyHostRef.current = el;
+                  markBrickHosts();
+                }}
+              />
+            ) : null
+          }
           brickBuildSlot={
             levelId === 'brick-lab' && brickHostsReady ? (
               <BrickLabBuildPanel
@@ -336,6 +365,8 @@ function App(): ReactElement {
                 canvas={canvasRef.current}
                 toolbarHost={brickToolbarHostRef}
                 catalogHost={brickCatalogHostRef}
+                prefabHost={brickPrefabHostRef}
+                hierarchyHost={brickHierarchyHostRef}
                 brickLabView={brickLabView}
                 onSelectBrickLabView={onSelectBrickLabView}
                 onStats={(line) => {

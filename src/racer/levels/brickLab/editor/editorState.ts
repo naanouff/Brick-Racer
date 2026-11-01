@@ -3,17 +3,37 @@
  * @description In-memory brick-lab editor ops + occupancy (ED4).
  */
 
-import { cellKey, rotatedFootprint, type RotDeg } from '../../../hub/brick/manual/partFootprint';
-import type { ManualBrickOp } from '../../../hub/brick/manual/manualSchema';
+import { isBrickColorId, isBrickPartId } from '../../../hub/brick/brickCatalog';
+import {
+  flattenManualOps,
+  type BrickManual,
+  type BrickManualPrefabMeta,
+  type ManualBrickOp,
+} from '../../../hub/brick/manual/manualSchema';
+import {
+  cellKey,
+  isRotDeg,
+  rotatedFootprint,
+  type RotDeg,
+} from '../../../hub/brick/manual/partFootprint';
 
-export type EditorBrickOp = ManualBrickOp & { id: string };
+export type EditorBrickOp = ManualBrickOp & { id: string; stepId: string };
 
 /** brush/select edit; orbit/pan navigate (LT2). */
 export type EditorTool = 'brush' | 'select' | 'orbit' | 'pan';
 
+/** Construction hierarchy node (mirrors ManualStep / substeps). */
+export type EditorStepNode = {
+  id: string;
+  title: string;
+  children: EditorStepNode[];
+};
+
 export type EditorState = {
   stem: string;
   title: string;
+  /** Top-level construction steps (substeps in `children`). */
+  steps: EditorStepNode[];
   ops: EditorBrickOp[];
   tool: EditorTool;
   /** Selected op id in select tool (null = none). */
@@ -24,20 +44,59 @@ export type EditorState = {
   rot: RotDeg;
   partId: string;
   colorId: string;
+  /** When set with tool=brush, place this prefab stem instead of a single part. */
+  brushPrefabStem: string | null;
+  /** Optional prefab meta written on save (PF7). */
+  prefab?: BrickManualPrefabMeta;
   undo: EditorBrickOp[][];
   redo: EditorBrickOp[][];
 };
 
+export type PrefabPlaceConflict = {
+  index: number;
+  reason: string;
+  cell?: [number, number, number];
+};
+
+export type PlacePrefabResult = {
+  ok: boolean;
+  stepId?: string;
+  placed: { index: number; id: string }[];
+  rejected: PrefabPlaceConflict[];
+  dryRun: boolean;
+  error?: string;
+};
+
 let nextOpId = 1;
+let nextStepId = 1;
 
 export function createEditorOpId(): string {
   return `op${nextOpId++}`;
+}
+
+export function createEditorStepId(): string {
+  return `step${nextStepId++}`;
+}
+
+export function createDefaultEditorStep(
+  title = '1 — construction'
+): EditorStepNode {
+  return { id: createEditorStepId(), title, children: [] };
+}
+
+/** Last top-level step id; creates the default step if the tree is empty. */
+export function ensureActiveStepId(state: EditorState): string {
+  if (state.steps.length === 0) {
+    state.steps.push(createDefaultEditorStep());
+  }
+  return state.steps[state.steps.length - 1]!.id;
 }
 
 export function createEmptyEditorState(stem = 'untitled', title = 'Nouveau décor'): EditorState {
   return {
     stem,
     title,
+    steps: [createDefaultEditorStep()],
     ops: [],
     tool: 'brush',
     selectedOpId: null,
@@ -46,6 +105,7 @@ export function createEmptyEditorState(stem = 'untitled', title = 'Nouveau déco
     rot: 0,
     partId: '3005',
     colorId: 'gray',
+    brushPrefabStem: null,
     undo: [],
     redo: [],
   };
@@ -209,6 +269,7 @@ export function placeEditorBrick(
   pushUndo(state);
   const op: EditorBrickOp = {
     id: createEditorOpId(),
+    stepId: ensureActiveStepId(state),
     op: 'brick',
     part: state.partId as ManualBrickOp['part'],
     color: state.colorId as ManualBrickOp['color'],
@@ -249,4 +310,115 @@ export function rotateEditorBrush(state: EditorState): RotDeg {
   const i = order.indexOf(state.rot);
   state.rot = order[(i + 1) % order.length]!;
   return state.rot;
+}
+
+/**
+ * Place a prefab assembly as one sub-step under the active top-level step (PF3).
+ * All-or-nothing: any collision / invalid brick → no mutation (except dryRun probe).
+ */
+export function placeEditorPrefab(
+  state: EditorState,
+  manual: Pick<BrickManual, 'steps' | 'title'>,
+  at: readonly [number, number, number],
+  title?: string,
+  dryRun = false
+): PlacePrefabResult {
+  const [ox, oy, oz] = at;
+  const specs: Array<{
+    part: string;
+    color: string;
+    at: [number, number, number];
+    rot: RotDeg;
+  }> = [];
+  for (const op of flattenManualOps(manual)) {
+    if (op.op !== 'brick') continue;
+    specs.push({
+      part: op.part,
+      color: op.color,
+      at: [op.at[0] + ox, op.at[1] + oy, op.at[2] + oz],
+      rot: ((op.rot ?? 0) as RotDeg),
+    });
+  }
+  if (specs.length === 0) {
+    return { ok: false, placed: [], rejected: [], dryRun, error: 'assemblage vide' };
+  }
+
+  const occ = buildOccupancy(state.ops);
+  const rejected: PrefabPlaceConflict[] = [];
+
+  for (let i = 0; i < specs.length; i++) {
+    const b = specs[i]!;
+    if (!isBrickPartId(b.part)) {
+      rejected.push({ index: i, reason: `pièce inconnue: ${b.part}` });
+      continue;
+    }
+    if (!isBrickColorId(b.color)) {
+      rejected.push({ index: i, reason: `couleur inconnue: ${b.color}` });
+      continue;
+    }
+    if (!isRotDeg(b.rot)) {
+      rejected.push({ index: i, reason: `rot invalide: ${String(b.rot)}` });
+      continue;
+    }
+    const [sx, py, sz] = b.at;
+    if (footprintCollides(occ, b.part, sx, py, sz, b.rot)) {
+      rejected.push({ index: i, reason: 'collision', cell: [sx, py, sz] });
+      continue;
+    }
+    // Reserve cells for subsequent bricks in this assembly.
+    const [fx, fy, fz] = rotatedFootprint(b.part, b.rot);
+    for (let x = 0; x < fx; x++) {
+      for (let y = 0; y < fy; y++) {
+        for (let z = 0; z < fz; z++) {
+          occ.add(cellKey(sx + x, py + y, sz + z));
+        }
+      }
+    }
+  }
+
+  if (rejected.length > 0) {
+    return {
+      ok: false,
+      placed: [],
+      rejected,
+      dryRun,
+      error: 'collision',
+    };
+  }
+
+  if (dryRun) {
+    return {
+      ok: true,
+      placed: specs.map((_, i) => ({ index: i, id: `dry${i}` })),
+      rejected: [],
+      dryRun: true,
+    };
+  }
+
+  pushUndo(state);
+  const parentId = ensureActiveStepId(state);
+  const parent = state.steps.find((s) => s.id === parentId);
+  const stepId = createEditorStepId();
+  const label = `Prefab · ${(title ?? manual.title ?? 'assemblage').trim() || 'assemblage'}`;
+  if (parent) {
+    parent.children.push({ id: stepId, title: label, children: [] });
+  }
+
+  const placed: { index: number; id: string }[] = [];
+  for (let i = 0; i < specs.length; i++) {
+    const b = specs[i]!;
+    const op: EditorBrickOp = {
+      id: createEditorOpId(),
+      stepId,
+      op: 'brick',
+      part: b.part as ManualBrickOp['part'],
+      color: b.color as ManualBrickOp['color'],
+      at: [b.at[0], b.at[1], b.at[2]],
+      ...(b.rot !== 0 ? { rot: b.rot } : {}),
+    };
+    state.ops.push(op);
+    placed.push({ index: i, id: op.id });
+  }
+
+  return { ok: true, stepId, placed, rejected: [], dryRun: false };
 }

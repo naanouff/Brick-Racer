@@ -194,7 +194,9 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
     if (!el) return;
     const apply = (): void => {
       const h = Math.floor(el.clientHeight);
-      if (h > 0) setListH(h);
+      // Unbounded flex (pane missing min-height) reports the full virtual
+      // spacer and would mount every master row (~33k) → ~1 fps.
+      if (h > 0 && h <= 2400) setListH(h);
     };
     apply();
     if (typeof ResizeObserver === 'undefined') return;

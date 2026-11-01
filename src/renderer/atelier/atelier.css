@@ -51,6 +51,16 @@
   --menubar-h: 2.15rem;
   /* Rail width follows default / .is-rail-collapsed only — never force 56px here. */
   --drawer-w: min(26rem, 46vw);
+  --tree-w: min(18rem, 28vw);
+  grid-template-columns: var(--rail-w) var(--tree-w) minmax(0, 1fr) var(--drawer-w);
+}
+
+.br-atelier.is-brick-lab.is-tree-collapsed {
+  --tree-w: 2.25rem;
+}
+
+.br-atelier.is-brick-lab.is-drawer-collapsed {
+  --drawer-w: 2.25rem;
 }
 
 .br-atelier-menubar {
@@ -59,7 +69,9 @@
   display: flex;
   align-items: center;
   pointer-events: auto;
-  z-index: 5;
+  /* Above rails / collapsed strips (z-index 6) so the Fichier dropdown is not covered. */
+  z-index: 30;
+  overflow: visible;
   padding: 0 0.35rem;
   background: var(--br-paper);
   border-bottom: var(--br-border) solid var(--br-ink);
@@ -84,6 +96,18 @@
   margin-top: 0.55rem;
   pointer-events: auto;
   max-width: min(52rem, calc(100% - 1.5rem));
+}
+
+.br-atelier.is-brick-lab .br-atelier-toolbar-host {
+  grid-column: 3;
+}
+
+.br-atelier.is-brick-lab .br-atelier-drawer {
+  grid-column: 4;
+}
+
+.br-atelier.is-brick-lab .br-atelier-status {
+  grid-column: 3 / 5;
 }
 
 .br-brick-toolbar {
@@ -144,6 +168,14 @@
   min-height: 0;
 }
 
+.br-brick-prefab-host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  flex: 1 1 auto;
+}
+
 .br-brick-catalog-host {
   display: flex;
   flex-direction: column;
@@ -159,13 +191,364 @@
 }
 
 .br-atelier-rail,
+.br-atelier-tree,
 .br-atelier-drawer,
 .br-atelier-status,
 .br-atelier-menubar,
 .br-atelier-toolbar-host,
 .br-atelier-rail button,
+.br-atelier-tree button,
 .br-atelier-drawer button {
   pointer-events: auto;
+}
+
+/* —— Hierarchy tree (brick-lab, HV5) —— */
+.br-atelier-tree {
+  display: none;
+  grid-column: 2;
+  grid-row: 2;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--br-paper);
+  border-right: var(--br-border) solid var(--br-ink);
+  overflow: hidden;
+}
+
+.br-atelier.is-brick-lab .br-atelier-tree {
+  display: flex;
+}
+
+.br-atelier-tree__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 2px solid rgb(26 21 32 / 14%);
+  flex-shrink: 0;
+}
+
+.br-atelier-tree__title {
+  margin: 0;
+  font-family: var(--br-font-display);
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.br-atelier-panel-tab {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 2px solid var(--br-ink);
+  border-radius: var(--br-radius);
+  background: var(--br-paper);
+  color: var(--br-ink);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.br-atelier-panel-tab:hover {
+  background: var(--br-stud-yellow);
+}
+
+.br-atelier.is-tree-collapsed .br-atelier-tree__body,
+.br-atelier.is-drawer-collapsed .br-atelier-drawer__body {
+  display: none;
+}
+
+/* Collapsed strip must stay clickable: no extra padding, no transform
+   (a rotate moves the painted button off the hit box inside a 2rem track). */
+.br-atelier.is-tree-collapsed .br-atelier-tree,
+.br-atelier.is-drawer-collapsed .br-atelier-drawer {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  z-index: 6;
+}
+
+.br-atelier.is-tree-collapsed .br-atelier-tree__head,
+.br-atelier.is-drawer-collapsed .br-atelier-drawer__head {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.55rem 0;
+  border-bottom: none;
+  cursor: pointer;
+}
+
+.br-atelier.is-tree-collapsed .br-atelier-tree__title,
+.br-atelier.is-drawer-collapsed .br-atelier-drawer__title {
+  writing-mode: vertical-rl;
+}
+
+.br-atelier.is-tree-collapsed .br-atelier-panel-tab,
+.br-atelier.is-drawer-collapsed .br-atelier-panel-tab {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+}
+
+.br-atelier-tree__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.br-atelier-tree__host {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.br-atelier-tree__panel,
+.br-atelier-tree__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.br-atelier-tree__scroll {
+  padding: 0.35rem 0.25rem 0.75rem;
+}
+
+.br-atelier-tree__item {
+  --depth: 0;
+}
+
+.br-atelier-tree__row {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.22rem 0.3rem 0.22rem calc(0.3rem + var(--depth) * 0.7rem);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.78rem;
+}
+
+.br-atelier-tree__item.is-selected > .br-atelier-tree__row,
+.br-atelier-tree__item.is-brick.is-selected > .br-atelier-tree__row {
+  background: var(--br-stud-yellow);
+  outline: 2px solid var(--br-ink);
+}
+
+.br-atelier-tree__item.is-manual > .br-atelier-tree__row {
+  font-family: var(--br-font-display);
+  font-weight: 650;
+}
+
+.br-atelier-tree__chevron,
+.br-atelier-tree__chevron-spacer {
+  flex: 0 0 1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.br-atelier-tree__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.br-atelier-tree__badge {
+  flex-shrink: 0;
+  min-width: 1.25rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 999px;
+  background: rgb(26 21 32 / 10%);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.br-atelier-bom {
+  list-style: none;
+  margin: 0 0 0.25rem;
+  padding: 0.15rem 0.3rem 0.25rem calc(1.4rem + var(--depth, 0) * 0.7rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.br-atelier-bom__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid rgb(26 21 32 / 18%);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 55%);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.br-atelier-bom__qty {
+  font-weight: 700;
+}
+
+.br-atelier-bom__color {
+  color: rgb(26 21 32 / 65%);
+}
+
+.br-atelier-bom__more {
+  font-size: 0.65rem;
+  color: rgb(26 21 32 / 55%);
+  align-self: center;
+}
+
+.br-atelier-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.4rem 0.5rem 0;
+  flex-shrink: 0;
+}
+
+.br-atelier-drawer__head .br-atelier-drawer__title {
+  margin: 0;
+}
+
+.br-atelier-drawer-tabs {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.br-atelier-drawer-tab {
+  margin: 0;
+  padding: 0.2rem 0.45rem;
+  border: 2px solid transparent;
+  border-radius: var(--br-radius);
+  background: transparent;
+  font-family: var(--br-font-display);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: rgb(26 21 32 / 55%);
+}
+
+.br-atelier-drawer-tab.is-active {
+  border-color: var(--br-ink);
+  background: var(--br-stud-yellow);
+  color: var(--br-ink);
+}
+
+.br-atelier-prefab {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.br-atelier-prefab .br-catalog__list,
+.br-atelier-prefab .br-catalog__grid {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.br-catalog__row-thumb--empty,
+.br-catalog__cell-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgb(26 21 32 / 45%);
+  background: rgb(26 21 32 / 6%);
+}
+
+.br-catalog__cell-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.br-atelier-prefab__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  overflow: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding-bottom: 0.5rem;
+}
+
+.br-atelier-prefab-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem 0.55rem;
+  border: 2px solid rgb(26 21 32 / 16%);
+  border-radius: var(--br-radius);
+  background: #fff;
+}
+
+.br-atelier-prefab-card__title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.br-atelier-prefab-card__meta {
+  margin: 0;
+  font-size: 0.72rem;
+  color: rgb(26 21 32 / 60%);
+}
+
+.br-atelier-prefab-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.br-atelier-drawer__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Tab pane must stay a flex child. `display:flex` would override [hidden]. */
+.br-atelier-drawer__pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.br-atelier-drawer__pane[hidden] {
+  display: none;
 }
 
 /* —— Rail —— */

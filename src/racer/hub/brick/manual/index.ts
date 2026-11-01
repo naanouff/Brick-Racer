@@ -6,13 +6,21 @@
 export { assembleManual, ManualAssembleError, type AssembleManualResult, type AssembledBrick } from './assembleManual';
 export { bakeShell, type ShellBakeReport, type ShellBakeResult } from './bakeShell';
 export {
+  flattenManualOps,
+  flattenManualStepOps,
   formatManualIssues,
+  isPrefabCategory,
+  MANUAL_STEP_MAX_DEPTH,
+  PREFAB_CATEGORIES,
   validateManual,
   type BrickManual,
+  type BrickManualPrefabMeta,
+  type ManualBrickOp,
   type ManualOp,
   type ManualStep,
   type ManualValidationIssue,
   type ManualValidationResult,
+  type PrefabCategory,
 } from './manualSchema';
 export {
   formatLayersIssues,

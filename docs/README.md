@@ -38,6 +38,8 @@
 | [sprints/BRICK-LT.md](sprints/BRICK-LT.md) | Sprint LT1–LT5 outils brick-lab |
 | [plans/brick-lab-hierarchy.md](plans/brick-lab-hierarchy.md) | Plan volets brick-lab + hiérarchie BOM / sous-étapes |
 | [sprints/BRICK-HV.md](sprints/BRICK-HV.md) | Sprint HV1–HV6 volets + hiérarchie |
+| [plans/brick-lab-prefabs.md](plans/brick-lab-prefabs.md) | Plan onglets Catalogue / Prefab (assemblages préfaits) |
+| [sprints/BRICK-PF.md](sprints/BRICK-PF.md) | Sprint PF1–PF7 prefabs + onglets tiroir |
 | [plans/brick-lab-agent.md](plans/brick-lab-agent.md) | Plan agent constructeur (image/notice → brick-lab, MCP lot 2) |
 | [sprints/BRICK-BA.md](sprints/BRICK-BA.md) | Sprint BA1–BA5 agent constructeur |
 | [plans/catalog-full-coverage.md](plans/catalog-full-coverage.md) | Plan couverture catalogue : BOM set → BC1 runtime → MCP |

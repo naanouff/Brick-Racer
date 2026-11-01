@@ -11,7 +11,14 @@ import {
   type BrickAssembly,
 } from './assemblySchema';
 import { brickifyLayers, BrickifyError } from './brickifyLayers';
-import type { BrickManual, ManualBrickOp, ManualPartsListEntry, ManualStep } from './manualSchema';
+import {
+  flattenManualStepOps,
+  type BrickManual,
+  type ManualBrickOp,
+  type ManualOp,
+  type ManualPartsListEntry,
+  type ManualStep,
+} from './manualSchema';
 import { partFootprintPlates } from './partFootprint';
 
 export type LoadLayersJson = (file: string) => unknown;
@@ -109,17 +116,26 @@ export function brickifyAssembly(
     const manual = brickifyLayers(layersRaw);
     const [dx, dy, dz] = mod.offset ?? [0, 0, 0];
     const label = mod.id ?? mod.file.replace(/\.layers\.json$/i, '') ?? `m${i}`;
-    for (const step of manual.steps) {
-      const ops = step.ops.map((op) => {
+    const shiftStep = (step: ManualStep, titlePrefix: string): ManualStep => {
+      const ops = step.ops.map((op): ManualOp => {
         if (op.op !== 'brick') return op;
-        const shifted = shiftOp(op, dx, dy, dz);
-        allBrickOps.push(shifted);
-        return shifted;
+        return shiftOp(op, dx, dy, dz);
       });
-      steps.push({
-        title: `${label} · ${step.title}`,
+      const out: ManualStep = {
+        title: `${titlePrefix}${step.title}`,
         ops,
-      });
+      };
+      if (step.substeps?.length) {
+        out.substeps = step.substeps.map((child) => shiftStep(child, titlePrefix));
+      }
+      return out;
+    };
+    for (const step of manual.steps) {
+      const shifted = shiftStep(step, `${label} · `);
+      steps.push(shifted);
+      for (const op of flattenManualStepOps(shifted)) {
+        if (op.op === 'brick') allBrickOps.push(op);
+      }
     }
     partsLists.push(manual.partsList);
   });

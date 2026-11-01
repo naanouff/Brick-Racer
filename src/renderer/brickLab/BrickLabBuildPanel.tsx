@@ -49,6 +49,7 @@ import {
   mcpCommandNeedsSceneSync,
   moveEditorBrick,
   placeEditorBrick,
+  placeEditorPrefab,
   redoEditor,
   removeEditorBrick,
   rotateEditorBrush,
@@ -59,9 +60,25 @@ import {
   undoEditor,
   validateEditorManual,
   type EditorState,
+  type EditorStepNode,
   type EditorTool,
 } from '../../racer/levels/brickLab/editor';
-import { setEditingManualStem } from '../../racer/hub/brick/manuals/registry';
+import {
+  PREFAB_CATEGORIES,
+  type PrefabCategory,
+} from '../../racer/hub/brick/manual/manualSchema';
+import {
+  assemblyBounds,
+  listPrefabs,
+  listPrefabsFromManuals,
+  type PrefabEntry,
+} from '../../racer/hub/brick/manuals/prefabIndex';
+import {
+  getBrickManual,
+  isBrickManualId,
+  setEditingManualStem,
+} from '../../racer/hub/brick/manuals/registry';
+import { BrickPrefabPanel } from './BrickPrefabPanel';
 
 import {
   Focus,
@@ -78,6 +95,7 @@ import {
 } from 'lucide-react';
 import { LegoColorPicker } from '../atelier/LegoColorPicker';
 import { CatalogBrowserPanel } from '../catalog/CatalogBrowserPanel';
+import { BrickHierarchyPanel } from './BrickHierarchyPanel';
 import '../atelier/atelier.css';
 
 const LI = { size: 16, strokeWidth: 2, 'aria-hidden': true as const };
@@ -97,6 +115,14 @@ function chipClass(active: boolean, variant?: 'accent' | 'ghost'): string {
   return parts.join(' ');
 }
 
+function cloneStepTree(nodes: readonly EditorStepNode[]): EditorStepNode[] {
+  return nodes.map((n) => ({
+    id: n.id,
+    title: n.title,
+    children: cloneStepTree(n.children),
+  }));
+}
+
 export type BrickLabBuildHandle = {
   newStructure: () => void;
   saveStructure: () => void;
@@ -108,6 +134,8 @@ export type BrickLabBuildPanelProps = {
   canvas: HTMLCanvasElement | null;
   toolbarHost: RefObject<HTMLElement | null>;
   catalogHost: RefObject<HTMLElement | null>;
+  prefabHost: RefObject<HTMLElement | null>;
+  hierarchyHost: RefObject<HTMLElement | null>;
   brickLabView: BrickLabView;
   onSelectBrickLabView: (view: BrickLabView) => void;
   onStats?: (line: string | null) => void;
@@ -120,6 +148,8 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       canvas,
       toolbarHost,
       catalogHost,
+      prefabHost,
+      hierarchyHost,
       brickLabView,
       onSelectBrickLabView,
       onStats,
@@ -135,6 +165,9 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     const [saveOpen, setSaveOpen] = useState(false);
     const [saveStem, setSaveStem] = useState('');
     const [saveErr, setSaveErr] = useState<string | null>(null);
+    const [saveAsPrefab, setSaveAsPrefab] = useState(false);
+    const [savePrefabCategory, setSavePrefabCategory] = useState<PrefabCategory>('autre');
+    const [prefabEntries, setPrefabEntries] = useState<PrefabEntry[]>(() => listPrefabs());
     const [hostsReady, setHostsReady] = useState(0);
     const stateRef = useRef(state);
     stateRef.current = state;
@@ -144,10 +177,39 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     const dragMovedRef = useRef(false);
     /** LDraw ids already requested for brush ghost (one fetch per part). */
     const ghostFetchRef = useRef<Set<string>>(new Set());
+    const brushPrefabManualRef = useRef<BrickManual | null>(null);
+    const brushPrefabBoundsRef = useRef<[number, number, number]>([1, 1, 1]);
 
     useEffect(() => {
       setHostsReady((n) => n + 1);
-    }, [toolbarHost, catalogHost]);
+    }, [toolbarHost, catalogHost, prefabHost, hierarchyHost]);
+
+    const refreshPrefabs = useCallback(async (): Promise<void> => {
+      const map = new Map<string, BrickManual>();
+      for (const e of listPrefabs()) {
+        if (isBrickManualId(e.stem)) map.set(e.stem, getBrickManual(e.stem));
+      }
+      const list = window.brickRacer?.listBrickManuals;
+      const read = window.brickRacer?.readBrickManual;
+      if (list && read) {
+        const listed = await list();
+        if (listed.ok) {
+          for (const stem of listed.stems) {
+            const res = await read(stem);
+            if (!res.ok) continue;
+            const checked = validateManual(res.manual);
+            if (checked.ok && checked.manual.prefab) {
+              map.set(stem, checked.manual);
+            }
+          }
+        }
+      }
+      setPrefabEntries(listPrefabsFromManuals(map));
+    }, []);
+
+    useEffect(() => {
+      void refreshPrefabs();
+    }, [refreshPrefabs]);
 
     /** CF2 — reload BC1 staging into runtime catalog on brick-lab mount. */
     useEffect(() => {
@@ -198,13 +260,18 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         setState((prev) => {
           const next = {
             ...prev,
+            steps: cloneStepTree(prev.steps),
             ops: [...prev.ops],
             undo: [...prev.undo],
             redo: [...prev.redo],
           };
           mutate(next);
           syncScene(next);
-          return { ...next, ops: [...next.ops] };
+          return {
+            ...next,
+            steps: cloneStepTree(next.steps),
+            ops: [...next.ops],
+          };
         });
       },
       [syncScene]
@@ -228,53 +295,82 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       syncScene(stateRef.current);
     }, [host, syncScene]);
 
-    const writeStructure = useCallback(async (stemRaw: string): Promise<boolean> => {
-      const stem = stemRaw.trim().toLowerCase();
-      if (!isValidManualStem(stem) || stem === 'untitled') {
-        setSaveErr('Nom invalide ([a-z0-9-]+, pas untitled)');
-        setMsg('Nom invalide ([a-z0-9-]+)');
-        return false;
-      }
-      const nextState = { ...stateRef.current, stem };
-      const issues = validateEditorManual(nextState);
-      if (issues.length) {
-        setSaveErr(issues[0]!);
-        setMsg(issues[0]!);
-        return false;
-      }
-      const write = window.brickRacer?.writeBrickManual;
-      if (!write) {
-        const err = 'IPC writeBrickManual indisponible (Electron)';
-        setSaveErr(err);
-        setMsg(err);
-        return false;
-      }
-      const manual = editorStateToManual(nextState);
-      const res = await write(stem, manual);
-      if (!res.ok) {
-        setSaveErr(res.error ?? 'échec');
-        setMsg(res.error ?? 'échec');
-        return false;
-      }
-      stateRef.current = nextState;
-      setState(nextState);
-      setSaveOpen(false);
-      setSaveErr(null);
-      setMsg(`Structure sauvée · ${stem}.manual.json`);
-      return true;
-    }, []);
+    const writeStructure = useCallback(
+      async (stemRaw: string, asPrefab?: boolean, category?: PrefabCategory): Promise<boolean> => {
+        const stem = stemRaw.trim().toLowerCase();
+        if (!isValidManualStem(stem) || stem === 'untitled') {
+          setSaveErr('Nom invalide ([a-z0-9-]+, pas untitled)');
+          setMsg('Nom invalide ([a-z0-9-]+)');
+          return false;
+        }
+        const wantPrefab = asPrefab ?? saveAsPrefab;
+        const prefabCat = category ?? savePrefabCategory;
+        const nextState: EditorState = {
+          ...stateRef.current,
+          stem,
+          steps: cloneStepTree(stateRef.current.steps),
+          ops: [...stateRef.current.ops],
+        };
+        if (wantPrefab) {
+          nextState.prefab = {
+            category: prefabCat,
+            ...(stateRef.current.prefab?.tags
+              ? { tags: [...stateRef.current.prefab.tags] }
+              : {}),
+          };
+        } else {
+          delete nextState.prefab;
+        }
+        const issues = validateEditorManual(nextState);
+        if (issues.length) {
+          setSaveErr(issues[0]!);
+          setMsg(issues[0]!);
+          return false;
+        }
+        const write = window.brickRacer?.writeBrickManual;
+        if (!write) {
+          const err = 'IPC writeBrickManual indisponible (Electron)';
+          setSaveErr(err);
+          setMsg(err);
+          return false;
+        }
+        const manual = editorStateToManual(nextState);
+        const res = await write(stem, manual);
+        if (!res.ok) {
+          setSaveErr(res.error ?? 'échec');
+          setMsg(res.error ?? 'échec');
+          return false;
+        }
+        stateRef.current = nextState;
+        setState(nextState);
+        setSaveOpen(false);
+        setSaveErr(null);
+        setMsg(
+          wantPrefab
+            ? `Prefab sauvé · ${stem}.manual.json (${prefabCat})`
+            : `Structure sauvée · ${stem}.manual.json`
+        );
+        void refreshPrefabs();
+        return true;
+      },
+      [refreshPrefabs, saveAsPrefab, savePrefabCategory]
+    );
 
     const onSave = useCallback(async (): Promise<void> => {
       const current = stateRef.current;
       const stem = current.stem.trim();
+      setSaveAsPrefab(Boolean(current.prefab));
+      setSavePrefabCategory(current.prefab?.category ?? 'autre');
       if (!isValidManualStem(stem) || stem === 'untitled') {
         setSaveStem('');
         setSaveErr(null);
         setSaveOpen(true);
         return;
       }
-      await writeStructure(stem);
-    }, [writeStructure]);
+      setSaveStem(stem);
+      setSaveErr(null);
+      setSaveOpen(true);
+    }, []);
 
     const onLoadMenu = useCallback(async (): Promise<void> => {
       const list = window.brickRacer?.listBrickManuals;
@@ -307,7 +403,13 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       [onNew, onSave, onLoadMenu]
     );
 
-    const onLoadStem = async (stem: string): Promise<void> => {
+    const onLoadStem = async (stem: string, confirmReplace = true): Promise<void> => {
+      if (confirmReplace && stateRef.current.ops.length > 0) {
+        const ok = window.confirm(
+          'Remplacer la scène actuelle par ce prefab / manuel ?'
+        );
+        if (!ok) return;
+      }
       const read = window.brickRacer?.readBrickManual;
       if (!read) {
         setMsg('IPC readBrickManual indisponible (Electron)');
@@ -328,10 +430,61 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         return;
       }
       const next = manualToEditorState(checked.manual as BrickManual, stem);
+      brushPrefabManualRef.current = null;
+      next.brushPrefabStem = null;
       setState(next);
       syncScene(next);
       setLoadOpen(false);
       setMsg(`Structure chargée · ${stem}`);
+    };
+
+    const activatePrefabBrush = (entry: PrefabEntry): void => {
+      let manual: BrickManual | null = null;
+      if (isBrickManualId(entry.stem)) {
+        try {
+          manual = getBrickManual(entry.stem);
+        } catch {
+          manual = null;
+        }
+      }
+      if (!manual) {
+        void (async () => {
+          const read = window.brickRacer?.readBrickManual;
+          if (!read) {
+            setMsg('Impossible de lire le prefab');
+            return;
+          }
+          const res = await read(entry.stem);
+          if (!res.ok) {
+            setMsg(res.error);
+            return;
+          }
+          const checked = validateManual(res.manual);
+          if (!checked.ok) {
+            setMsg('Prefab invalide');
+            return;
+          }
+          brushPrefabManualRef.current = checked.manual;
+          brushPrefabBoundsRef.current = assemblyBounds(checked.manual);
+          setState((s) => ({
+            ...s,
+            tool: 'brush',
+            brushPrefabStem: entry.stem,
+            selectedOpId: null,
+          }));
+          setMsg(`Pinceau prefab · ${entry.title}`);
+        })();
+        return;
+      }
+      brushPrefabManualRef.current = manual;
+      brushPrefabBoundsRef.current = assemblyBounds(manual);
+      setState((s) => ({
+        ...s,
+        tool: 'brush',
+        brushPrefabStem: entry.stem,
+        selectedOpId: null,
+      }));
+      setMsg(`Pinceau prefab · ${entry.title}`);
     };
 
     const setTool = (tool: EditorTool): void => {
@@ -366,9 +519,10 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       return subscribe(async (cmd) => {
         const working: EditorState = {
           ...stateRef.current,
-          ops: stateRef.current.ops,
-          undo: stateRef.current.undo,
-          redo: stateRef.current.redo,
+          steps: cloneStepTree(stateRef.current.steps),
+          ops: [...stateRef.current.ops],
+          undo: [...stateRef.current.undo],
+          redo: [...stateRef.current.redo],
         };
         const type =
           cmd && typeof cmd === 'object' && 'type' in cmd
@@ -405,6 +559,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         stateRef.current = working;
         setState({
           ...working,
+          steps: cloneStepTree(working.steps),
           ops: [...working.ops],
           undo: [...working.undo],
           redo: [...working.redo],
@@ -558,6 +713,45 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         }
 
         const planePy = s.autoStack ? Math.max(0, s.layerPy) : s.layerPy;
+        if (s.tool === 'brush' && s.brushPrefabStem && brushPrefabManualRef.current) {
+          const hit = screenToStudHit(
+            host.engine,
+            canvas,
+            e.clientX,
+            e.clientY,
+            planePy,
+            '3005',
+            0
+          );
+          if (!hit) {
+            host.clearCatalogPreview();
+            return;
+          }
+          const bounds = brushPrefabBoundsRef.current;
+          const dry = placeEditorPrefab(
+            {
+              ...s,
+              ops: s.ops,
+              steps: s.steps,
+              undo: [],
+              redo: [],
+            },
+            brushPrefabManualRef.current,
+            [hit.sx, planePy, hit.sz],
+            undefined,
+            true
+          );
+          const colorId = dry.ok ? 'lime' : 'red';
+          host.previewCatalogPart({
+            footprint: bounds,
+            colorId,
+            position: gridMinToWorldCenter([0, 0, 0], hit.sx, planePy, hit.sz, '3005', 0),
+            yaw: 0,
+            partId: 'prefab-bounds',
+            opacity: BRICK_GHOST_OPACITY,
+          });
+          return;
+        }
         const hit = screenToStudHit(
           host.engine,
           canvas,
@@ -639,6 +833,20 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               rot: under.rot ?? 0,
             }));
           }
+          return;
+        }
+        if (s.brushPrefabStem && brushPrefabManualRef.current) {
+          const planePy = s.autoStack ? Math.max(0, s.layerPy) : s.layerPy;
+          commitRef.current((st) => {
+            const res = placeEditorPrefab(
+              st,
+              brushPrefabManualRef.current!,
+              [hit.sx, planePy, hit.sz],
+              brushPrefabManualRef.current!.title ?? s.brushPrefabStem ?? undefined
+            );
+            if (!res.ok) setMsg(res.error === 'collision' ? 'Prefab : collision' : res.error ?? 'Pose refusée');
+            else setMsg(`Prefab posé · ${res.placed.length} briques`);
+          });
           return;
         }
         const py = s.autoStack
@@ -746,6 +954,24 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     void hostsReady;
     const toolbarEl = toolbarHost.current;
     const catalogEl = catalogHost.current;
+    const hierarchyEl = hierarchyHost.current;
+
+    const hierarchy = (
+      <BrickHierarchyPanel
+        state={state}
+        onSelectOp={(opId) => {
+          const part = opId
+            ? stateRef.current.ops.find((o) => o.id === opId)?.part
+            : null;
+          setState((st) => ({
+            ...st,
+            tool: 'select',
+            selectedOpId: opId,
+          }));
+          setMsg(opId ? `sel ${part ?? '?'}` : 'sélection vidée');
+        }}
+      />
+    );
 
     const toolbar = (
       <div className="br-brick-toolbar" role="toolbar" aria-label="Outils brick-lab">
@@ -846,7 +1072,9 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               ? 'orbite'
               : state.tool === 'pan'
                 ? 'pan'
-                : `${state.autoStack ? 'auto' : `${state.layerPy}P`} · ${state.partId}`}
+                : state.brushPrefabStem
+                  ? `prefab ${state.brushPrefabStem} (rot 0)`
+                  : `${state.autoStack ? 'auto' : `${state.layerPy}P`} · ${state.partId}`}
           {' · '}
           {state.ops.length}
         </span>
@@ -867,7 +1095,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         <header className="br-brick-catalog__head">
           <h2 className="br-atelier-drawer__title">Catalogue</h2>
           <p className="br-atelier-meta">
-            pinceau <b>{state.partId}</b>
+            pinceau <b>{state.brushPrefabStem ? `prefab:${state.brushPrefabStem}` : state.partId}</b>
           </p>
         </header>
         <CatalogBrowserPanel
@@ -883,16 +1111,29 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               mesh: { status: 'box' },
               ...(part.ldrawId ? { ldrawId: part.ldrawId } : {}),
             });
+            brushPrefabManualRef.current = null;
             setState((s) => ({
               ...s,
               tool: 'brush',
               partId: part.id,
+              brushPrefabStem: null,
               selectedOpId: null,
             }));
             setMsg(`Pinceau · ${part.id}`);
           }}
         />
       </div>
+    );
+
+    const prefabPanel = (
+      <BrickPrefabPanel
+        entries={prefabEntries}
+        activeStem={state.brushPrefabStem}
+        onBrush={activatePrefabBrush}
+        onEdit={(entry) => {
+          void onLoadStem(entry.stem, true);
+        }}
+      />
     );
 
     const loadDialog = loadOpen ? (
@@ -944,18 +1185,44 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  void writeStructure(saveStem);
+                  void writeStructure(saveStem, saveAsPrefab, savePrefabCategory);
                 }
                 if (e.key === 'Escape') setSaveOpen(false);
               }}
             />
           </label>
+          <label className="br-atelier-field" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <input
+              type="checkbox"
+              checked={saveAsPrefab}
+              onChange={(e) => setSaveAsPrefab(e.target.checked)}
+            />
+            <span className="br-atelier-label" style={{ margin: 0 }}>
+              Prefab (apparaît dans l’onglet Prefab)
+            </span>
+          </label>
+          {saveAsPrefab ? (
+            <label className="br-atelier-field">
+              <span className="br-atelier-label">Catégorie</span>
+              <select
+                className="br-atelier-input"
+                value={savePrefabCategory}
+                onChange={(e) => setSavePrefabCategory(e.target.value as PrefabCategory)}
+              >
+                {PREFAB_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {saveErr ? <p className="br-catalog__error">{saveErr}</p> : null}
           <div className="br-build__dialog-actions">
             <button
               type="button"
               className={chipClass(true, 'accent')}
-              onClick={() => void writeStructure(saveStem)}
+              onClick={() => void writeStructure(saveStem, saveAsPrefab, savePrefabCategory)}
             >
               Sauver
             </button>
@@ -974,10 +1241,13 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       </div>
     ) : null;
 
+    const prefabEl = prefabHost.current;
     return (
       <>
         {toolbarEl ? createPortal(toolbar, toolbarEl) : null}
         {catalogEl ? createPortal(catalog, catalogEl) : null}
+        {prefabEl ? createPortal(prefabPanel, prefabEl) : null}
+        {hierarchyEl ? createPortal(hierarchy, hierarchyEl) : null}
         {loadDialog ? createPortal(loadDialog, document.body) : null}
         {saveDialog ? createPortal(saveDialog, document.body) : null}
       </>

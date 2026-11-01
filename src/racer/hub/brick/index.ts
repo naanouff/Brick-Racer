@@ -107,6 +107,7 @@ export {
   brickifyLayers,
   BrickifyError,
   formatAssemblyIssues,
+  flattenManualOps,
   formatLayersIssues,
   formatManualIssues,
   manualToLandmark,
@@ -119,6 +120,7 @@ export {
   type BrickLayers,
   type BrickManual,
   type LayerKind,
+  type ManualBrickOp,
   type ManualLandmarkResult,
   type ShellBakeReport,
 } from './manual';

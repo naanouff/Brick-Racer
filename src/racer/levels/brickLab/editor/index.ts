@@ -5,13 +5,17 @@
 
 export {
   buildOccupancy,
+  createDefaultEditorStep,
   createEmptyEditorState,
   createEditorOpId,
+  createEditorStepId,
+  ensureActiveStepId,
   findOpAtCell,
   findTopOpAtStud,
   footprintCollides,
   moveEditorBrick,
   placeEditorBrick,
+  placeEditorPrefab,
   pushUndo,
   redoEditor,
   removeEditorBrick,
@@ -21,15 +25,26 @@ export {
   undoEditor,
   type EditorBrickOp,
   type EditorState,
+  type EditorStepNode,
   type EditorTool,
+  type PlacePrefabResult,
+  type PrefabPlaceConflict,
 } from './editorState';
 export {
+  assignActiveStepId,
   editorOpsToManualOps,
   editorStateToManual,
+  editorStepsForAssembly,
   isValidManualStem,
   manualToEditorState,
   validateEditorManual,
 } from './editorIo';
+export {
+  buildBomHierarchy,
+  type BomEntry,
+  type BomNode,
+  type BomNodeKind,
+} from './bomHierarchy';
 export {
   BRICK_LAB_EDITOR_DRAFT_KEY,
   clearEditorDraft,

@@ -48,10 +48,224 @@
         overflow: hidden;
         --rail-w: 280px;
         --drawer-w: 320px;
+        --tree-w: 0px;
       }
 
       .atelier.is-rail-collapsed {
         --rail-w: 56px;
+      }
+
+      .atelier.is-brick-lab {
+        --tree-w: min(18rem, 28vw);
+        --drawer-w: min(26rem, 46vw);
+        grid-template-columns: var(--rail-w) var(--tree-w) minmax(0, 1fr) var(--drawer-w);
+      }
+
+      .atelier.is-brick-lab.is-tree-collapsed {
+        --tree-w: 2rem;
+      }
+
+      .atelier.is-brick-lab.is-drawer-collapsed {
+        --drawer-w: 2rem;
+      }
+
+      .tree {
+        display: none;
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: column;
+        background: var(--br-paper);
+        color: var(--br-ink);
+        border-right: var(--br-border) solid var(--br-ink);
+        overflow: hidden;
+        z-index: 2;
+      }
+
+      .atelier.is-brick-lab .tree {
+        display: flex;
+      }
+
+      .atelier.is-brick-lab .drawer {
+        grid-column: 4;
+      }
+
+      .atelier.is-brick-lab .viewport {
+        grid-column: 3;
+      }
+
+      .tree__head,
+      .drawer__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        padding: 0.45rem 0.55rem;
+        border-bottom: 2px solid rgb(26 21 32 / 14%);
+        flex-shrink: 0;
+      }
+
+      .tree__title {
+        margin: 0;
+        font-family: var(--br-font-display);
+        font-size: 0.85rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .panel-tab {
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        border: 2px solid var(--br-ink);
+        border-radius: var(--br-radius);
+        background: var(--br-paper);
+        cursor: pointer;
+      }
+
+      .atelier.is-tree-collapsed .tree__body,
+      .atelier.is-drawer-collapsed .drawer__body {
+        display: none;
+      }
+
+      .atelier.is-tree-collapsed .tree,
+      .atelier.is-drawer-collapsed .drawer {
+        padding: 0;
+      }
+
+      .atelier.is-tree-collapsed .tree__head,
+      .atelier.is-drawer-collapsed .drawer__head {
+        writing-mode: horizontal-tb;
+        height: 100%;
+        border-bottom: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        cursor: pointer;
+      }
+
+      .atelier.is-tree-collapsed .tree__title,
+      .atelier.is-drawer-collapsed .drawer__title,
+      .atelier.is-drawer-collapsed .drawer-tabs {
+        writing-mode: vertical-rl;
+      }
+
+      .drawer-tabs {
+        display: flex;
+        gap: 0.25rem;
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .drawer-tab {
+        margin: 0;
+        padding: 0.2rem 0.45rem;
+        border: 2px solid transparent;
+        border-radius: var(--br-radius);
+        background: transparent;
+        font-family: var(--br-font-display);
+        font-size: 0.78rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        color: rgb(26 21 32 / 55%);
+      }
+
+      .drawer-tab.is-active {
+        border-color: var(--br-ink);
+        background: var(--br-stud-yellow);
+        color: var(--br-ink);
+      }
+
+      .atelier.is-drawer-collapsed .drawer-tabs {
+        flex-direction: column;
+        writing-mode: vertical-rl;
+      }
+
+      .atelier.is-drawer-collapsed .drawer-tab:not(.is-active) {
+        display: none;
+      }
+
+      .prefab-card {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.45rem 0.5rem;
+        border: 2px solid rgb(26 21 32 / 16%);
+        border-radius: var(--br-radius);
+        background: #fff;
+      }
+
+      .prefab-card__title {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 650;
+      }
+
+      .prefab-card__meta {
+        margin: 0;
+        font-size: 0.72rem;
+        color: rgb(26 21 32 / 60%);
+      }
+
+      .prefab-list {
+        display: grid;
+        gap: 0.45rem;
+        margin-top: 0.5rem;
+      }
+
+      .tree__body {
+        flex: 1 1 auto;
+        overflow: auto;
+        padding: 0.35rem 0.4rem 0.75rem;
+      }
+
+      .tree-item {
+        font-size: 0.78rem;
+      }
+
+      .tree-item__row {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.22rem 0.35rem;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .tree-item.is-active > .tree-item__row {
+        background: var(--br-stud-yellow);
+        outline: 2px solid var(--br-ink);
+      }
+
+      .tree-item__badge {
+        margin-left: auto;
+        min-width: 1.2rem;
+        padding: 0.05rem 0.3rem;
+        border-radius: 999px;
+        background: rgb(26 21 32 / 10%);
+        font-size: 0.68rem;
+        text-align: center;
+      }
+
+      .tree-item__children {
+        padding-left: 0.85rem;
+      }
+
+      .bom-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        padding: 0.15rem 0.35rem 0.35rem 1.1rem;
+      }
+
+      .bom-chip {
+        font-size: 0.65rem;
+        padding: 0.1rem 0.35rem;
+        border: 1px solid rgb(26 21 32 / 18%);
+        border-radius: 4px;
+        background: rgb(255 255 255 / 55%);
       }
 
       /* —— Rail —— */
@@ -858,6 +1072,43 @@
         <a class="rail__back" href="index.html">← Maquettes joueur</a>
       </aside>
 
+      <aside class="tree" id="hierarchy-tree" aria-label="Hiérarchie" hidden>
+        <div class="tree__head">
+          <p class="tree__title">Hiérarchie</p>
+          <button type="button" class="panel-tab" id="tree-toggle" title="Replier ([)" aria-label="Replier la hiérarchie">«</button>
+        </div>
+        <div class="tree__body" role="tree" aria-label="Hiérarchie BOM">
+          <div class="tree-item" role="treeitem" aria-expanded="true">
+            <div class="tree-item__row"><strong>Fontaine A1</strong><span class="tree-item__badge">4</span></div>
+            <div class="bom-row"><span class="bom-chip">2× 3005 gray</span><span class="bom-chip">1× 3005 red</span><span class="bom-chip">1× 3005 white</span></div>
+            <div class="tree-item__children" role="group">
+              <div class="tree-item" role="treeitem" aria-expanded="true">
+                <div class="tree-item__row">Étape 1<span class="tree-item__badge">3</span></div>
+                <div class="tree-item__children" role="group">
+                  <div class="tree-item" role="treeitem">
+                    <div class="tree-item__row">3005 · gray @ [0, 0, 0]</div>
+                  </div>
+                  <div class="tree-item is-active" role="treeitem" aria-selected="true">
+                    <div class="tree-item__row">3005 · gray @ [1, 0, 0]</div>
+                  </div>
+                  <div class="tree-item" role="treeitem" aria-expanded="true">
+                    <div class="tree-item__row">1.a<span class="tree-item__badge">1</span></div>
+                    <div class="tree-item__children" role="group">
+                      <div class="tree-item" role="treeitem">
+                        <div class="tree-item__row">3005 · red @ [0, 3, 0]</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="tree-item" role="treeitem">
+                <div class="tree-item__row">Étape 2<span class="tree-item__badge">1</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
       <main class="viewport" aria-label="Viewport stub">
         <div class="viewport__world" id="world" data-family="race" aria-hidden="true"></div>
         <h1 class="viewport__label" id="scene-label">Race test (ovale)</h1>
@@ -865,7 +1116,15 @@
       </main>
 
       <aside class="drawer" aria-label="Outils de slice">
+        <div class="drawer__head" id="drawer-head" hidden>
+          <div class="drawer-tabs" role="tablist" aria-label="Tiroir brick-lab">
+            <button type="button" class="drawer-tab is-active" role="tab" id="tab-catalog" aria-selected="true" data-drawer-tab="catalog">Catalogue</button>
+            <button type="button" class="drawer-tab" role="tab" id="tab-prefab" aria-selected="false" data-drawer-tab="prefab">Prefab</button>
+          </div>
+          <button type="button" class="panel-tab" id="drawer-toggle" title="Replier (])" aria-label="Replier le catalogue">»</button>
+        </div>
         <h2 class="drawer__title" id="drawer-title">Piste</h2>
+        <div class="drawer__body" id="drawer-body">
 
         <div class="drawer__section" data-panel="track" id="panel-track">
           <p class="drawer__label">Véhicule</p>
@@ -886,21 +1145,6 @@
             <span class="muted" id="stub-drift">—</span>
           </p>
           <p class="hint-box" id="track-controls">WASD · Espace drift · X reset</p>
-        </div>
-
-        <div class="drawer__section" data-panel="brick" id="panel-brick" hidden>
-          <p class="drawer__label">Manuel</p>
-          <div class="chip-row" role="group" aria-label="Manuel brick">
-            <button type="button" class="chip is-active" data-manual="fountain">Fontaine A1</button>
-          </div>
-          <p class="drawer__label">Bake shell</p>
-          <div class="chip-row" role="group" aria-label="Bake shell">
-            <button type="button" class="chip is-active" data-shell="on">enveloppe</button>
-            <button type="button" class="chip" data-shell="off">plein</button>
-          </div>
-          <p class="drawer__label">Stats (stub)</p>
-          <p class="telemetry"><strong>142</strong> briques · <span class="muted">enveloppe</span></p>
-          <p class="hint-box">Orbit · souris / stick · HUD manuels</p>
         </div>
 
         <div class="drawer__section drawer__section--catalog" data-panel="catalog" id="panel-catalog" hidden>
@@ -995,6 +1239,50 @@
           </div>
         </div>
 
+        <div class="drawer__section" data-panel="prefab" id="panel-prefab" hidden>
+          <p class="drawer__label">Catégorie</p>
+          <div class="chip-row" role="group" aria-label="Catégorie prefab">
+            <button type="button" class="chip is-active" data-prefab-cat="all">Tous</button>
+            <button type="button" class="chip" data-prefab-cat="plante">Plante</button>
+            <button type="button" class="chip" data-prefab-cat="batiment">Bâtiment</button>
+            <button type="button" class="chip" data-prefab-cat="decor">Décor</button>
+            <button type="button" class="chip" data-prefab-cat="maison">Maison</button>
+            <button type="button" class="chip" data-prefab-cat="minifigure">Minifig</button>
+            <button type="button" class="chip" data-prefab-cat="vehicule">Véhicule</button>
+            <button type="button" class="chip" data-prefab-cat="autre">Autre</button>
+          </div>
+          <label class="field">
+            Recherche
+            <input class="field-input" type="search" placeholder="titre ou tag…" aria-label="Recherche prefab" />
+          </label>
+          <div class="prefab-list" role="list" aria-label="Prefabs">
+            <article class="prefab-card" data-prefab="10359-cypress">
+              <p class="prefab-card__title">10359 module cyprès</p>
+              <p class="prefab-card__meta">plante · 48 briques · 6×24×6</p>
+              <div class="chip-row">
+                <button type="button" class="chip chip--accent">Pinceau</button>
+                <button type="button" class="chip">Modifier</button>
+              </div>
+            </article>
+            <article class="prefab-card" data-prefab="garage">
+              <p class="prefab-card__title">Garage Bolt</p>
+              <p class="prefab-card__meta">batiment · 120 briques · 24×42×24</p>
+              <div class="chip-row">
+                <button type="button" class="chip chip--accent">Pinceau</button>
+                <button type="button" class="chip">Modifier</button>
+              </div>
+            </article>
+            <article class="prefab-card" data-prefab="fountain">
+              <p class="prefab-card__title">Fontaine circulaire</p>
+              <p class="prefab-card__meta">decor · 86 briques · 16×18×16</p>
+              <div class="chip-row">
+                <button type="button" class="chip chip--accent">Pinceau</button>
+                <button type="button" class="chip">Modifier</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
         <div class="drawer__section" data-panel="minifig" id="panel-minifig" hidden>
           <p class="drawer__label">Minifig</p>
           <p class="hint-box">
@@ -1020,6 +1308,7 @@
               Dans l’app, texture et qualité rechargent la page (boot-time).
             </p>
           </div>
+        </div>
         </div>
       </aside>
 
@@ -1063,9 +1352,10 @@
           "brick-lab": {
             label: "Brick lab",
             family: "lab",
-            panel: "brick",
-            hint: "Orbit · souris / stick · HUD manuels",
-            drawer: "Brick lab",
+            panel: "catalog",
+            hint: "Hiérarchie [ · catalogue ] · pose souris",
+            drawer: "Catalogue",
+            brickLab: true,
           },
           "catalog-lab": {
             label: "Catalogue",
@@ -1093,15 +1383,25 @@
         var cards = Array.prototype.slice.call(document.querySelectorAll(".scene-card"));
         var panels = {
           track: document.getElementById("panel-track"),
-          brick: document.getElementById("panel-brick"),
           catalog: document.getElementById("panel-catalog"),
+          prefab: document.getElementById("panel-prefab"),
           minifig: document.getElementById("panel-minifig"),
         };
+        var hierarchyTree = document.getElementById("hierarchy-tree");
+        var drawerHead = document.getElementById("drawer-head");
+        var treeToggle = document.getElementById("tree-toggle");
+        var drawerToggle = document.getElementById("drawer-toggle");
+        var drawerTabButtons = Array.prototype.slice.call(
+          document.querySelectorAll("[data-drawer-tab]")
+        );
 
         var state = {
           scene: "race-test",
           vehicle: "kart",
           railCollapsed: false,
+          treeCollapsed: false,
+          drawerCollapsed: false,
+          drawerTab: "catalog",
         };
 
         function setExclusiveActive(selector, attr, value) {
@@ -1124,14 +1424,68 @@
 
           world.setAttribute("data-family", meta.family);
           atelier.classList.toggle("is-catalog", id === "catalog-lab");
+          atelier.classList.toggle("is-brick-lab", Boolean(meta.brickLab));
+          if (meta.brickLab) {
+            state.railCollapsed = true;
+            atelier.classList.add("is-rail-collapsed");
+            railToggle.setAttribute("aria-pressed", "true");
+            railToggle.textContent = "»";
+          }
+          atelier.classList.toggle("is-tree-collapsed", Boolean(meta.brickLab) && state.treeCollapsed);
+          atelier.classList.toggle(
+            "is-drawer-collapsed",
+            Boolean(meta.brickLab) && state.drawerCollapsed
+          );
           sceneLabel.textContent = meta.label;
           sceneHint.textContent = meta.hint;
           drawerTitle.textContent = meta.drawer;
           if (trackControls) trackControls.textContent = meta.hint;
 
           Object.keys(panels).forEach(function (key) {
-            panels[key].hidden = key !== meta.panel;
+            panels[key].hidden = true;
           });
+          if (meta.brickLab) {
+            var brickPanel = state.drawerTab === "prefab" ? "prefab" : "catalog";
+            if (panels[brickPanel]) panels[brickPanel].hidden = false;
+          } else if (panels[meta.panel]) {
+            panels[meta.panel].hidden = false;
+          }
+          if (hierarchyTree) hierarchyTree.hidden = !meta.brickLab;
+          if (drawerHead) drawerHead.hidden = !meta.brickLab;
+          if (drawerTitle) drawerTitle.hidden = Boolean(meta.brickLab);
+          if (meta.brickLab) syncPanelTabs();
+          syncDrawerTabs();
+        }
+
+        function syncDrawerTabs() {
+          var brick = Boolean(SCENES[state.scene] && SCENES[state.scene].brickLab);
+          drawerTabButtons.forEach(function (btn) {
+            var on = btn.getAttribute("data-drawer-tab") === state.drawerTab;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          if (!brick) return;
+          if (panels.catalog) panels.catalog.hidden = state.drawerTab !== "catalog";
+          if (panels.prefab) panels.prefab.hidden = state.drawerTab !== "prefab";
+        }
+
+        function syncPanelTabs() {
+          atelier.classList.toggle("is-tree-collapsed", state.treeCollapsed);
+          atelier.classList.toggle("is-drawer-collapsed", state.drawerCollapsed);
+          if (treeToggle) {
+            treeToggle.textContent = state.treeCollapsed ? "»" : "«";
+            treeToggle.setAttribute(
+              "aria-label",
+              state.treeCollapsed ? "Déplier la hiérarchie" : "Replier la hiérarchie"
+            );
+          }
+          if (drawerToggle) {
+            drawerToggle.textContent = state.drawerCollapsed ? "«" : "»";
+            drawerToggle.setAttribute(
+              "aria-label",
+              state.drawerCollapsed ? "Déplier le tiroir" : "Replier le tiroir"
+            );
+          }
         }
 
         function toggleRail() {
@@ -1155,6 +1509,37 @@
         });
 
         railToggle.addEventListener("click", toggleRail);
+
+        if (treeToggle) {
+          treeToggle.addEventListener("click", function () {
+            state.treeCollapsed = !state.treeCollapsed;
+            syncPanelTabs();
+          });
+        }
+        if (drawerToggle) {
+          drawerToggle.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.drawerCollapsed = !state.drawerCollapsed;
+            syncPanelTabs();
+          });
+        }
+        if (drawerHead) {
+          drawerHead.addEventListener("click", function () {
+            if (state.drawerCollapsed) {
+              state.drawerCollapsed = false;
+              syncPanelTabs();
+            }
+          });
+        }
+        drawerTabButtons.forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            state.drawerTab = btn.getAttribute("data-drawer-tab") || "catalog";
+            if (state.drawerCollapsed) state.drawerCollapsed = false;
+            syncPanelTabs();
+            syncDrawerTabs();
+          });
+        });
 
         document.querySelectorAll("[data-vehicle]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -1237,6 +1622,18 @@
           if (e.key === "`") {
             e.preventDefault();
             toggleRail();
+            return;
+          }
+          if (state.scene === "brick-lab" && e.key === "[") {
+            e.preventDefault();
+            state.treeCollapsed = !state.treeCollapsed;
+            syncPanelTabs();
+            return;
+          }
+          if (state.scene === "brick-lab" && e.key === "]") {
+            e.preventDefault();
+            state.drawerCollapsed = !state.drawerCollapsed;
+            syncPanelTabs();
             return;
           }
           if (e.key >= "1" && e.key <= "6") {

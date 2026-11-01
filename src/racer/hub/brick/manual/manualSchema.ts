@@ -78,10 +78,37 @@ export type ManualOp =
   | ManualWallOp
   | ManualBoxOp;
 
+/** Max nesting: top-level step → one level of substeps (HV1). */
+export const MANUAL_STEP_MAX_DEPTH = 2;
+
 export type ManualStep = {
   title: string;
   ops: ManualOp[];
+  /** Nested construction sub-steps (depth ≤ {@link MANUAL_STEP_MAX_DEPTH}). */
+  substeps?: ManualStep[];
 };
+
+/** Prefab catalogue categories (PF1). */
+export const PREFAB_CATEGORIES = [
+  'plante',
+  'maison',
+  'batiment',
+  'minifigure',
+  'vehicule',
+  'decor',
+  'autre',
+] as const;
+
+export type PrefabCategory = (typeof PREFAB_CATEGORIES)[number];
+
+export type BrickManualPrefabMeta = {
+  category: PrefabCategory;
+  tags?: string[];
+};
+
+export function isPrefabCategory(v: unknown): v is PrefabCategory {
+  return typeof v === 'string' && (PREFAB_CATEGORIES as readonly string[]).includes(v);
+}
 
 export type BrickManual = {
   id: string;
@@ -91,6 +118,8 @@ export type BrickManual = {
   envelope: { size: ManualVec3 };
   partsList?: ManualPartsListEntry[];
   steps: ManualStep[];
+  /** When set, the manual appears in the Prefab drawer tab. */
+  prefab?: BrickManualPrefabMeta;
 };
 
 export type ManualValidationIssue = {
@@ -233,6 +262,93 @@ function validateOp(op: unknown, path: string, issues: ManualValidationIssue[]):
   }
 }
 
+function validateStepNode(
+  step: unknown,
+  path: string,
+  depth: number,
+  issues: ManualValidationIssue[]
+): void {
+  if (!step || typeof step !== 'object') {
+    pushIssue(issues, path, 'step must be object');
+    return;
+  }
+  const s = step as Record<string, unknown>;
+  if (typeof s.title !== 'string' || !s.title) pushIssue(issues, `${path}.title`, 'title required');
+
+  const ops = s.ops;
+  const hasOps = Array.isArray(ops) && ops.length > 0;
+  const substeps = s.substeps;
+  const hasSubsteps = Array.isArray(substeps) && substeps.length > 0;
+
+  if (!Array.isArray(ops)) {
+    pushIssue(issues, `${path}.ops`, 'ops must be an array');
+  } else if (hasOps) {
+    ops.forEach((op, oi) => validateOp(op, `${path}.ops[${oi}]`, issues));
+  }
+
+  if (substeps !== undefined) {
+    if (!Array.isArray(substeps)) {
+      pushIssue(issues, `${path}.substeps`, 'substeps must be an array');
+    } else if (depth >= MANUAL_STEP_MAX_DEPTH) {
+      pushIssue(
+        issues,
+        `${path}.substeps`,
+        `substeps exceed max depth ${MANUAL_STEP_MAX_DEPTH}`
+      );
+    } else {
+      substeps.forEach((child, ci) =>
+        validateStepNode(child, `${path}.substeps[${ci}]`, depth + 1, issues)
+      );
+    }
+  }
+
+  if (!hasOps && !hasSubsteps) {
+    pushIssue(issues, `${path}.ops`, 'at least one op (or nested substeps)');
+  }
+}
+
+function collectBrickOpsForEnvelope(
+  step: unknown,
+  path: string,
+  out: Array<{ op: ManualBrickOp; path: string }>
+): void {
+  if (!step || typeof step !== 'object') return;
+  const s = step as { ops?: unknown[]; substeps?: unknown[] };
+  if (Array.isArray(s.ops)) {
+    s.ops.forEach((op, oi) => {
+      if (!op || typeof op !== 'object') return;
+      out.push({ op: op as ManualBrickOp, path: `${path}.ops[${oi}]` });
+    });
+  }
+  if (Array.isArray(s.substeps)) {
+    s.substeps.forEach((child, ci) =>
+      collectBrickOpsForEnvelope(child, `${path}.substeps[${ci}]`, out)
+    );
+  }
+}
+
+/**
+ * Depth-first construction order: step ops, then each substep recursively.
+ */
+export function flattenManualStepOps(step: ManualStep): ManualOp[] {
+  const out: ManualOp[] = [...step.ops];
+  if (step.substeps) {
+    for (const child of step.substeps) {
+      out.push(...flattenManualStepOps(child));
+    }
+  }
+  return out;
+}
+
+/** Flatten all steps of a manual into a single op list (construction order). */
+export function flattenManualOps(manual: Pick<BrickManual, 'steps'>): ManualOp[] {
+  const out: ManualOp[] = [];
+  for (const step of manual.steps) {
+    out.push(...flattenManualStepOps(step));
+  }
+  return out;
+}
+
 /**
  * Structural validation only (catalogue, ints, envelope bounds on brick corners).
  * Overlaps are checked during assembleManual.
@@ -256,20 +372,7 @@ export function validateManual(raw: unknown): ManualValidationResult {
   if (!Array.isArray(m.steps) || m.steps.length === 0) {
     pushIssue(issues, 'steps', 'at least one step');
   } else {
-    m.steps.forEach((step, si) => {
-      const sp = `steps[${si}]`;
-      if (!step || typeof step !== 'object') {
-        pushIssue(issues, sp, 'step must be object');
-        return;
-      }
-      const s = step as Record<string, unknown>;
-      if (typeof s.title !== 'string' || !s.title) pushIssue(issues, `${sp}.title`, 'title required');
-      if (!Array.isArray(s.ops) || s.ops.length === 0) {
-        pushIssue(issues, `${sp}.ops`, 'at least one op');
-      } else {
-        s.ops.forEach((op, oi) => validateOp(op, `${sp}.ops[${oi}]`, issues));
-      }
-    });
+    m.steps.forEach((step, si) => validateStepNode(step, `steps[${si}]`, 1, issues));
   }
 
   if (Array.isArray(m.partsList)) {
@@ -287,30 +390,52 @@ export function validateManual(raw: unknown): ManualValidationResult {
     });
   }
 
+  if (m.prefab !== undefined) {
+    if (!m.prefab || typeof m.prefab !== 'object') {
+      pushIssue(issues, 'prefab', 'prefab must be an object');
+    } else {
+      const prefab = m.prefab as Record<string, unknown>;
+      if (!isPrefabCategory(prefab.category)) {
+        pushIssue(
+          issues,
+          'prefab.category',
+          `unknown category '${String(prefab.category)}' (expected ${PREFAB_CATEGORIES.join('|')})`
+        );
+      }
+      if (prefab.tags !== undefined) {
+        if (!Array.isArray(prefab.tags)) {
+          pushIssue(issues, 'prefab.tags', 'tags must be an array of strings');
+        } else {
+          prefab.tags.forEach((tag, ti) => {
+            if (typeof tag !== 'string') {
+              pushIssue(issues, `prefab.tags[${ti}]`, 'tag must be a string');
+            }
+          });
+        }
+      }
+    }
+  }
+
   // Envelope bounds on explicit brick corners (macros checked after expand in assemble)
   if (isVec3(env?.size) && Array.isArray(m.steps)) {
     const { halfStudX, halfStudZ, maxPlateY } = envelopeHalfCells(env.size as ManualVec3);
-    for (let si = 0; si < m.steps.length; si++) {
-      const step = m.steps[si] as { ops?: unknown[] };
-      if (!Array.isArray(step?.ops)) continue;
-      step.ops.forEach((op, oi) => {
-        if (!op || typeof op !== 'object') return;
-        const o = op as ManualBrickOp;
-        if (o.op !== 'brick' || !isIntVec3(o.at) || !isPart(o.part)) return;
-        const rot = (o.rot ?? 0) as RotDeg;
-        if (!isRotDeg(rot) && o.rot !== undefined) return;
-        const [fx, fy, fz] = rotatedFootprint(o.part, isRotDeg(o.rot) ? o.rot : 0);
-        const [sx, py, sz] = o.at;
-        if (sx < -halfStudX || sx + fx > halfStudX + 1) {
-          pushIssue(issues, `steps[${si}].ops[${oi}]`, `brick X outside envelope (±${halfStudX} studs)`);
-        }
-        if (sz < -halfStudZ || sz + fz > halfStudZ + 1) {
-          pushIssue(issues, `steps[${si}].ops[${oi}]`, `brick Z outside envelope (±${halfStudZ} studs)`);
-        }
-        if (py < 0 || py + fy > maxPlateY + 1) {
-          pushIssue(issues, `steps[${si}].ops[${oi}]`, `brick Y outside envelope (0..${maxPlateY} plates)`);
-        }
-      });
+    const bricks: Array<{ op: ManualBrickOp; path: string }> = [];
+    m.steps.forEach((step, si) => collectBrickOpsForEnvelope(step, `steps[${si}]`, bricks));
+    for (const { op: o, path } of bricks) {
+      if (o.op !== 'brick' || !isIntVec3(o.at) || !isPart(o.part)) continue;
+      const rot = (o.rot ?? 0) as RotDeg;
+      if (!isRotDeg(rot) && o.rot !== undefined) continue;
+      const [fx, fy, fz] = rotatedFootprint(o.part, isRotDeg(o.rot) ? o.rot : 0);
+      const [sx, py, sz] = o.at;
+      if (sx < -halfStudX || sx + fx > halfStudX + 1) {
+        pushIssue(issues, path, `brick X outside envelope (±${halfStudX} studs)`);
+      }
+      if (sz < -halfStudZ || sz + fz > halfStudZ + 1) {
+        pushIssue(issues, path, `brick Z outside envelope (±${halfStudZ} studs)`);
+      }
+      if (py < 0 || py + fy > maxPlateY + 1) {
+        pushIssue(issues, path, `brick Y outside envelope (0..${maxPlateY} plates)`);
+      }
     }
   }
 

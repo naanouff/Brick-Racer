@@ -6,6 +6,7 @@
 import type { BrickPose } from '../brickCatalog';
 import { getPart } from '../catalog';
 import {
+  flattenManualOps,
   formatManualIssues,
   validateManual,
   type BrickManual,
@@ -246,10 +247,8 @@ export function assembleManual(raw: unknown): AssembleManualResult {
   const manual = validated.manual;
   const bricks: AssembledBrick[] = [];
   const occupancy = new Set<string>();
-  for (const step of manual.steps) {
-    for (const op of step.ops) {
-      expandOp(manual, bricks, occupancy, op);
-    }
+  for (const op of flattenManualOps(manual)) {
+    expandOp(manual, bricks, occupancy, op);
   }
   if (bricks.length === 0) {
     throw new ManualAssembleError('assembly produced zero bricks');

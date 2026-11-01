@@ -86,10 +86,12 @@ export type AtelierShellProps = {
   bufferH: number;
   version: string | null;
   catalogSlot?: ReactNode;
-  /** Invisible brick-lab controller (portals into toolbar / catalog hosts). */
+  /** Invisible brick-lab controller (portals into toolbar / catalog / hierarchy hosts). */
   brickBuildSlot?: ReactNode;
   brickToolbarHost?: ReactNode;
   brickCatalogHost?: ReactNode;
+  brickPrefabHost?: ReactNode;
+  brickHierarchyHost?: ReactNode;
   onBrickNewStructure?: () => void;
   onBrickSaveStructure?: () => void;
   onBrickLoadStructure?: () => void;
@@ -104,9 +106,48 @@ export type AtelierShellProps = {
   onBrickOverlayOpacity: (opacity: number) => void;
 };
 
+const PANEL_STORAGE_KEY = 'br.brickLab.panels';
+
+export type BrickLabDrawerTab = 'catalog' | 'prefab';
+
+function readPanelPrefs(): {
+  treeCollapsed: boolean;
+  drawerCollapsed: boolean;
+  drawerTab: BrickLabDrawerTab;
+} {
+  try {
+    const raw = localStorage.getItem(PANEL_STORAGE_KEY);
+    if (!raw) {
+      return { treeCollapsed: false, drawerCollapsed: false, drawerTab: 'catalog' };
+    }
+    const parsed = JSON.parse(raw) as {
+      treeCollapsed?: unknown;
+      drawerCollapsed?: unknown;
+      drawerTab?: unknown;
+    };
+    const drawerTab: BrickLabDrawerTab =
+      parsed.drawerTab === 'prefab' ? 'prefab' : 'catalog';
+    return {
+      treeCollapsed: Boolean(parsed.treeCollapsed),
+      drawerCollapsed: Boolean(parsed.drawerCollapsed),
+      drawerTab,
+    };
+  } catch {
+    return { treeCollapsed: false, drawerCollapsed: false, drawerTab: 'catalog' };
+  }
+}
+
 export function AtelierShell(props: AtelierShellProps): ReactElement {
   const isBrickLab = props.active === 'brick-lab';
   const [railCollapsed, setRailCollapsed] = useState(isBrickLab);
+  const panelPrefs = useRef(readPanelPrefs());
+  const [treeCollapsed, setTreeCollapsed] = useState(panelPrefs.current.treeCollapsed);
+  const [drawerCollapsed, setDrawerCollapsed] = useState(
+    panelPrefs.current.drawerCollapsed
+  );
+  const [drawerTab, setDrawerTab] = useState<BrickLabDrawerTab>(
+    panelPrefs.current.drawerTab
+  );
   const t = props.telemetry;
   const isCatalogLab = props.active === 'catalog-lab';
   const isMinifigLab = props.active === 'minifig-lab';
@@ -115,6 +156,19 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
   useEffect(() => {
     if (isBrickLab) setRailCollapsed(true);
   }, [isBrickLab]);
+
+  useEffect(() => {
+    if (!isBrickLab) return;
+    try {
+      localStorage.setItem(
+        PANEL_STORAGE_KEY,
+        JSON.stringify({ treeCollapsed, drawerCollapsed, drawerTab })
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [isBrickLab, treeCollapsed, drawerCollapsed, drawerTab]);
+
   const hint = sceneHint(props.active, props.vehicle);
   const chargeColor =
     t.charge === 'orange' ? '#e87a3a' : t.charge === 'blue' ? '#3aa0ff' : undefined;
@@ -128,6 +182,8 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
   const labs = LEVEL_IDS.filter((id) => levelGroup(id) === 'labs');
   const onSelectLevelRef = useRef(props.onSelectLevel);
   onSelectLevelRef.current = props.onSelectLevel;
+  const isBrickLabRef = useRef(isBrickLab);
+  isBrickLabRef.current = isBrickLab;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -136,6 +192,22 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
       if (e.key === '`') {
         e.preventDefault();
         setRailCollapsed((v) => !v);
+        return;
+      }
+      if (
+        isBrickLabRef.current &&
+        (e.key === '[' || e.code === 'BracketLeft')
+      ) {
+        e.preventDefault();
+        setTreeCollapsed((v) => !v);
+        return;
+      }
+      if (
+        isBrickLabRef.current &&
+        (e.key === ']' || e.code === 'BracketRight')
+      ) {
+        e.preventDefault();
+        setDrawerCollapsed((v) => !v);
         return;
       }
       if (e.key >= '1' && e.key <= '6') {
@@ -183,6 +255,8 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
         railCollapsed ? 'is-rail-collapsed' : '',
         isCatalogLab ? 'is-catalog' : '',
         isBrickLab ? 'is-brick-lab' : '',
+        isBrickLab && treeCollapsed ? 'is-tree-collapsed' : '',
+        isBrickLab && drawerCollapsed ? 'is-drawer-collapsed' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -235,6 +309,37 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
       )}
       <p className="br-atelier-scene-hint">{hint}</p>
 
+      {isBrickLab ? (
+        <aside className="br-atelier-tree" aria-label="Hiérarchie">
+          <div
+            className="br-atelier-tree__head"
+            onClick={() => {
+              if (treeCollapsed) setTreeCollapsed(false);
+            }}
+          >
+            <p className="br-atelier-tree__title">Hiérarchie</p>
+            <button
+              type="button"
+              className="br-atelier-panel-tab"
+              title={treeCollapsed ? 'Déplier la hiérarchie ([)' : 'Replier la hiérarchie ([)'}
+              aria-label={treeCollapsed ? 'Déplier la hiérarchie' : 'Replier la hiérarchie'}
+              aria-pressed={treeCollapsed}
+              onClick={(e) => {
+                e.stopPropagation();
+                setTreeCollapsed((v) => !v);
+              }}
+            >
+              {treeCollapsed ? '»' : '«'}
+            </button>
+          </div>
+          <div className="br-atelier-tree__body">
+            {props.brickHierarchyHost ?? (
+              <p className="br-atelier-empty">Hiérarchie indisponible.</p>
+            )}
+          </div>
+        </aside>
+      ) : null}
+
       <aside
         className={
           isCatalogLab || isBrickLab
@@ -243,80 +348,149 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
         }
         aria-label="Outils de slice"
       >
-        {isBrickLab ? null : (
+        {isBrickLab ? (
+          <div
+            className="br-atelier-drawer__head"
+            onClick={() => {
+              if (drawerCollapsed) setDrawerCollapsed(false);
+            }}
+          >
+            {drawerCollapsed ? (
+              <h2 className="br-atelier-drawer__title">
+                {drawerTab === 'prefab' ? 'Prefab' : 'Catalogue'}
+              </h2>
+            ) : (
+              <div className="br-atelier-drawer-tabs" role="tablist" aria-label="Tiroir brick-lab">
+                <button
+                  type="button"
+                  role="tab"
+                  className={
+                    drawerTab === 'catalog'
+                      ? 'br-atelier-drawer-tab is-active'
+                      : 'br-atelier-drawer-tab'
+                  }
+                  aria-selected={drawerTab === 'catalog'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDrawerTab('catalog');
+                  }}
+                >
+                  Catalogue
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  className={
+                    drawerTab === 'prefab'
+                      ? 'br-atelier-drawer-tab is-active'
+                      : 'br-atelier-drawer-tab'
+                  }
+                  aria-selected={drawerTab === 'prefab'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDrawerTab('prefab');
+                  }}
+                >
+                  Prefab
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              className="br-atelier-panel-tab"
+              title={drawerCollapsed ? 'Déplier le tiroir (])' : 'Replier le tiroir (])'}
+              aria-label={drawerCollapsed ? 'Déplier le tiroir' : 'Replier le tiroir'}
+              aria-pressed={drawerCollapsed}
+              onClick={(e) => {
+                e.stopPropagation();
+                setDrawerCollapsed((v) => !v);
+              }}
+            >
+              {drawerCollapsed ? '«' : '»'}
+            </button>
+          </div>
+        ) : (
           <h2 className="br-atelier-drawer__title">{drawerTitle(props.active)}</h2>
         )}
 
-        {isTrack ? (
-          <div className="br-atelier-section">
-            <p className="br-atelier-label">Véhicule</p>
-            <div className="br-atelier-chips" role="group" aria-label="Véhicule">
-              {VEHICLE_KINDS.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  className={
-                    v === props.vehicle ? 'br-atelier-chip is-active' : 'br-atelier-chip'
-                  }
-                  disabled={v === props.vehicle}
-                  onClick={() => props.onSelectVehicle(v)}
-                >
-                  {vehicleLabel(v)}
-                </button>
-              ))}
-            </div>
-            <p className="br-atelier-label">Cylindrée</p>
-            <div className="br-atelier-chips" role="group" aria-label="Cylindrée">
-              {CC_TIERS.map((cc) => (
-                <button
-                  key={cc}
-                  type="button"
-                  className={cc === props.cc ? 'br-atelier-chip is-active' : 'br-atelier-chip'}
-                  disabled={cc === props.cc}
-                  onClick={() => props.onSelectCc(cc)}
-                >
-                  {cc} cc
-                </button>
-              ))}
-            </div>
-            <p className="br-atelier-label">Télémétrie</p>
-            <p className="br-atelier-telemetry" aria-live="polite">
-              <span>
-                <strong>{Math.round(t.speedKmh)}</strong> km/h
-              </span>
-              <span className="br-atelier-telemetry__muted" style={{ color: chargeColor }}>
-                {driftLabel}
-              </span>
-            </p>
-            <p className="br-atelier-hint-box">{hint}</p>
-          </div>
-        ) : null}
-
-        {isBrickLab ? (
-          <div className="br-atelier-section br-atelier-section--grow">
-            {props.brickCatalogHost ?? (
-              <p className="br-atelier-empty">Catalogue indisponible.</p>
-            )}
-          </div>
-        ) : null}
-
-        {isCatalogLab ? (
-          <div className="br-atelier-section br-atelier-section--grow">
-            {props.catalogSlot ?? (
-              <div className="br-atelier-catalog-slot">
-                Le panneau catalogue occupe ce tiroir.
+        <div className={isBrickLab ? 'br-atelier-drawer__body' : undefined}>
+          {isTrack ? (
+            <div className="br-atelier-section">
+              <p className="br-atelier-label">Véhicule</p>
+              <div className="br-atelier-chips" role="group" aria-label="Véhicule">
+                {VEHICLE_KINDS.map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    className={
+                      v === props.vehicle ? 'br-atelier-chip is-active' : 'br-atelier-chip'
+                    }
+                    disabled={v === props.vehicle}
+                    onClick={() => props.onSelectVehicle(v)}
+                  >
+                    {vehicleLabel(v)}
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-        ) : null}
+              <p className="br-atelier-label">Cylindrée</p>
+              <div className="br-atelier-chips" role="group" aria-label="Cylindrée">
+                {CC_TIERS.map((cc) => (
+                  <button
+                    key={cc}
+                    type="button"
+                    className={cc === props.cc ? 'br-atelier-chip is-active' : 'br-atelier-chip'}
+                    disabled={cc === props.cc}
+                    onClick={() => props.onSelectCc(cc)}
+                  >
+                    {cc} cc
+                  </button>
+                ))}
+              </div>
+              <p className="br-atelier-label">Télémétrie</p>
+              <p className="br-atelier-telemetry" aria-live="polite">
+                <span>
+                  <strong>{Math.round(t.speedKmh)}</strong> km/h
+                </span>
+                <span className="br-atelier-telemetry__muted" style={{ color: chargeColor }}>
+                  {driftLabel}
+                </span>
+              </p>
+              <p className="br-atelier-hint-box">{hint}</p>
+            </div>
+          ) : null}
 
-        {isMinifigLab ? (
-          <div className="br-atelier-section">
-            <p className="br-atelier-hint-box">
-              Orbit seul pour l’instant — pas de contrôles dédiés.
-            </p>
-          </div>
-        ) : null}
+          {isBrickLab ? (
+            <div className="br-atelier-section br-atelier-section--grow">
+              <div className="br-atelier-drawer__pane" hidden={drawerTab !== 'catalog'}>
+                {props.brickCatalogHost ?? (
+                  <p className="br-atelier-empty">Catalogue indisponible.</p>
+                )}
+              </div>
+              <div className="br-atelier-drawer__pane" hidden={drawerTab !== 'prefab'}>
+                {props.brickPrefabHost ?? (
+                  <p className="br-atelier-empty">Prefabs indisponibles.</p>
+                )}
+              </div>
+            </div>
+          ) : null}
+
+          {isCatalogLab ? (
+            <div className="br-atelier-section br-atelier-section--grow">
+              {props.catalogSlot ?? (
+                <div className="br-atelier-catalog-slot">
+                  Le panneau catalogue occupe ce tiroir.
+                </div>
+              )}
+            </div>
+          ) : null}
+
+          {isMinifigLab ? (
+            <div className="br-atelier-section">
+              <p className="br-atelier-hint-box">
+                Orbit seul pour l’instant — pas de contrôles dédiés.
+              </p>
+            </div>
+          ) : null}
 
         {isCatalogLab || isBrickLab ? null : (
           <div className="br-atelier-common">
@@ -375,6 +549,7 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
             </div>
           </div>
         )}
+        </div>
       </aside>
 
       <footer className="br-atelier-status" aria-label="Perf">

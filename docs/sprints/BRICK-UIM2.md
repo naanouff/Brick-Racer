@@ -45,7 +45,8 @@ Fait quand :
 
 Port React livré dans `src/renderer/atelier/` (remplace `LevelReviewBar`) — voir [dev-atelier.md](../plans/dev-atelier.md) § Port React.
 
-Volets brick-lab (hiérarchie + catalogue repliable) : [BRICK-HV](BRICK-HV.md) · [brick-lab-hierarchy.md](../plans/brick-lab-hierarchy.md).
+Volets brick-lab (hiérarchie + catalogue repliable) : [BRICK-HV](BRICK-HV.md) · [brick-lab-hierarchy.md](../plans/brick-lab-hierarchy.md).  
+Onglets Catalogue / Prefab : [BRICK-PF](BRICK-PF.md) · [brick-lab-prefabs.md](../plans/brick-lab-prefabs.md).
 
 ## Hors de ce sprint
 

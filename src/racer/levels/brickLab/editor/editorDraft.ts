@@ -6,10 +6,14 @@
  * BrickLabBuildPanel remounts as empty `untitled` and the scene looks reset.
  */
 
+import { isPrefabCategory, type BrickManualPrefabMeta } from '../../../hub/brick/manual/manualSchema';
 import {
+  createDefaultEditorStep,
   createEmptyEditorState,
+  ensureActiveStepId,
   type EditorBrickOp,
   type EditorState,
+  type EditorStepNode,
   type EditorTool,
 } from './editorState';
 import { isValidManualStem } from './editorIo';
@@ -23,10 +27,12 @@ export type DraftStorage = {
 };
 
 type DraftPayload = {
-  v: 1;
+  /** v1 = flat ops; v2 = steps tree + stepId on ops (HV2); prefab optional (PF7). */
+  v: 1 | 2;
   stem: string;
   title: string;
   ops: EditorBrickOp[];
+  steps?: EditorStepNode[];
   tool: EditorTool;
   selectedOpId: string | null;
   layerPy: number;
@@ -34,6 +40,8 @@ type DraftPayload = {
   rot: 0 | 90 | 180 | 270;
   partId: string;
   colorId: string;
+  brushPrefabStem?: string | null;
+  prefab?: BrickManualPrefabMeta;
 };
 
 function defaultStorage(): DraftStorage | null {
@@ -49,7 +57,21 @@ function isTool(v: unknown): v is EditorTool {
   return v === 'brush' || v === 'select' || v === 'orbit' || v === 'pan';
 }
 
-function parseOps(raw: unknown): EditorBrickOp[] | null {
+function parseStepTree(raw: unknown): EditorStepNode[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: EditorStepNode[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return null;
+    const s = item as Record<string, unknown>;
+    if (typeof s.id !== 'string' || typeof s.title !== 'string') return null;
+    const children = s.children === undefined ? [] : parseStepTree(s.children);
+    if (!children) return null;
+    out.push({ id: s.id, title: s.title, children });
+  }
+  return out;
+}
+
+function parseOps(raw: unknown, fallbackStepId: string): EditorBrickOp[] | null {
   if (!Array.isArray(raw)) return null;
   const ops: EditorBrickOp[] = [];
   for (const item of raw) {
@@ -60,8 +82,10 @@ function parseOps(raw: unknown): EditorBrickOp[] | null {
     if (!Array.isArray(o.at) || o.at.length !== 3) return null;
     const at = o.at.map(Number) as [number, number, number];
     if (at.some((n) => !Number.isFinite(n))) return null;
+    const stepId = typeof o.stepId === 'string' ? o.stepId : fallbackStepId;
     const op: EditorBrickOp = {
       id: o.id,
+      stepId,
       op: 'brick',
       part: o.part,
       color: o.color,
@@ -79,9 +103,10 @@ function parseOps(raw: unknown): EditorBrickOp[] | null {
 export function saveEditorDraft(state: EditorState, storage: DraftStorage | null = defaultStorage()): void {
   if (!storage) return;
   const payload: DraftPayload = {
-    v: 1,
+    v: 2,
     stem: state.stem,
     title: state.title,
+    steps: state.steps,
     ops: state.ops.map((o) => ({
       ...o,
       at: [o.at[0], o.at[1], o.at[2]] as [number, number, number],
@@ -93,6 +118,15 @@ export function saveEditorDraft(state: EditorState, storage: DraftStorage | null
     rot: state.rot,
     partId: state.partId,
     colorId: state.colorId,
+    brushPrefabStem: state.brushPrefabStem,
+    ...(state.prefab
+      ? {
+          prefab: {
+            category: state.prefab.category,
+            ...(state.prefab.tags ? { tags: [...state.prefab.tags] } : {}),
+          },
+        }
+      : {}),
   };
   try {
     storage.setItem(BRICK_LAB_EDITOR_DRAFT_KEY, JSON.stringify(payload));
@@ -107,11 +141,9 @@ export function loadEditorDraft(storage: DraftStorage | null = defaultStorage())
     const raw = storage.getItem(BRICK_LAB_EDITOR_DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as DraftPayload;
-    if (!parsed || parsed.v !== 1) return null;
+    if (!parsed || (parsed.v !== 1 && parsed.v !== 2)) return null;
     if (typeof parsed.stem !== 'string' || !isValidManualStem(parsed.stem)) return null;
     if (typeof parsed.title !== 'string') return null;
-    const ops = parseOps(parsed.ops);
-    if (!ops) return null;
     if (!isTool(parsed.tool) || !isRot(parsed.rot)) return null;
     if (typeof parsed.partId !== 'string' || typeof parsed.colorId !== 'string') return null;
     if (typeof parsed.layerPy !== 'number' || !Number.isFinite(parsed.layerPy)) return null;
@@ -119,6 +151,13 @@ export function loadEditorDraft(storage: DraftStorage | null = defaultStorage())
     if (parsed.selectedOpId != null && typeof parsed.selectedOpId !== 'string') return null;
 
     const state = createEmptyEditorState(parsed.stem, parsed.title);
+    const steps =
+      parsed.v === 2 && parsed.steps ? parseStepTree(parsed.steps) : [createDefaultEditorStep()];
+    if (!steps || steps.length === 0) return null;
+    state.steps = steps;
+    const fallbackStepId = ensureActiveStepId(state);
+    const ops = parseOps(parsed.ops, fallbackStepId);
+    if (!ops) return null;
     state.ops = ops;
     state.tool = parsed.tool;
     state.selectedOpId = parsed.selectedOpId;
@@ -127,6 +166,20 @@ export function loadEditorDraft(storage: DraftStorage | null = defaultStorage())
     state.rot = parsed.rot;
     state.partId = parsed.partId;
     state.colorId = parsed.colorId;
+    state.brushPrefabStem =
+      typeof parsed.brushPrefabStem === 'string' ? parsed.brushPrefabStem : null;
+    if (
+      parsed.prefab &&
+      typeof parsed.prefab === 'object' &&
+      isPrefabCategory(parsed.prefab.category)
+    ) {
+      state.prefab = {
+        category: parsed.prefab.category,
+        ...(Array.isArray(parsed.prefab.tags)
+          ? { tags: parsed.prefab.tags.filter((t): t is string => typeof t === 'string') }
+          : {}),
+      };
+    }
     return state;
   } catch {
     return null;
