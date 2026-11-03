@@ -12,6 +12,7 @@ import {
 } from '../src/racer/levels/brickLab/editor/editorState';
 import {
   editorStateToManual,
+  manualForLabView,
   manualToEditorState,
 } from '../src/racer/levels/brickLab/editor/editorIo';
 import { applyMcpCommand } from '../src/racer/levels/brickLab/editor/mcpCommands';
@@ -95,6 +96,30 @@ describe('editor IO steps (HV2)', () => {
     expect(state.steps).toHaveLength(1);
     expect(state.steps[0]!.title).toBe('1 — construction');
     expect(id).toBe(state.steps[0]!.id);
+  });
+});
+
+describe('lab view spawn', () => {
+  it('drops a part the catalog does not know and keeps the others', () => {
+    const view = manualForLabView({
+      ...nestedManual,
+      steps: [
+        {
+          title: 'Mix',
+          ops: [
+            { op: 'brick', part: '3005', color: 'gray', at: [0, 0, 0] },
+            { op: 'brick', part: '0901', color: 'gray', at: [2, 0, 0] },
+          ],
+        },
+      ],
+    });
+    expect(view.skipped).toEqual(['0901']);
+    expect(view.manual.steps).toEqual([
+      {
+        title: 'Mix',
+        ops: [{ op: 'brick', part: '3005', color: 'gray', at: [0, 0, 0] }],
+      },
+    ]);
   });
 });
 

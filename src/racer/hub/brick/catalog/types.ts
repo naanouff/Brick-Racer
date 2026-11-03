@@ -63,12 +63,74 @@ export const BRICK_MATERIAL_KINDS: readonly BrickMaterialKind[] = [
   'speckle',
 ] as const;
 
+/** Top stud (tenon). `none` = tile, `hollow` = open stud. */
+export type PartStud = 'none' | 'solid' | 'hollow';
+
+export const PART_STUDS: readonly PartStud[] = ['none', 'solid', 'hollow'] as const;
+
+/** Underside clutch cylinder (tube). Not the top stud. */
+export type PartTube = 'none' | 'hollow' | 'solid';
+
+export const PART_TUBES: readonly PartTube[] = ['none', 'hollow', 'solid'] as const;
+
+/** Shape family for MCP selection. Independent of BrickPartCategory. */
+export type PartGeometryKind =
+  | 'box'
+  | 'round'
+  | 'slope'
+  | 'curve'
+  | 'dish'
+  | 'cone'
+  | 'arch'
+  | 'corner'
+  | 'hinge'
+  | 'wheel'
+  | 'window'
+  | 'other';
+
+export const PART_GEOMETRY_KINDS: readonly PartGeometryKind[] = [
+  'box',
+  'round',
+  'slope',
+  'curve',
+  'dish',
+  'cone',
+  'arch',
+  'corner',
+  'hinge',
+  'wheel',
+  'window',
+  'other',
+] as const;
+
+/**
+ * Selection geometry derived from the official name (BRICK-CG).
+ * Does not change footprint collision.
+ */
+export type PartGeometry = {
+  kind: PartGeometryKind;
+  /** Tenon on top. */
+  stud: PartStud;
+  /** Clutch cylinder underneath. */
+  tube: PartTube;
+  /** Slope / curve angle in degrees, when the name states one. */
+  angle?: number;
+  inverted?: boolean;
+  /** Hole through the part (`with … Hole`), distinct from a hollow stud. */
+  opening?: boolean;
+  corner?: boolean;
+  sideStuds?: boolean;
+  jumper?: boolean;
+};
+
 export type BrickPartDef = {
   /** Stable Brick-Racer id = LEGO design number when known (e.g. "3005", "85080"). */
   id: string;
   name: string;
   category: BrickPartCategory;
   footprint: BrickFootprint;
+  /** Stud / tube / shape for MCP `find_parts`. Omitted on legacy rows until backfill. */
+  geometry?: PartGeometry;
   /** Short ids accepted in manuals (legacy BW1). */
   aliases?: readonly string[];
   mesh: { status: BrickMeshStatus; asset?: string };

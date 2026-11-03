@@ -21,6 +21,7 @@ import {
   getPart,
   readStaging,
   registerPartRuntime,
+  upsertStaging,
 } from '../../racer/hub/brick/catalog';
 import { BRICK_GHOST_OPACITY } from '../../racer/hub/brick/brickCatalog';
 import {
@@ -28,6 +29,11 @@ import {
   rotToYawRad,
   type RotDeg,
 } from '../../racer/hub/brick/manual/partFootprint';
+import {
+  brushGhostLook,
+  clutchCount,
+  LOOSE_GHOST_STATUS,
+} from '../../racer/hub/brick/manual/studClutch';
 import { validateManual, type BrickManual } from '../../racer/hub/brick/manual';
 import type { BrickRacerHost } from '../../racer/host/startBrickRacerHost';
 import {
@@ -41,8 +47,10 @@ import {
   clearEditorDraft,
   createEmptyEditorState,
   editorStateToManual,
+  buildOccupancy,
   findOpAtCell,
   findTopOpAtStud,
+  footprintCollides,
   isValidManualStem,
   loadEditorDraft,
   manualToEditorState,
@@ -52,11 +60,14 @@ import {
   placeEditorPrefab,
   redoEditor,
   removeEditorBrick,
+  resolveSnapPlanePy,
   rotateEditorBrush,
+  studGridBrushFromPart,
+  type StudGridBrush,
   rotateSelectedBrick,
   saveEditorDraft,
   screenToStudHit,
-  stackHeightUnder,
+  screenToStudRay,
   undoEditor,
   validateEditorManual,
   type EditorState,
@@ -78,10 +89,16 @@ import {
   isBrickManualId,
   setEditingManualStem,
 } from '../../racer/hub/brick/manuals/registry';
+import {
+  readBrickLabStudGrid,
+  writeBrickLabStudGrid,
+} from '../../racer/hub/brick/manuals/labPrefs';
+import { applyStudGrid, ensureStudGridOverlay } from '../../racer/levels/brickLab/studGridView';
 import { BrickPrefabPanel } from './BrickPrefabPanel';
 
 import {
   Focus,
+  Grid3x3,
   Hand,
   Layers,
   MousePointer2,
@@ -168,6 +185,11 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     const [saveAsPrefab, setSaveAsPrefab] = useState(false);
     const [savePrefabCategory, setSavePrefabCategory] = useState<PrefabCategory>('autre');
     const [prefabEntries, setPrefabEntries] = useState<PrefabEntry[]>(() => listPrefabs());
+    const [studGridOn, setStudGridOn] = useState(() => readBrickLabStudGrid());
+    const studGridOnRef = useRef(studGridOn);
+    studGridOnRef.current = studGridOn;
+    const gridAimRef = useRef<StudGridBrush | null>(null);
+    const [looseHint, setLooseHint] = useState(false);
     const [hostsReady, setHostsReady] = useState(0);
     const stateRef = useRef(state);
     stateRef.current = state;
@@ -607,7 +629,51 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     }, [syncScene, onSelectBrickLabView]);
 
     useEffect(() => {
+      if (!host) return;
+      ensureStudGridOverlay(host.engine);
+      return () => {
+        gridAimRef.current = null;
+        applyStudGrid(host.engine, [], false, null);
+      };
+    }, [host]);
+
+    useEffect(() => {
+      if (!host) return;
+      applyStudGrid(host.engine, state.ops, studGridOn, gridAimRef.current);
+    }, [host, state.ops, studGridOn]);
+
+    useEffect(() => {
       if (!canvas || !host) return;
+
+      const noteLoose = (loose: boolean): void => {
+        setLooseHint((prev) => (prev === loose ? prev : loose));
+      };
+
+      const aim = (
+        s: EditorState,
+        clientX: number,
+        clientY: number,
+        partId: string,
+        rot: RotDeg,
+        ops = s.ops
+      ) =>
+        resolveSnapPlanePy({
+          ops,
+          partId,
+          rot,
+          autoStack: s.autoStack,
+          layerPy: s.layerPy,
+          ray: screenToStudRay(host.engine, canvas, clientX, clientY) ?? undefined,
+          hitOnPlane: (py) => {
+            const hit = screenToStudHit(host.engine, canvas, clientX, clientY, py, partId, rot);
+            return hit ? { sx: hit.sx, sz: hit.sz } : null;
+          },
+        });
+
+      const followBrush = (ops: EditorState['ops'], brush: StudGridBrush | null): void => {
+        gridAimRef.current = brush;
+        applyStudGrid(host.engine, ops, studGridOnRef.current, brush);
+      };
 
       const previewGhost = (
         partId: string,
@@ -619,10 +685,9 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         opacity?: number
       ): void => {
         const part = BRICK_CATALOG.parts.find((p) => p.id === partId);
-        if (!part) return;
         const position = gridMinToWorldCenter([0, 0, 0], sx, py, sz, partId, rot);
         const yaw = rotToYawRad(rot);
-        const ldrawId = part.ldrawId ?? part.id;
+        const ldrawId = part?.ldrawId ?? part?.id ?? partId;
         const look = {
           colorId,
           position,
@@ -638,7 +703,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           if (mesh.triangleCount > 0) return;
         }
         host.previewCatalogPart({
-          footprint: part.footprint,
+          footprint: part?.footprint ?? [1, 1, 1],
           ...look,
         });
         if (!ghostFetchRef.current.has(ldrawId)) {
@@ -658,6 +723,8 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         const s = stateRef.current;
         if (s.tool === 'orbit' || s.tool === 'pan') {
           host.clearCatalogPreview();
+          noteLoose(false);
+          followBrush(s.ops, null);
           return;
         }
         const dragId = dragOpIdRef.current;
@@ -665,39 +732,38 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         if (s.tool === 'select' && dragId && (e.buttons & 1) === 1) {
           const op = s.ops.find((o) => o.id === dragId);
           if (!op) return;
-          const rot = (op.rot ?? 0) as 0 | 90 | 180 | 270;
-          const planePy = s.autoStack ? op.at[1] : s.layerPy;
-          const hit = screenToStudHit(
-            host.engine,
-            canvas,
-            e.clientX,
-            e.clientY,
-            planePy,
-            op.part,
-            rot
-          );
-          if (!hit) return;
+          const rot = (op.rot ?? 0) as RotDeg;
           const others = s.ops.filter((o) => o.id !== dragId);
-          const py = s.autoStack
-            ? stackHeightUnder(others, op.part, hit.sx, hit.sz, rot)
-            : s.layerPy;
-          previewGhost(op.part, op.color, rot, hit.sx, py, hit.sz);
-          if (hit.sx !== op.at[0] || py !== op.at[1] || hit.sz !== op.at[2]) {
+          const aimed = aim(s, e.clientX, e.clientY, op.part, rot, others);
+          if (!aimed) {
+            followBrush(s.ops, null);
+            return;
+          }
+          followBrush(s.ops, studGridBrushFromPart(op.part, aimed.sx, aimed.py, aimed.sz, rot));
+          noteLoose(false);
+          previewGhost(op.part, op.color, rot, aimed.sx, aimed.py, aimed.sz);
+          if (aimed.sx !== op.at[0] || aimed.py !== op.at[1] || aimed.sz !== op.at[2]) {
             const firstStep = !dragMovedRef.current;
             dragMovedRef.current = true;
             commitRef.current((st) => {
-              moveEditorBrick(st, dragId, hit.sx, py, hit.sz, firstStep);
+              moveEditorBrick(st, dragId, aimed.sx, aimed.py, aimed.sz, firstStep);
             });
           }
           return;
         }
 
         if (s.tool === 'select') {
+          noteLoose(false);
           const selected = s.selectedOpId
             ? s.ops.find((o) => o.id === s.selectedOpId)
             : null;
+          const aimed = aim(s, e.clientX, e.clientY, '3024', 0);
+          followBrush(
+            s.ops,
+            aimed ? studGridBrushFromPart('3024', aimed.sx, aimed.py, aimed.sz, 0) : null
+          );
           if (selected) {
-            const rot = (selected.rot ?? 0) as 0 | 90 | 180 | 270;
+            const rot = (selected.rot ?? 0) as RotDeg;
             previewGhost(
               selected.part,
               selected.color,
@@ -712,22 +778,23 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           return;
         }
 
-        const planePy = s.autoStack ? Math.max(0, s.layerPy) : s.layerPy;
         if (s.tool === 'brush' && s.brushPrefabStem && brushPrefabManualRef.current) {
-          const hit = screenToStudHit(
-            host.engine,
-            canvas,
-            e.clientX,
-            e.clientY,
-            planePy,
-            '3005',
-            0
-          );
-          if (!hit) {
+          const aimed = aim(s, e.clientX, e.clientY, '3005', 0);
+          if (!aimed) {
             host.clearCatalogPreview();
+            noteLoose(false);
+            followBrush(s.ops, null);
             return;
           }
           const bounds = brushPrefabBoundsRef.current;
+          followBrush(s.ops, {
+            sx: aimed.sx,
+            py: aimed.py,
+            sz: aimed.sz,
+            fx: bounds[0],
+            fy: bounds[1],
+            fz: bounds[2],
+          });
           const dry = placeEditorPrefab(
             {
               ...s,
@@ -737,38 +804,46 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               redo: [],
             },
             brushPrefabManualRef.current,
-            [hit.sx, planePy, hit.sz],
+            [aimed.sx, aimed.py, aimed.sz],
             undefined,
             true
           );
+          noteLoose(false);
           const colorId = dry.ok ? 'lime' : 'red';
           host.previewCatalogPart({
             footprint: bounds,
             colorId,
-            position: gridMinToWorldCenter([0, 0, 0], hit.sx, planePy, hit.sz, '3005', 0),
+            position: gridMinToWorldCenter([0, 0, 0], aimed.sx, aimed.py, aimed.sz, '3005', 0),
             yaw: 0,
             partId: 'prefab-bounds',
             opacity: BRICK_GHOST_OPACITY,
           });
           return;
         }
-        const hit = screenToStudHit(
-          host.engine,
-          canvas,
-          e.clientX,
-          e.clientY,
-          planePy,
-          s.partId,
-          s.rot
-        );
-        if (!hit) {
+        const aimed = aim(s, e.clientX, e.clientY, s.partId, s.rot);
+        if (!aimed) {
           host.clearCatalogPreview();
+          noteLoose(false);
+          followBrush(s.ops, null);
           return;
         }
-        const py = s.autoStack
-          ? stackHeightUnder(s.ops, s.partId, hit.sx, hit.sz, s.rot)
-          : s.layerPy;
-        previewGhost(s.partId, s.colorId, s.rot, hit.sx, py, hit.sz, BRICK_GHOST_OPACITY);
+        followBrush(s.ops, studGridBrushFromPart(s.partId, aimed.sx, aimed.py, aimed.sz, s.rot));
+        const collides = footprintCollides(
+          buildOccupancy(s.ops),
+          s.partId,
+          aimed.sx,
+          aimed.py,
+          aimed.sz,
+          s.rot
+        );
+        const look = brushGhostLook({
+          collides,
+          clutch: clutchCount(s.ops, s.partId, aimed.sx, aimed.py, aimed.sz, s.rot),
+          py: aimed.py,
+          partColor: s.colorId,
+        });
+        noteLoose(look.loose);
+        previewGhost(s.partId, look.color, s.rot, aimed.sx, aimed.py, aimed.sz, BRICK_GHOST_OPACITY);
       };
 
       const onDown = (e: PointerEvent): void => {
@@ -776,21 +851,14 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         if (s.tool === 'orbit' || s.tool === 'pan') return;
         if (e.button !== 0 && e.button !== 2) return;
         e.preventDefault();
-        const probePy = s.autoStack ? 0 : s.layerPy;
-        const hit = screenToStudHit(
-          host.engine,
-          canvas,
-          e.clientX,
-          e.clientY,
-          probePy,
-          s.partId,
-          s.rot
-        );
-        if (!hit) return;
+        const aimPart = s.brushPrefabStem ? '3005' : s.partId;
+        const aimRot: RotDeg = s.brushPrefabStem ? 0 : s.rot;
+        const aimed = aim(s, e.clientX, e.clientY, aimPart, aimRot);
+        if (!aimed) return;
 
         if (s.tool === 'select') {
           if (e.button === 2) {
-            const under = findTopOpAtStud(s.ops, hit.sx, hit.sz);
+            const under = findTopOpAtStud(s.ops, aimed.sx, aimed.sz);
             if (under && under.id === s.selectedOpId) {
               commitRef.current((st) => {
                 removeEditorBrick(st, under.id);
@@ -801,7 +869,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
             }
             return;
           }
-          const under = findTopOpAtStud(s.ops, hit.sx, hit.sz);
+          const under = findTopOpAtStud(s.ops, aimed.sx, aimed.sz);
           dragOpIdRef.current = under?.id ?? null;
           dragMovedRef.current = false;
           setState((st) => ({ ...st, selectedOpId: under?.id ?? null }));
@@ -812,10 +880,8 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         }
 
         if (e.button === 2) {
-          const py = s.autoStack
-            ? Math.max(0, stackHeightUnder(s.ops, s.partId, hit.sx, hit.sz, s.rot) - 1)
-            : s.layerPy;
-          const under = findOpAtCell(s.ops, hit.sx, py, hit.sz);
+          const py = s.autoStack ? Math.max(0, aimed.py - 1) : s.layerPy;
+          const under = findOpAtCell(s.ops, aimed.sx, py, aimed.sz);
           if (under) {
             commitRef.current((st) => {
               removeEditorBrick(st, under.id);
@@ -824,7 +890,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           return;
         }
         if (e.altKey) {
-          const under = findTopOpAtStud(s.ops, hit.sx, hit.sz);
+          const under = findTopOpAtStud(s.ops, aimed.sx, aimed.sz);
           if (under) {
             setState((st) => ({
               ...st,
@@ -836,12 +902,11 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           return;
         }
         if (s.brushPrefabStem && brushPrefabManualRef.current) {
-          const planePy = s.autoStack ? Math.max(0, s.layerPy) : s.layerPy;
           commitRef.current((st) => {
             const res = placeEditorPrefab(
               st,
               brushPrefabManualRef.current!,
-              [hit.sx, planePy, hit.sz],
+              [aimed.sx, aimed.py, aimed.sz],
               brushPrefabManualRef.current!.title ?? s.brushPrefabStem ?? undefined
             );
             if (!res.ok) setMsg(res.error === 'collision' ? 'Prefab : collision' : res.error ?? 'Pose refusée');
@@ -849,11 +914,12 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           });
           return;
         }
-        const py = s.autoStack
-          ? stackHeightUnder(s.ops, s.partId, hit.sx, hit.sz, s.rot)
-          : s.layerPy;
+        if (!getPart(s.partId)) {
+          setMsg(`Pièce hors catalogue : ${s.partId}`);
+          return;
+        }
         commitRef.current((st) => {
-          const placed = placeEditorBrick(st, hit.sx, py, hit.sz);
+          const placed = placeEditorBrick(st, aimed.sx, aimed.py, aimed.sz);
           if (!placed) setMsg('Emplacement occupé');
         });
       };
@@ -934,7 +1000,12 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         e.preventDefault();
       };
 
+      const onLeave = (): void => {
+        followBrush(stateRef.current.ops, null);
+      };
+
       canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerleave', onLeave);
       canvas.addEventListener('pointerdown', onDown);
       canvas.addEventListener('pointerup', onUp);
       canvas.addEventListener('pointercancel', onUp);
@@ -942,6 +1013,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       window.addEventListener('keydown', onKey);
       return () => {
         canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerleave', onLeave);
         canvas.removeEventListener('pointerdown', onDown);
         canvas.removeEventListener('pointerup', onUp);
         canvas.removeEventListener('pointercancel', onUp);
@@ -1025,6 +1097,21 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               </button>
             );
           })}
+          <button
+            type="button"
+            className={chipClass(studGridOn)}
+            aria-pressed={studGridOn}
+            title="Grille de studs"
+            onClick={() => {
+              setStudGridOn((on) => {
+                const next = !on;
+                writeBrickLabStudGrid(next);
+                return next;
+              });
+            }}
+          >
+            <Grid3x3 {...LI} /> Grille
+          </button>
         </div>
         <span className="br-brick-toolbar__sep" aria-hidden="true" />
         {state.tool === 'brush' ? (
@@ -1075,6 +1162,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
                 : state.brushPrefabStem
                   ? `prefab ${state.brushPrefabStem} (rot 0)`
                   : `${state.autoStack ? 'auto' : `${state.layerPy}P`} · ${state.partId}`}
+          {state.tool === 'brush' && looseHint ? ` · ${LOOSE_GHOST_STATUS}` : ''}
           {' · '}
           {state.ops.length}
         </span>
@@ -1103,14 +1191,16 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           embedded
           pickerMode
           onUsePart={(part) => {
-            registerPartRuntime({
+            const def = {
               id: part.id,
               name: part.name,
               category: part.category,
               footprint: part.footprint,
-              mesh: { status: 'box' },
+              mesh: { status: 'box' as const },
               ...(part.ldrawId ? { ldrawId: part.ldrawId } : {}),
-            });
+            };
+            registerPartRuntime(def);
+            upsertStaging(def);
             brushPrefabManualRef.current = null;
             setState((s) => ({
               ...s,

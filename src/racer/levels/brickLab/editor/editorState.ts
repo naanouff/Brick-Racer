@@ -13,7 +13,8 @@ import {
 import {
   cellKey,
   isRotDeg,
-  rotatedFootprint,
+  isVacantFootprintCell,
+  rotatedFootprintOrCell,
   type RotDeg,
 } from '../../../hub/brick/manual/partFootprint';
 
@@ -126,10 +127,11 @@ export function buildOccupancy(ops: readonly EditorBrickOp[]): Set<string> {
   for (const op of ops) {
     const [sx, py, sz] = op.at;
     const rot = (op.rot ?? 0) as RotDeg;
-    const [fx, fy, fz] = rotatedFootprint(op.part, rot);
+    const [fx, fy, fz] = rotatedFootprintOrCell(op.part, rot);
     for (let x = 0; x < fx; x++) {
       for (let y = 0; y < fy; y++) {
         for (let z = 0; z < fz; z++) {
+          if (isVacantFootprintCell(op.part, rot, x, z)) continue;
           occ.add(cellKey(sx + x, py + y, sz + z));
         }
       }
@@ -146,10 +148,11 @@ export function footprintCollides(
   sz: number,
   rot: RotDeg
 ): boolean {
-  const [fx, fy, fz] = rotatedFootprint(partId, rot);
+  const [fx, fy, fz] = rotatedFootprintOrCell(partId, rot);
   for (let x = 0; x < fx; x++) {
     for (let y = 0; y < fy; y++) {
       for (let z = 0; z < fz; z++) {
+        if (isVacantFootprintCell(partId, rot, x, z)) continue;
         if (occ.has(cellKey(sx + x, py + y, sz + z))) return true;
       }
     }
@@ -165,12 +168,12 @@ export function stackHeightUnder(
   sz: number,
   rot: RotDeg
 ): number {
-  const [fx, , fz] = rotatedFootprint(partId, rot);
+  const [fx, , fz] = rotatedFootprintOrCell(partId, rot);
   let maxTop = 0;
   for (const op of ops) {
     const [ox, oy, oz] = op.at;
     const orot = (op.rot ?? 0) as RotDeg;
-    const [ofx, ofy, ofz] = rotatedFootprint(op.part, orot);
+    const [ofx, ofy, ofz] = rotatedFootprintOrCell(op.part, orot);
     const overlapX = ox < sx + fx && ox + ofx > sx;
     const overlapZ = oz < sz + fz && oz + ofz > sz;
     if (overlapX && overlapZ) maxTop = Math.max(maxTop, oy + ofy);
@@ -188,8 +191,9 @@ export function findOpAtCell(
     const op = ops[i]!;
     const [ox, oy, oz] = op.at;
     const rot = (op.rot ?? 0) as RotDeg;
-    const [fx, fy, fz] = rotatedFootprint(op.part, rot);
+    const [fx, fy, fz] = rotatedFootprintOrCell(op.part, rot);
     if (sx >= ox && sx < ox + fx && py >= oy && py < oy + fy && sz >= oz && sz < oz + fz) {
+      if (isVacantFootprintCell(op.part, rot, sx - ox, sz - oz)) continue;
       return op;
     }
   }
@@ -207,8 +211,9 @@ export function findTopOpAtStud(
   for (const op of ops) {
     const [ox, oy, oz] = op.at;
     const rot = (op.rot ?? 0) as RotDeg;
-    const [fx, fy, fz] = rotatedFootprint(op.part, rot);
+    const [fx, fy, fz] = rotatedFootprintOrCell(op.part, rot);
     if (sx < ox || sx >= ox + fx || sz < oz || sz >= oz + fz) continue;
+    if (isVacantFootprintCell(op.part, rot, sx - ox, sz - oz)) continue;
     const top = oy + fy;
     if (top >= bestTop) {
       bestTop = top;
@@ -366,7 +371,7 @@ export function placeEditorPrefab(
       continue;
     }
     // Reserve cells for subsequent bricks in this assembly.
-    const [fx, fy, fz] = rotatedFootprint(b.part, b.rot);
+    const [fx, fy, fz] = rotatedFootprintOrCell(b.part, b.rot);
     for (let x = 0; x < fx; x++) {
       for (let y = 0; y < fy; y++) {
         for (let z = 0; z < fz; z++) {

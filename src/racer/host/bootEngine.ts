@@ -43,6 +43,8 @@ import {
 } from '../hub/hubLocomotionSystem';
 import { createHubOrbitCameraSystem } from '../hub/hubOrbitCameraSystem';
 import { rebindActiveChaseCamera, SceneDirector } from '../scene/SceneDirector';
+import { enableHelperLineAlphaBlend } from './helperLineBlend';
+import { ensureStudGridOverlay } from '../levels/brickLab/studGridView';
 
 /** Mono physics only (npm 0.0.28 has no export — Vite aliases to mono when available). */
 function applyKartPhysicsCollisionTuningSafe(): void {
@@ -202,6 +204,7 @@ export async function bootEngine(
 
   engine.scheduler.addSystem(asCoreSystem(createHubThrottleGateSystem()));
   installOrthoClipAfterCamera(engine);
+  ensureStudGridOverlay(engine);
 
   if (levelNeedsGproc(levelId)) ensureGprocSystem(engine);
 
@@ -215,6 +218,7 @@ export async function bootEngine(
 
   engine.director.register(new LegoKartBootProject(scene, flow, levelId));
   await engine.start(LEGO_KART_BOOT_PROJECT_NAME);
+  await enableHelperLineAlphaBlend(engine);
 
   const buf = fitCanvasBuffer(canvas);
   engine.requestResize(buf.width, buf.height);

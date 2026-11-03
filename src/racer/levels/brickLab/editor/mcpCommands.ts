@@ -6,6 +6,9 @@
 import {
   BRICK_CATALOG,
   SEED_PART_IDS,
+  findCatalogParts,
+  findPartsQueryError,
+  geometryFromName,
   indexMasterParts,
   loadMasterIndex,
   promotePartsFromMaster,
@@ -15,6 +18,7 @@ import {
   seedPartCount,
   upsertStaging,
   type BrickPartDef,
+  type FindPartsQuery,
   type MasterIndexEntry,
 } from '../../../hub/brick/catalog';
 import { isBrickColorId, isBrickPartId } from '../../../hub/brick/brickCatalog';
@@ -22,6 +26,7 @@ import { validateManual } from '../../../hub/brick/manual';
 import {
   cellKey,
   isRotDeg,
+  isVacantFootprintCell,
   rotatedFootprint,
   type RotDeg,
 } from '../../../hub/brick/manual/partFootprint';
@@ -65,6 +70,7 @@ export type McpBrickSpec = {
 export type McpCommand =
   | { type: 'status' }
   | { type: 'list_parts' }
+  | ({ type: 'find_parts' } & FindPartsQuery)
   | { type: 'list_colors' }
   | { type: 'get_assembly' }
   | { type: 'place_bricks'; bricks: McpBrickSpec[]; dryRun?: boolean }
@@ -266,6 +272,7 @@ function occAddBrick(
   for (let x = 0; x < fx; x++) {
     for (let y = 0; y < fy; y++) {
       for (let z = 0; z < fz; z++) {
+        if (isVacantFootprintCell(part, rot, x, z)) continue;
         occ.add(cellKey(sx + x, py + y, sz + z));
       }
     }
@@ -284,6 +291,7 @@ function collisionDetail(
   for (let x = 0; x < fx; x++) {
     for (let y = 0; y < fy; y++) {
       for (let z = 0; z < fz; z++) {
+        if (isVacantFootprintCell(part, rot, x, z)) continue;
         const cx = sx + x;
         const cy = py + y;
         const cz = sz + z;
@@ -422,6 +430,18 @@ function runMacro(
   return placeBricksBatch(state, bricks as McpBrickSpec[], dryRun);
 }
 
+function toListedPart(part: BrickPartDef) {
+  return {
+    id: part.id,
+    name: part.name,
+    footprint: part.footprint,
+    category: part.category,
+    ldrawId: part.ldrawId ?? null,
+    source: SEED_PART_IDS.has(part.id) ? ('seed' as const) : ('staging' as const),
+    geometry: part.geometry ?? geometryFromName(part.name),
+  };
+}
+
 /**
  * Apply one MCP command. Mutates `ctx.state` in place when editing.
  * Caller syncs React state / scene after mutations.
@@ -453,15 +473,19 @@ export async function applyMcpCommand(
     case 'list_parts':
       return {
         ok: true,
-        parts: BRICK_CATALOG.parts.map((p) => ({
-          id: p.id,
-          name: p.name,
-          footprint: p.footprint,
-          category: p.category,
-          ldrawId: p.ldrawId ?? null,
-          source: SEED_PART_IDS.has(p.id) ? 'seed' : 'staging',
-        })),
+        parts: BRICK_CATALOG.parts.map(toListedPart),
       };
+    case 'find_parts': {
+      const { type: _type, ...query } = cmd;
+      const error = findPartsQueryError(query);
+      if (error) return { ok: false, error };
+      const found = findCatalogParts(BRICK_CATALOG.parts, query);
+      return {
+        ok: true,
+        parts: found.parts.map(toListedPart),
+        truncated: found.truncated,
+      };
+    }
     case 'list_colors':
       return {
         ok: true,

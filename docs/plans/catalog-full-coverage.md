@@ -148,6 +148,7 @@ Sprint ticket suggéré : **BRICK-CF** (Catalog Full / coverage) découpé CF1a�
 - Commit du master JSON 24 Mo / LDraw complet.
 - Reproduction pixel-perfect 10359 (prints, flexible, animals).
 - MCP packagé hors localhost.
+- Géométrie de sélection (`find_parts`) — suite [brick-catalog-geometry.md](brick-catalog-geometry.md) · [BRICK-CG](../sprints/BRICK-CG.md).
 
 ## Historique
 

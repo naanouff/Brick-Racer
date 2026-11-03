@@ -52,7 +52,33 @@ export {
   saveEditorDraft,
   type DraftStorage,
 } from './editorDraft';
-export { screenToStudHit, type StudHit } from './editorRay';
+export { screenToStudHit, screenToStudRay, type StudHit, type StudRay } from './editorRay';
+export {
+  resolveSnapPlanePy,
+  snapPlaneY,
+  studGridBrushFromPart,
+  studGridBrushWindow,
+  studGridLineVertices,
+  studGridMaskedVolume,
+  studGridSegments,
+  studGridVolume,
+  worldToStudMin,
+  STUD_GRID_ALPHA_FAR,
+  STUD_GRID_ALPHA_NEAR,
+  STUD_GRID_BRUSH_CELLS,
+  STUD_GRID_ENTITY_NAME,
+  STUD_GRID_LINE_RGB,
+  STUD_GRID_MARGIN_PLATES,
+  STUD_GRID_MARGIN_STUDS,
+  STUD_GRID_SEED,
+  STUD_GRID_Y_EPSILON,
+  type SnapPlaneQuery,
+  type SnapRay,
+  type StudGridBrush,
+  type StudGridSegment,
+  type StudGridVolume,
+  type StudMin,
+} from './studGrid';
 export {
   applyMcpCommand,
   mcpCommandNeedsSceneSync,

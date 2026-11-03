@@ -246,6 +246,8 @@ Shell inchangé : `src/main`, `src/preload`, `src/renderer` (overlay s’abonne 
 | **UI** | Overlay React joueur (parallèle). Atelier dev = HTML hors app, pas cet overlay | [BRICK-UI1](../sprints/BRICK-UI1.md) · [BRICK-UIM2](../sprints/BRICK-UIM2.md) |
 | **HV** | Brick-lab : volets hiérarchie BOM + catalogue ; schéma `ManualStep.substeps` | [BRICK-HV](../sprints/BRICK-HV.md) · [brick-lab-hierarchy.md](brick-lab-hierarchy.md) |
 | **PF** | Brick-lab : onglets Catalogue / Prefab ; `BrickManual.prefab` | [BRICK-PF](../sprints/BRICK-PF.md) · [brick-lab-prefabs.md](brick-lab-prefabs.md) |
+| **CG** | Catalogue : `geometry` dérivée du nom ; MCP `find_parts` (sélection, AABB inchangée) | [BRICK-CG](../sprints/BRICK-CG.md) · [brick-catalog-geometry.md](brick-catalog-geometry.md) |
+| **GS** | Brick-lab : grille de studs visible, rayon sur le plan de pose, compte de tenons (AABB inchangée) | [BRICK-GS](../sprints/BRICK-GS.md) · [brick-lab-stud-grid.md](brick-lab-stud-grid.md) |
 | **P1** | SessionFlow RaceActive ; RaceSystem minimal sur `race-test` | [BRICK-B3](../sprints/BRICK-B3.md) |
 | **H1** | Possession pied / véhicule sur `city-test` (pas le HubSystem complet) | [BRICK-H1](../sprints/BRICK-H1.md) |
 | **BW1** | Brick Module Kit + InstancedMesh landmarks hub | [BRICK-BW1](../sprints/BRICK-BW1.md) · [brick-world-rendering.md](brick-world-rendering.md) |

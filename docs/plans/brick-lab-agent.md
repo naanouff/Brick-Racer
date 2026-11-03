@@ -110,6 +110,7 @@ Frontmatter (nom + description déclenchée par « construire en LEGO / image / 
 - Promotion catalogue maître via MCP.
 - Vision multimodale hors Cursor (pas d’agent CLI SDK dans ce sprint).
 - Contenu city-test (spawn mesh landmarks) — orthogonal, voir FC suite.
+- Géométrie de sélection (`find_parts`) — [brick-catalog-geometry.md](brick-catalog-geometry.md) · [BRICK-CG](../sprints/BRICK-CG.md).
 
 ## Critères de succès
 

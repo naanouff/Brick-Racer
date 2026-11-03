@@ -16,6 +16,7 @@ import {
   cellKey,
   envelopeHalfCells,
   gridMinToWorldCenter,
+  isVacantFootprintCell,
   rotatedFootprint,
   rotToYawRad,
   type RotDeg,
@@ -71,6 +72,7 @@ function occupyBrick(
   for (let dx = 0; dx < fx; dx++) {
     for (let dy = 0; dy < fy; dy++) {
       for (let dz = 0; dz < fz; dz++) {
+        if (isVacantFootprintCell(partId, rot, dx, dz)) continue;
         const c: [number, number, number] = [sx + dx, py + dy, sz + dz];
         const k = cellKey(c[0], c[1], c[2]);
         if (occupancy.has(k)) {

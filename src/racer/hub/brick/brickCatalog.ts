@@ -52,8 +52,12 @@ export type { BrickMaterialKind };
 
 /** Full extents (m) for a part — applied as instance scale on unit cube. */
 export function partSizeMeters(partId: BrickPartId): [number, number, number] {
-  const [sx, py, sz] = partFootprintFromCatalog(partId);
-  return [sx * S, py * P, sz * S];
+  try {
+    const [sx, py, sz] = partFootprintFromCatalog(partId);
+    return [sx * S, py * P, sz * S];
+  } catch {
+    return [S, P, S];
+  }
 }
 
 export function brickMaterialId(colorId: BrickColorId): string {

@@ -75,6 +75,17 @@ Sprint : [BRICK-BA](../sprints/BRICK-BA.md) · plan : [brick-lab-agent.md](brick
 
 Skill Cursor : `.cursor/skills/brick-builder/` · subagent : `.cursor/agents/brick-builder.md`.
 
+## Outils (lot 3 — sélection par forme)
+
+Sprint : [BRICK-CG](../sprints/BRICK-CG.md) · plan : [brick-catalog-geometry.md](brick-catalog-geometry.md).
+
+| Outil | Rôle |
+| ----- | ---- |
+| `list_parts` | Champ `geometry` en plus (`stud`, `tube`, kind, angle, drapeaux) |
+| `find_parts` | Emprise + tenon `stud` et cylindre `tube` ; plafond 40 |
+
+L’AABB de collision ne change pas.
+
 Hors scope durable : promotion catalogue maître ; MCP packagé / hors localhost.
 
 ## Contrat `place_bricks`

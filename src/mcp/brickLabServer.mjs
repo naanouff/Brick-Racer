@@ -81,10 +81,51 @@ server.registerTool(
 server.registerTool(
   'list_parts',
   {
-    description: 'List BC1 brick parts (id, footprint, category, ldrawId).',
+    description:
+      'List runtime brick parts (id, name, footprint, category, ldrawId, geometry, source).',
     inputSchema: {},
   },
   async () => toolResult(await busCommand({ type: 'list_parts' }))
+);
+
+const StudSchema = z.enum(['none', 'solid', 'hollow']);
+const TubeSchema = z.enum(['none', 'hollow', 'solid']);
+const KindSchema = z.enum([
+  'box',
+  'round',
+  'slope',
+  'curve',
+  'dish',
+  'cone',
+  'arch',
+  'corner',
+  'hinge',
+  'wheel',
+  'window',
+  'other',
+]);
+
+server.registerTool(
+  'find_parts',
+  {
+    description:
+      'Filter runtime parts by stud (top tenon: none|solid|hollow), tube (underside cylinder: none|hollow|solid), span [sx,sz] order-free, height plate|brick, kind, angle, flags. Cap 40. Tenon and tube are different.',
+    inputSchema: {
+      stud: StudSchema.optional(),
+      tube: TubeSchema.optional(),
+      span: z.tuple([z.number().int().positive(), z.number().int().positive()]).optional(),
+      height: z.enum(['plate', 'brick']).optional(),
+      kind: KindSchema.optional(),
+      angle: z.number().optional(),
+      inverted: z.boolean().optional(),
+      opening: z.boolean().optional(),
+      corner: z.boolean().optional(),
+      sideStuds: z.boolean().optional(),
+      category: z.string().optional(),
+      query: z.string().optional(),
+    },
+  },
+  async (args) => toolResult(await busCommand({ type: 'find_parts', ...args }))
 );
 
 server.registerTool(

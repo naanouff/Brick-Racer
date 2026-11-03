@@ -42,6 +42,10 @@
 | [sprints/BRICK-PF.md](sprints/BRICK-PF.md) | Sprint PF1–PF7 prefabs + onglets tiroir |
 | [plans/brick-lab-agent.md](plans/brick-lab-agent.md) | Plan agent constructeur (image/notice → brick-lab, MCP lot 2) |
 | [sprints/BRICK-BA.md](sprints/BRICK-BA.md) | Sprint BA1–BA5 agent constructeur |
+| [plans/brick-catalog-geometry.md](plans/brick-catalog-geometry.md) | Plan géométrie de pièce (sélection MCP par forme) |
+| [sprints/BRICK-CG.md](sprints/BRICK-CG.md) | Sprint CG1–CG4 géométrie catalogue + `find_parts` |
+| [plans/brick-lab-stud-grid.md](plans/brick-lab-stud-grid.md) | Plan grille de studs visible + accroche tenon (brick-lab) |
+| [sprints/BRICK-GS.md](sprints/BRICK-GS.md) | Sprint GS1–GS5 grille, rayon, compte de tenons |
 | [plans/catalog-full-coverage.md](plans/catalog-full-coverage.md) | Plan couverture catalogue : BOM set → BC1 runtime → MCP |
 | [plans/brick-lab-facades.md](plans/brick-lab-facades.md) | Plan façades city-test (garage / vinyle / mairie) |
 | [sprints/BRICK-FC.md](sprints/BRICK-FC.md) | Sprint FC1–FC4 façades |

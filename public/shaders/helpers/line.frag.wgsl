@@ -21,6 +21,6 @@ struct FragmentInput {
  */
 @fragment
 fn main(input: FragmentInput) -> @location(0) vec4<f32> {
-    // Simply return the interpolated color received from the vertex shader.
+    // Vertex rgba. The helper line pipelines blend with src-alpha.
     return input.frag_color;
 }

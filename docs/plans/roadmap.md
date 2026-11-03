@@ -19,6 +19,8 @@ Séquence : **course jouable d’abord**, puis **Lego City hub**, puis **custom*
 | **HV** | Volets brick-lab : hiérarchie BOM (étapes / sous-étapes) + catalogue repliable | [brick-lab-hierarchy.md](brick-lab-hierarchy.md) · [BRICK-HV](../sprints/BRICK-HV.md) · après ED + Atelier |
 | **PF** | Onglets Catalogue / Prefab : assemblages préfaits (catégorie, pinceau, modifier) | [brick-lab-prefabs.md](brick-lab-prefabs.md) · [BRICK-PF](../sprints/BRICK-PF.md) · après HV |
 | **BA** | Agent constructeur : MCP lot 2 (dry-run, macros, capture) + skill/subagent image→notice | [brick-lab-agent.md](brick-lab-agent.md) · [BRICK-BA](../sprints/BRICK-BA.md) · après LT |
+| **CG** | Tenon (dessus) et cylindre d’accroche (dessous) + MCP `find_parts` | [brick-catalog-geometry.md](brick-catalog-geometry.md) · [BRICK-CG](../sprints/BRICK-CG.md) · après LT + CF |
+| **GS** | Grille de studs visible dans brick-lab + fantôme « sans tenon » | [brick-lab-stud-grid.md](brick-lab-stud-grid.md) · [BRICK-GS](../sprints/BRICK-GS.md) · après ED5 + LT |
 | **FC** | Façades city-test : garage / vinyle / mairie (couches + overlay Prompt 0) | [brick-lab-facades.md](brick-lab-facades.md) · [BRICK-FC](../sprints/BRICK-FC.md) · après LT |
 | **MT** | Matériaux LEGO : palette officielle LDConfig, presets (rubber / trans / chrome…), stickers en decals | [brick-materials.md](brick-materials.md) · [BRICK-MT](../sprints/BRICK-MT.md) · après CL + BW1 |
 | **P2** | **Lego City hub** explorabile + pads courses / défis | Sprint ultérieur · overlays UI1d · s’appuie sur H1 + BW + DC + ED |
@@ -41,6 +43,10 @@ flowchart LR
   ED --> HV[HV hierarchy volets]
   HV --> PF[PF prefab catalog]
   LT --> BA[BA agent builder]
+  LT --> CG[CG part geometry]
+  ED --> GS[GS stud grid]
+  LT --> GS
+  CF[CF catalog promo] --> CG
   CL --> MT[MT materials stickers]
   BW1 --> MT
   MF1[MF1 minifig GPROC] --> H1
@@ -77,6 +83,8 @@ flowchart LR
 - **HV** : volets brick-lab (hiérarchie Manuel → Étapes → Sous-étapes + BOM ; catalogue repliable) ; schéma `substeps` ([brick-lab-hierarchy.md](brick-lab-hierarchy.md)).
 - **PF** : onglets Catalogue / Prefab ; manuels tagués `prefab` ; pose pinceau = sous-étape ([brick-lab-prefabs.md](brick-lab-prefabs.md)).
 - **BA** : agent Cursor (skill + subagent) image/notice → brick-lab ; MCP lot 2 (dry-run, analyze, macros, capture).
+- **CG** : `geometry` sur les pièces (tenon `stud`, cylindre `tube`, kind, angle) dérivée du nom ; MCP `find_parts`. L’AABB de collision ne change pas ([brick-catalog-geometry.md](brick-catalog-geometry.md)).
+- **GS** : grille de studs visible et rayon sur le plan de pose ; fantôme ambre si une plaque, brique ou tuile s’empile sans tenon dessous. Pose toujours autorisée. Pas de demi-stud, pas de graphe mesh ([brick-lab-stud-grid.md](brick-lab-stud-grid.md)).
 - **FC** : façades Prompt 0 → couches / manuels (garage, vinyle, mairie livrés ; playtest overlay + city-test mesh ensuite).
 - **MT** : palette officielle LDraw (matériau → couleur), presets PBR (caoutchouc, transparent, chrome…), autocollants officiels en decals ; manuels gardent le champ `color` seul.
 - **UIM1** (HTML `docs/mocup`) valide le visuel joueur ; **UI1** (React) porte ensuite ; les deux peuvent coexister en parallèle de P0. Binding data : P1–P3.

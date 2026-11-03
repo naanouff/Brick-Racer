@@ -16,6 +16,7 @@ struct LineGBufferOut {
 @fragment
 fn main(input: FragmentInput) -> LineGBufferOut {
     var out: LineGBufferOut;
+    // Color target blends with src-alpha. The normal target stays opaque.
     out.color = input.frag_color;
     // Match {@link solid_color_gbuffer.frag.wgsl} default normal encoding for unused G-buffer slots.
     out.normal_pack = vec4<f32>(0.5, 0.5, 1.0, 1.0);

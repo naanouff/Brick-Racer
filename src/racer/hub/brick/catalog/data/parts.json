@@ -16,7 +16,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3005"
+      "ldrawId": "3005",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3004",
@@ -33,7 +38,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3004"
+      "ldrawId": "3004",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3622",
@@ -47,7 +57,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3622"
+      "ldrawId": "3622",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3010",
@@ -61,7 +76,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3010"
+      "ldrawId": "3010",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3009",
@@ -75,7 +95,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3009"
+      "ldrawId": "3009",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3008",
@@ -89,7 +114,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3008"
+      "ldrawId": "3008",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "6111",
@@ -103,7 +133,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "6111"
+      "ldrawId": "6111",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "6112",
@@ -117,7 +152,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "6112"
+      "ldrawId": "6112",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "2465",
@@ -131,7 +171,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "2465"
+      "ldrawId": "2465",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3003",
@@ -148,7 +193,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3003"
+      "ldrawId": "3003",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3002",
@@ -162,7 +212,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3002"
+      "ldrawId": "3002",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3001",
@@ -179,7 +234,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3001"
+      "ldrawId": "3001",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "2456",
@@ -193,7 +253,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "2456"
+      "ldrawId": "2456",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3007",
@@ -207,7 +272,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3007"
+      "ldrawId": "3007",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3006",
@@ -221,7 +291,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3006"
+      "ldrawId": "3006",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "2357",
@@ -236,7 +311,13 @@
         "status": "missing"
       },
       "notes": "L-shape; footprint AABB until mesh ready",
-      "ldrawId": "2357"
+      "ldrawId": "2357",
+      "geometry": {
+        "kind": "corner",
+        "stud": "solid",
+        "tube": "hollow",
+        "corner": true
+      }
     },
     {
       "id": "3024",
@@ -250,7 +331,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3024"
+      "ldrawId": "3024",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3023",
@@ -264,7 +350,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3023"
+      "ldrawId": "3023",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3623",
@@ -278,7 +369,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3623"
+      "ldrawId": "3623",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3710",
@@ -292,7 +388,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3710"
+      "ldrawId": "3710",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3666",
@@ -306,7 +407,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3666"
+      "ldrawId": "3666",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3460",
@@ -320,7 +426,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3460"
+      "ldrawId": "3460",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "4477",
@@ -334,7 +445,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "4477"
+      "ldrawId": "4477",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "60479",
@@ -348,7 +464,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "60479"
+      "ldrawId": "60479",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3022",
@@ -362,7 +483,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3022"
+      "ldrawId": "3022",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3021",
@@ -376,7 +502,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3021"
+      "ldrawId": "3021",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3020",
@@ -393,7 +524,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3020"
+      "ldrawId": "3020",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3795",
@@ -407,7 +543,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3795"
+      "ldrawId": "3795",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3034",
@@ -421,7 +562,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3034"
+      "ldrawId": "3034",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3832",
@@ -435,7 +581,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3832"
+      "ldrawId": "3832",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "2445",
@@ -449,7 +600,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "2445"
+      "ldrawId": "2445",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3031",
@@ -463,7 +619,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3031"
+      "ldrawId": "3031",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3032",
@@ -477,7 +638,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3032"
+      "ldrawId": "3032",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3035",
@@ -491,7 +657,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3035"
+      "ldrawId": "3035",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3030",
@@ -505,7 +676,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3030"
+      "ldrawId": "3030",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3029",
@@ -519,7 +695,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3029"
+      "ldrawId": "3029",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3958",
@@ -533,7 +714,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3958"
+      "ldrawId": "3958",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3036",
@@ -547,7 +733,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3036"
+      "ldrawId": "3036",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3033",
@@ -561,7 +752,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3033"
+      "ldrawId": "3033",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3028",
@@ -575,7 +771,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3028"
+      "ldrawId": "3028",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "41539",
@@ -593,7 +794,12 @@
         "status": "missing"
       },
       "notes": "BOM fountain base; design often listed 41539 (alias 3128 from BOM note)",
-      "ldrawId": "41539"
+      "ldrawId": "41539",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3070",
@@ -607,7 +813,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3070"
+      "ldrawId": "3070",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "none"
+      }
     },
     {
       "id": "3069",
@@ -621,7 +832,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3069"
+      "ldrawId": "3069",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "63864",
@@ -635,7 +851,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "63864"
+      "ldrawId": "63864",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "2431",
@@ -649,7 +870,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "2431"
+      "ldrawId": "2431",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "6636",
@@ -663,7 +889,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "6636"
+      "ldrawId": "6636",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "4162",
@@ -677,7 +908,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "4162"
+      "ldrawId": "4162",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3068",
@@ -694,7 +930,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "3068"
+      "ldrawId": "3068",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "87079",
@@ -708,7 +949,12 @@
       "mesh": {
         "status": "box"
       },
-      "ldrawId": "87079"
+      "ldrawId": "87079",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "6141",
@@ -726,7 +972,12 @@
         "status": "box"
       },
       "notes": "BOM fountain water",
-      "ldrawId": "6141"
+      "ldrawId": "6141",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "4073",
@@ -741,8 +992,20 @@
         "status": "box"
       },
       "ldrawId": "4073",
-      "allowedMaterials": ["plastic", "transparent", "glow"],
-      "tags": ["light", "stud"]
+      "allowedMaterials": [
+        "plastic",
+        "transparent",
+        "glow"
+      ],
+      "tags": [
+        "light",
+        "stud"
+      ],
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "4032",
@@ -756,7 +1019,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "4032"
+      "ldrawId": "4032",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "60474",
@@ -770,7 +1038,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "60474"
+      "ldrawId": "60474",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow",
+        "opening": true
+      }
     },
     {
       "id": "3062",
@@ -788,7 +1062,12 @@
         "status": "missing"
       },
       "notes": "BOM fountain upper pillar",
-      "ldrawId": "3062"
+      "ldrawId": "3062",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3941",
@@ -803,7 +1082,12 @@
         "status": "missing"
       },
       "notes": "BOM fountain lower pillar",
-      "ldrawId": "3941"
+      "ldrawId": "3941",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "85080",
@@ -818,7 +1102,13 @@
         "status": "missing"
       },
       "notes": "2×2 macaroni (BrickLink 85080). Four make a Ø4 stud ring.",
-      "ldrawId": "85080"
+      "ldrawId": "85080",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow",
+        "corner": true
+      }
     },
     {
       "id": "48092",
@@ -833,7 +1123,13 @@
         "status": "missing"
       },
       "notes": "4×4 macaroni — larger basin ring on an 8×8 plate",
-      "ldrawId": "48092"
+      "ldrawId": "48092",
+      "geometry": {
+        "kind": "round",
+        "stud": "solid",
+        "tube": "hollow",
+        "corner": true
+      }
     },
     {
       "id": "3960",
@@ -848,7 +1144,13 @@
         "status": "missing"
       },
       "notes": "BOM fountain middle basin",
-      "ldrawId": "3960"
+      "ldrawId": "3960",
+      "geometry": {
+        "kind": "dish",
+        "stud": "solid",
+        "tube": "none",
+        "inverted": true
+      }
     },
     {
       "id": "4740",
@@ -863,7 +1165,13 @@
         "status": "missing"
       },
       "notes": "BOM fountain top basin",
-      "ldrawId": "4740"
+      "ldrawId": "4740",
+      "geometry": {
+        "kind": "dish",
+        "stud": "solid",
+        "tube": "none",
+        "inverted": true
+      }
     },
     {
       "id": "4589",
@@ -881,7 +1189,12 @@
         "status": "missing"
       },
       "notes": "BOM fountain jet tip",
-      "ldrawId": "4589"
+      "ldrawId": "4589",
+      "geometry": {
+        "kind": "cone",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3040",
@@ -895,7 +1208,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "3040"
+      "ldrawId": "3040",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 45
+      }
     },
     {
       "id": "3039",
@@ -909,7 +1228,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "3039"
+      "ldrawId": "3039",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 45
+      }
     },
     {
       "id": "3037",
@@ -923,7 +1248,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "3037"
+      "ldrawId": "3037",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 45
+      }
     },
     {
       "id": "3045",
@@ -937,7 +1268,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "3045"
+      "ldrawId": "3045",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 45
+      }
     },
     {
       "id": "54200",
@@ -951,7 +1288,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "54200"
+      "ldrawId": "54200",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 30
+      }
     },
     {
       "id": "85984",
@@ -965,7 +1308,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "85984"
+      "ldrawId": "85984",
+      "geometry": {
+        "kind": "slope",
+        "stud": "solid",
+        "tube": "none",
+        "angle": 30
+      }
     },
     {
       "id": "30414",
@@ -979,7 +1328,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "30414"
+      "ldrawId": "30414",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none",
+        "sideStuds": true
+      }
     },
     {
       "id": "87087",
@@ -993,7 +1348,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "87087"
+      "ldrawId": "87087",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none",
+        "sideStuds": true
+      }
     },
     {
       "id": "11211",
@@ -1007,7 +1368,13 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "11211"
+      "ldrawId": "11211",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none",
+        "sideStuds": true
+      }
     },
     {
       "id": "6091",
@@ -1021,7 +1388,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "6091"
+      "ldrawId": "6091",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "6192",
@@ -1035,7 +1407,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "6192"
+      "ldrawId": "6192",
+      "geometry": {
+        "kind": "box",
+        "stud": "solid",
+        "tube": "hollow"
+      }
     },
     {
       "id": "50950",
@@ -1049,7 +1426,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "50950"
+      "ldrawId": "50950",
+      "geometry": {
+        "kind": "curve",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "15068",
@@ -1063,7 +1445,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "15068"
+      "ldrawId": "15068",
+      "geometry": {
+        "kind": "curve",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "2420",
@@ -1078,7 +1465,13 @@
         "status": "missing"
       },
       "notes": "L-shape AABB",
-      "ldrawId": "2420"
+      "ldrawId": "2420",
+      "geometry": {
+        "kind": "corner",
+        "stud": "solid",
+        "tube": "hollow",
+        "corner": true
+      }
     },
     {
       "id": "2429",
@@ -1092,7 +1485,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "2429"
+      "ldrawId": "2429",
+      "geometry": {
+        "kind": "hinge",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "2430",
@@ -1106,7 +1504,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "2430"
+      "ldrawId": "2430",
+      "geometry": {
+        "kind": "hinge",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "2412",
@@ -1120,7 +1523,12 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "2412"
+      "ldrawId": "2412",
+      "geometry": {
+        "kind": "box",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "98138",
@@ -1135,8 +1543,20 @@
         "status": "box"
       },
       "ldrawId": "98138",
-      "allowedMaterials": ["plastic", "transparent", "glow"],
-      "tags": ["light", "tile"]
+      "allowedMaterials": [
+        "plastic",
+        "transparent",
+        "glow"
+      ],
+      "tags": [
+        "light",
+        "tile"
+      ],
+      "geometry": {
+        "kind": "round",
+        "stud": "none",
+        "tube": "none"
+      }
     },
     {
       "id": "14769",
@@ -1150,57 +1570,148 @@
       "mesh": {
         "status": "missing"
       },
-      "ldrawId": "14769"
+      "ldrawId": "14769",
+      "geometry": {
+        "kind": "round",
+        "stud": "none",
+        "tube": "hollow"
+      }
     },
     {
       "id": "3641",
       "name": "Tyre 15 x 6 Offset Tread Small",
       "category": "other",
-      "footprint": [1, 4, 2],
-      "mesh": { "status": "missing" },
+      "footprint": [
+        1,
+        4,
+        2
+      ],
+      "mesh": {
+        "status": "missing"
+      },
       "ldrawId": "3641",
-      "allowedMaterials": ["rubber"],
-      "tags": ["tire", "tyre", "wheel"]
+      "allowedMaterials": [
+        "rubber"
+      ],
+      "tags": [
+        "tire",
+        "tyre",
+        "wheel"
+      ],
+      "geometry": {
+        "kind": "wheel",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "4624",
       "name": "Wheel 8 x 6",
       "category": "other",
-      "footprint": [1, 2, 1],
-      "mesh": { "status": "missing" },
+      "footprint": [
+        1,
+        2,
+        1
+      ],
+      "mesh": {
+        "status": "missing"
+      },
       "ldrawId": "4624",
-      "allowedMaterials": ["plastic", "chrome", "metallic", "pearl"],
-      "tags": ["wheel", "rim"]
+      "allowedMaterials": [
+        "plastic",
+        "chrome",
+        "metallic",
+        "pearl"
+      ],
+      "tags": [
+        "wheel",
+        "rim"
+      ],
+      "geometry": {
+        "kind": "wheel",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "56890",
       "name": "Tyre 24 x 12 R Balloon",
       "category": "other",
-      "footprint": [1, 7, 3],
-      "mesh": { "status": "missing" },
+      "footprint": [
+        1,
+        7,
+        3
+      ],
+      "mesh": {
+        "status": "missing"
+      },
       "ldrawId": "56890",
-      "allowedMaterials": ["rubber"],
-      "tags": ["tire", "tyre", "wheel"]
+      "allowedMaterials": [
+        "rubber"
+      ],
+      "tags": [
+        "tire",
+        "tyre",
+        "wheel"
+      ],
+      "geometry": {
+        "kind": "wheel",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "3823",
       "name": "Windscreen 2 x 4 x 2",
       "category": "other",
-      "footprint": [2, 6, 4],
-      "mesh": { "status": "missing" },
+      "footprint": [
+        2,
+        6,
+        4
+      ],
+      "mesh": {
+        "status": "missing"
+      },
       "ldrawId": "3823",
-      "allowedMaterials": ["transparent"],
-      "tags": ["windscreen", "window", "glass"]
+      "allowedMaterials": [
+        "transparent"
+      ],
+      "tags": [
+        "windscreen",
+        "window",
+        "glass"
+      ],
+      "geometry": {
+        "kind": "window",
+        "stud": "solid",
+        "tube": "none"
+      }
     },
     {
       "id": "60601",
       "name": "Glass for Window 1 x 2 x 2 Flat",
       "category": "other",
-      "footprint": [1, 4, 2],
-      "mesh": { "status": "missing" },
+      "footprint": [
+        1,
+        4,
+        2
+      ],
+      "mesh": {
+        "status": "missing"
+      },
       "ldrawId": "60601",
-      "allowedMaterials": ["transparent"],
-      "tags": ["window", "glass"]
+      "allowedMaterials": [
+        "transparent"
+      ],
+      "tags": [
+        "window",
+        "glass"
+      ],
+      "geometry": {
+        "kind": "window",
+        "stud": "solid",
+        "tube": "none"
+      }
     }
   ]
 }

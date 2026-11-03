@@ -379,15 +379,101 @@ describe('applyMcpCommand (CF1c promote)', () => {
     expect((res.registered as string[]).includes('cf-test-99101')).toBe(true);
   });
 
-  it('list_parts includes source seed|staging', async () => {
+  it('list_parts includes source seed|staging and geometry', async () => {
     const state = createEmptyEditorState();
     const res = await applyMcpCommand(
       { type: 'list_parts' },
       { levelId: 'brick-lab', state }
     );
     expect(res.ok).toBe(true);
-    const parts = res.parts as { id: string; source: string }[];
+    const parts = res.parts as { id: string; source: string; geometry: { kind: string } }[];
     expect(parts.find((p) => p.id === '3005')?.source).toBe('seed');
+    expect(parts.find((p) => p.id === '3005')?.geometry.kind).toBe('box');
     expect(parts.find((p) => p.id === 'cf-test-99101')?.source).toBe('staging');
+    expect(parts.find((p) => p.id === 'cf-test-99101')?.geometry).toBeTruthy();
+  });
+});
+
+describe('find_parts (CG3)', () => {
+  it('selects a 2×6 plate by hollow tube and rejects the other faces', async () => {
+    const state = createEmptyEditorState();
+    const hollow = await applyMcpCommand(
+      { type: 'find_parts', span: [2, 6], height: 'plate', tube: 'hollow' },
+      { levelId: 'brick-lab', state }
+    );
+    const ids = (hollow.parts as { id: string }[]).map((p) => p.id);
+    expect(ids).toContain('3795');
+
+    const solidTube = await applyMcpCommand(
+      { type: 'find_parts', span: [2, 6], height: 'plate', tube: 'solid' },
+      { levelId: 'brick-lab', state }
+    );
+    expect((solidTube.parts as { id: string }[]).map((p) => p.id)).not.toContain('3795');
+
+    const flat = await applyMcpCommand(
+      { type: 'find_parts', span: [6, 2], height: 'plate', stud: 'none' },
+      { levelId: 'brick-lab', state }
+    );
+    expect((flat.parts as { id: string }[]).map((p) => p.id)).not.toContain('3795');
+  });
+
+  it('keeps a through-hole distinct from a hollow stud, and filters slope angle', async () => {
+    const state = createEmptyEditorState();
+    const opening = await applyMcpCommand(
+      { type: 'find_parts', opening: true },
+      { levelId: 'brick-lab', state }
+    );
+    const openingIds = (opening.parts as { id: string }[]).map((p) => p.id);
+    expect(openingIds).toContain('60474');
+
+    const hollowStud = await applyMcpCommand(
+      { type: 'find_parts', stud: 'hollow' },
+      { levelId: 'brick-lab', state }
+    );
+    expect((hollowStud.parts as { id: string }[]).map((p) => p.id)).not.toContain('60474');
+
+    const slopes = await applyMcpCommand(
+      { type: 'find_parts', kind: 'slope', angle: 45 },
+      { levelId: 'brick-lab', state }
+    );
+    const slopeParts = slopes.parts as { id: string; geometry: { kind: string; angle?: number } }[];
+    expect(slopeParts.map((p) => p.id)).toContain('3040');
+    expect(slopeParts.every((p) => p.geometry.kind === 'slope' && p.geometry.angle === 45)).toBe(
+      true
+    );
+  });
+
+  it('caps at 40 sorted ids and still sees a promoted part', async () => {
+    const state = createEmptyEditorState();
+    await applyMcpCommand(
+      { type: 'promote_parts', ids: ['cf-test-99101'] },
+      {
+        levelId: 'brick-lab',
+        state,
+        loadMasterParts: async () => [
+          {
+            id: 'cf-test-99101',
+            name: 'Brick 1 x 2 Round',
+            category_id: '5',
+            footprint: [1, 3, 2],
+            ldraw_id: 'cf-test-99101',
+          },
+        ],
+      }
+    );
+    const capped = await applyMcpCommand({ type: 'find_parts' }, { levelId: 'brick-lab', state });
+    const ids = (capped.parts as { id: string }[]).map((p) => p.id);
+    expect(ids).toHaveLength(40);
+    expect(capped.truncated).toBe(true);
+    expect([...ids].sort((a, b) => a.localeCompare(b))).toEqual(ids);
+
+    const staged = await applyMcpCommand(
+      { type: 'find_parts', query: 'cf-test-99101' },
+      { levelId: 'brick-lab', state }
+    );
+    const hit = (staged.parts as { id: string; source: string }[]).find(
+      (p) => p.id === 'cf-test-99101'
+    );
+    expect(hit?.source).toBe('staging');
   });
 });

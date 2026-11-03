@@ -337,6 +337,19 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(mock).toContain('data-drawer-tab="prefab"');
     expect(mock).toContain('id="panel-prefab"');
   });
+
+  it('brick-lab stud grid toggle (GS3)', () => {
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const prefs = read(join(ROOT, 'src', 'racer', 'hub', 'brick', 'manuals', 'labPrefs.ts'));
+    const clutch = read(join(ROOT, 'src', 'racer', 'hub', 'brick', 'manual', 'studClutch.ts'));
+    expect(build).toContain('> Grille');
+    expect(build).toContain('aria-pressed={studGridOn}');
+    expect(build).toContain('writeBrickLabStudGrid');
+    expect(build).toContain('LOOSE_GHOST_STATUS');
+    expect(clutch).toContain('posé sans tenon');
+    expect(prefs).toContain('brick-racer.brickLab.studGrid');
+    expect(prefs).toContain('if (raw === \'0\') return false');
+  });
 });
 
 describe('UI/UX anti-patterns', () => {

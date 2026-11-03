@@ -48,7 +48,8 @@ Couleurs : `id` slug runtime (`gray`, `cyan`) + `blId` BrickLink optionnel + RGB
 - Import bulk LDraw / API Rebrickable → suite [catalog-lab.md](catalog-lab.md) · sprint [BRICK-CL1](../sprints/BRICK-CL1.md)  
 - Meshes courbes (macaroni, dish)  
 - Translucidité PBR réelle  
-- Éditeur UI catalogue → **CL1** (lab in-app, proxy box W3DTS)  
+- Éditeur UI catalogue → **CL1** (lab in-app, proxy box W3DTS)
+- Champ `geometry` + MCP `find_parts` → [brick-catalog-geometry.md](brick-catalog-geometry.md) · [BRICK-CG](../sprints/BRICK-CG.md)  
 
 
 ## Critères de succès

@@ -246,21 +246,20 @@ export class SceneDirector {
       let current = { manual, shell };
       for (;;) {
         const world = this.engine.ecsWorld;
-        for (const entity of this.brickLabBrickIds) {
+        const previous = [...this.brickLabBrickIds];
+        const lab = await spawnBrickLab(this.engine, {
+          manual: current.manual,
+          shell: current.shell,
+          bricksOnly: true,
+        });
+        for (const entity of previous) {
           try {
             world.destroyEntity(entity);
           } catch {
             /* already gone */
           }
         }
-        this.rootEntityIds = this.rootEntityIds.filter((e) => !this.brickLabBrickIds.includes(e));
-        this.brickLabBrickIds = [];
-
-        const lab = await spawnBrickLab(this.engine, {
-          manual: current.manual,
-          shell: current.shell,
-          bricksOnly: true,
-        });
+        this.rootEntityIds = this.rootEntityIds.filter((e) => !previous.includes(e));
         this.brickLabBrickIds = lab.brickEntityIds;
         this.rootEntityIds.push(...lab.brickEntityIds);
         lastStats = `${lab.manualId} shell=${lab.shell ? 1 : 0} bricks ${lab.report.kept}/${lab.report.total} batches ${lab.batches}`;

@@ -12,8 +12,21 @@ export type {
   BrickMeshStatus,
   BrickPartCategory,
   BrickPartDef,
+  PartGeometry,
+  PartGeometryKind,
+  PartStud,
+  PartTube,
 } from './types';
-export { BRICK_MATERIAL_KINDS, BRICK_PART_CATEGORIES } from './types';
+export { BRICK_MATERIAL_KINDS, BRICK_PART_CATEGORIES, PART_GEOMETRY_KINDS, PART_STUDS, PART_TUBES } from './types';
+export {
+  FIND_PARTS_LIMIT,
+  findCatalogParts,
+  findPartsQueryError,
+  geometryFromName,
+  partMatchesFindQuery,
+  type FindPartsQuery,
+  type ListedPart,
+} from './partGeometry';
 export {
   clearCatalogCategoriesCache,
   FAMILY_MAP_CATEGORY_IDS,
