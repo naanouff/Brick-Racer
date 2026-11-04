@@ -248,6 +248,7 @@ Shell inchangé : `src/main`, `src/preload`, `src/renderer` (overlay s’abonne 
 | **PF** | Brick-lab : onglets Catalogue / Prefab ; `BrickManual.prefab` | [BRICK-PF](../sprints/BRICK-PF.md) · [brick-lab-prefabs.md](brick-lab-prefabs.md) |
 | **CG** | Catalogue : `geometry` dérivée du nom ; MCP `find_parts` (sélection, AABB inchangée) | [BRICK-CG](../sprints/BRICK-CG.md) · [brick-catalog-geometry.md](brick-catalog-geometry.md) |
 | **GS** | Brick-lab : grille de studs visible, rayon sur le plan de pose, compte de tenons (AABB inchangée) | [BRICK-GS](../sprints/BRICK-GS.md) · [brick-lab-stud-grid.md](brick-lab-stud-grid.md) |
+| **SS** | Brick-lab : plaque ou tuile sur les tenons de flanc (`face`, témoin `22885`) | [BRICK-SS](../sprints/BRICK-SS.md) · [brick-lab-side-studs.md](brick-lab-side-studs.md) |
 | **P1** | SessionFlow RaceActive ; RaceSystem minimal sur `race-test` | [BRICK-B3](../sprints/BRICK-B3.md) |
 | **H1** | Possession pied / véhicule sur `city-test` (pas le HubSystem complet) | [BRICK-H1](../sprints/BRICK-H1.md) |
 | **BW1** | Brick Module Kit + InstancedMesh landmarks hub | [BRICK-BW1](../sprints/BRICK-BW1.md) · [brick-world-rendering.md](brick-world-rendering.md) |

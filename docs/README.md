@@ -42,10 +42,15 @@
 | [sprints/BRICK-PF.md](sprints/BRICK-PF.md) | Sprint PF1–PF7 prefabs + onglets tiroir |
 | [plans/brick-lab-agent.md](plans/brick-lab-agent.md) | Plan agent constructeur (image/notice → brick-lab, MCP lot 2) |
 | [sprints/BRICK-BA.md](sprints/BRICK-BA.md) | Sprint BA1–BA5 agent constructeur |
+| [plans/brick-lab-notice-reader.md](plans/brick-lab-notice-reader.md) | Plan lecteur de notice (Ollama → grille → brick-lab) |
+| [sprints/BRICK-NE.md](sprints/BRICK-NE.md) | Sprint d’évaluation du lecteur (`qwen3.5:9b`, jeu témoin 31105) |
+| [plans/brick-lab-notice-layout.md](plans/brick-lab-notice-layout.md) | Prédécoupe du PDF (étapes, encarts, images de montage) et page HTML du process |
 | [plans/brick-catalog-geometry.md](plans/brick-catalog-geometry.md) | Plan géométrie de pièce (sélection MCP par forme) |
 | [sprints/BRICK-CG.md](sprints/BRICK-CG.md) | Sprint CG1–CG4 géométrie catalogue + `find_parts` |
 | [plans/brick-lab-stud-grid.md](plans/brick-lab-stud-grid.md) | Plan grille de studs visible + accroche tenon (brick-lab) |
 | [sprints/BRICK-GS.md](sprints/BRICK-GS.md) | Sprint GS1–GS5 grille, rayon, compte de tenons |
+| [plans/brick-lab-side-studs.md](plans/brick-lab-side-studs.md) | Plan pose sur un mur à tenons de flanc (`22885`) |
+| [sprints/BRICK-SS.md](sprints/BRICK-SS.md) | Sprint SS1–SS4 tenons de flanc |
 | [plans/catalog-full-coverage.md](plans/catalog-full-coverage.md) | Plan couverture catalogue : BOM set → BC1 runtime → MCP |
 | [plans/brick-lab-facades.md](plans/brick-lab-facades.md) | Plan façades city-test (garage / vinyle / mairie) |
 | [sprints/BRICK-FC.md](sprints/BRICK-FC.md) | Sprint FC1–FC4 façades |

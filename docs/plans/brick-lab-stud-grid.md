@@ -52,15 +52,15 @@ flowchart TD
 | ----- | -------- |
 | Grille | Treillis 3D (stud × plaque) autour des pièces déjà posées, marge 2 studs / 3 plaques. Assemblage vide : petite cage. Toggle Vue, défaut visible |
 | Plan du rayon | Couche verrouillée : `layerPy`. Auto : une passe au sol, puis une passe sur le dessus AABB du premier hit |
-| Accroche | `clutchCount` pur, empreintes + drapeau « a des tenons dessus ». Fantôme d’une troisième teinte si `py > 0` et compte 0 |
-| Pose | Toujours autorisée. Le compte n’alimente pas la collision ni `analyze` |
+| Accroche | `clutchFit` : au sol, libre sur la grille. Au-dessus, au moins un tenon sous l’empreinte. Fantôme vert si viable, rouge sinon |
+| Pose | Refusée si l’emboîtage est ouvert (`py > 0` et compte 0). Le sol et les pièces hors modèle (pente, rond) ne sont pas refusés pour l’accroche. `analyze` inchangé |
 | Drapeau tenon | `category` `brick` ou `plate` → tenons. `tile` → aucun. Autres catégories → hors modèle (compte ignoré, fantôme inchangé). Si `geometry.stud` existe (CG), il prime : `none` retire les tenons |
 | `at` | Entiers. Pas de cran 0,5 |
 
 ## Hors de ce modèle
 
 - **Jumper** (tenon au centre, décalage 0,5 stud). `Math.round` et les clés de cases sont entiers.
-- **Tenons latéraux** (SNOT) : la grille tourne de 90°.
+- **Tenons latéraux** (SNOT) : [brick-lab-side-studs.md](brick-lab-side-studs.md) · [BRICK-SS](../sprints/BRICK-SS.md).
 - **Tenon creux + barre**, pins Technic, charnières, clips.
 - **Pentes, ronds, macaroni, arches** : l’AABB ne dit pas où sont les tenons. Un macaroni 4×4 occupe tout le carré.
 - **Connexions lues dans le LDraw** (`stud.dat`, tubes, base LDCad). Le rendu actuel est un mesh.

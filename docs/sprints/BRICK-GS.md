@@ -3,7 +3,7 @@
 Découpage de [docs/plans/brick-lab-stud-grid.md](../plans/brick-lab-stud-grid.md).  
 Réfs : [brick-lab-editor.md](../plans/brick-lab-editor.md) · [BRICK-ED](BRICK-ED.md) · [brick-lab-tools.md](../plans/brick-lab-tools.md) · [BRICK-LT](BRICK-LT.md) · [brick-catalog-geometry.md](../plans/brick-catalog-geometry.md) · [BRICK-CG](BRICK-CG.md).
 
-Objectif : une grille de studs visible dans brick-lab, un rayon qui coupe le même plan que cette grille, et un fantôme qui signale une pose empilée sans tenon dessous. Plaques, briques et tuiles sur la grille entière. La pose n’est jamais refusée pour manque d’accroche.
+Objectif : une grille de studs visible dans brick-lab, un rayon qui coupe le même plan que cette grille, et un fantôme vert ou rouge selon que l’emboîtage est viable. Au sol la pose est libre sur la grille. Au-dessus, une plaque, une brique ou une tuile n’est posée que si au moins un tenon la porte.
 
 Ordre : **GS1 → GS2 → GS3**, puis **GS4 → GS5**. GS4 ne dépend pas du maillage. Chaque ticket de code : `pnpm test` (fichier touché, suite si zone partagée) + `pnpm check` en fin de sprint. TDD (rouge → vert → refactor). Aucun commit sans demande.
 
@@ -83,10 +83,9 @@ Fichiers : [`BrickLabBuildPanel.tsx`](../../src/renderer/brickLab/BrickLabBuildP
 
 Fait quand :
 
-- `clutchCount === 0` et `py > 0` et la pièce du pinceau est dans le modèle (`brick` / `plate` / `tile`) : fantôme d’une troisième teinte (ambre, distinct du vert de pose et du rouge de collision) et statut du type « posé sans tenon ».
-- `null` (pente, rond, …) : fantôme habituel. Pas de faux avertissement.
-- Collision (`rejected`) : le rouge gagne sur l’ambre.
-- Clic gauche pose quand même. `placeEditorBrick` / MCP inchangés.
+- `clutchFit` : `py === 0` → viable (`ground`). Au-dessus, un récepteur (centre de case, ou cylindre) doit rencontrer un tenon réel. Une jumper ne compte que son tenon central : la 1×1 se cale à la demi-case. Compte 0 → refus (`open`). `null` (pente, rond) → `unknown`, pose non refusée pour l’accroche.
+- Fantôme vert (`green`) si la pose est possible, rouge si collision ou emboîtage ouvert. Statut « emboîtage impossible ».
+- Clic gauche et `placeEditorBrick` refusent un emboîtage ouvert. Le sol reste libre. MCP inchangé.
 - `coordinates.md` : la grille visible est un treillis autour des pièces ; les cylindres d’une pièce ≥ 2×2 sont au demi-stud et ne sont pas un second snap ; jumper, SNOT et graphe mesh sont hors GS ; `at` reste entier.
 - Playtest brick-lab : treillis contre l’assemblage, pile haute en perspective (la case sous le curseur suit le dessus), tuile puis brique (ambre, pose acceptée), brique sur brique (teinte normale).
 
@@ -95,8 +94,8 @@ Fait quand :
 ## Hors de ce sprint
 
 - Cran 0,5 et jumpers (`87580`). Changer `at` casserait les clés de cases.
-- Tenons latéraux, barres dans tenon creux, Technic, charnières.
-- Positions de cylindres affichées, mode strict qui refuse la pose.
+- Tenons latéraux : [BRICK-SS](BRICK-SS.md). Barres dans tenon creux, Technic, charnières.
+- Positions de cylindres affichées. Appariement cylindre par cylindre.
 - Lecture des primitives LDraw, base type LDCad.
 - Champ `geometry` (c’est CG). GS le lit s’il est là.
 - Collision AABB, `analyze` flottant, macros MCP.
@@ -109,9 +108,10 @@ Fait quand :
 | Sol vide | Petite cage autour de l’origine, le fantôme tombe au centre des cases |
 | Toggle | La grille disparaît, le clic snappe encore |
 | Pile haute, perspective | Le fantôme suit le dessus, pas la case du rayon au sol |
-| Brique sur brique | Teinte de pose normale |
-| Brique sur tuile | Ambre, clic accepté, pièce dans le manuel |
-| Pente | Pas d’ambre « sans tenon » |
+| Brique sur brique | Fantôme vert, clic accepté |
+| Brique sur tuile ou en l’air | Fantôme rouge, clic refusé |
+| Sol | Fantôme vert, pose libre sur la grille |
+| Pente | Pas de faux refus d’emboîtage |
 | Agent | `coordinates.md` interdit le snap demi-stud |
 
 ## Dépendances
