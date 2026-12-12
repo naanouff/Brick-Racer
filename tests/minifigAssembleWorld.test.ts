@@ -24,8 +24,6 @@ import {
   torsoHalfWidthAt,
 } from '../src/racer/minifig/dimensions';
 import type { LevelEntity } from '../src/racer/levels/shared/levelTypes';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
-
 type Cloud = Float32Array;
 
 const graphUrl = new Map(MINIFIG_GPROC_GRAPHS.map((g) => [g.id, g.url]));
@@ -117,7 +115,7 @@ function countInsideBody(c: Cloud): number {
   return n;
 }
 
-describe.skipIf(!isW3dtsMonoAvailable())('minifig assembled in world space', () => {
+describe('minifig assembled in world space', () => {
   let parts: Map<string, Cloud>;
 
   beforeAll(() => {

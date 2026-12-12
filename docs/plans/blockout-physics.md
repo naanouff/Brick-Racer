@@ -31,7 +31,7 @@ Conventions mono (`packages/physics/src/kart/legoKart.ts`) : `WORLD=4`, `WALL=8`
 
 ### 1. Physique monorepo
 
-- Alias Vite [`w3dtsMonoAliases.ts`](../../w3dtsMonoAliases.ts) → `physics/src/index.ts` (comme gproc).
+- Physique publiée `@naanouff/w3dts-physics@0.0.29` (pin studio), plus d’alias Vite vers le monorepo.
 - [`bootEngine.ts`](../../src/racer/host/bootEngine.ts) : `applyKartPhysicsCollisionTuning()` ; `fixedTimeStep: 1/60`, `maxStepsPerFrame: 3` (marge fps ; re-monter à 120 si le contact se dégrade).
 - Retirer casts `yawAssist` / etc. dans [`spawnLevel.ts`](../../src/racer/levels/shared/spawnLevel.ts).
 

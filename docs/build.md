@@ -5,7 +5,8 @@
 - Node.js 22 ou plus récent
 - **pnpm 10** (pin `packageManager` dans `package.json` — aligné CI). Éviter pnpm 11 pour `install` : il réécrit le lockfile sans `overrides` et casse `frozen-lockfile`.
 - Un GPU qui expose **WebGPU** (Direct3D 12 sous Windows). L’application n’active pas `--enable-unsafe-webgpu`.
-- Pour le host kart (P0 / BRICK-B2 / BO1) : checkout sibling du monorepo w3dts (à jour `develop`) pour les paquets non publiés ou périmés sur npm (`scripts`, `gproc`, **`physics`**, **`input`**) — alias Vite via [`w3dtsMonoAliases.ts`](../w3dtsMonoAliases.ts). Chemins reconnus : `../w3dts/w3dts`, `../w3dts_repos/w3dts`, ou `W3DTS_MONO_ROOT`. Le paquet `scripts` doit être **buildé** (`packages/scripts/dist/w3dts-scripts.es.js`). **Pas de SceneDD** : levels TypeScript sous [`src/racer/levels/`](../src/racer/levels/). Physique blockout : [blockout-physics.md](plans/blockout-physics.md).
+- Moteur, design system et editor UI : paquets npm `@naanouff/w3dts-*`, pinnés à l’identique de [w3dts-studio](https://github.com/naanouff/w3dts-studio) (`package.json` et [`pnpm-workspace.yaml`](../pnpm-workspace.yaml) `overrides`, dont `core@0.0.38`). Pas d’alias Vite vers le monorepo. Le code métier reste dans ce dépôt (`src/`). **Pas de SceneDD** : levels TypeScript sous [`src/racer/levels/`](../src/racer/levels/). Physique blockout : [blockout-physics.md](plans/blockout-physics.md).
+- **Electron ≥ 37 requis** (aligné sur `w3dts-chessmaster`, `electron@^45.6.1`) : `core@0.0.38` déclare 23 textures échantillonnées dans le stage fragment PBR et demande jusqu’à 48 slots via `GPUManager` ; Electron 35 (Chromium 134) plafonnait `maxSampledTexturesPerShaderStage` à 16 sur D3D12.
 
 Sous inspection TLS Windows, si le postinstall Electron échoue sur le certificat : `$env:NODE_TLS_REJECT_UNAUTHORIZED="0"; pnpm install` (même contrainte que le monorepo w3dts / `.npmrc`).
 
@@ -53,11 +54,10 @@ LDraw (catalog-lab, minifig, landmarks) : bibliothèque locale `data/ldraw/` (gi
 
 Cohérence de versions (sinon **aucun modèle visible**, sans erreur bloquante) :
 
-- **`public/shaders/`** doit correspondre au core npm utilisé (0.0.37), pas au `HEAD` du monorepo : les templates récents référencent `hybridShadowAov` → tous les pipelines matériaux échouent. Source : `viewer-editor/public/shaders` au commit `5ec8722c` (dernier avant la publication 0.0.37). Garde-fou : `tests/levelAssets.test.ts`.
-- **gproc** : le npm 0.2.8 n'a pas `LegoWheel` / `LegoAxleBracket` / `MeshLOD` utilisés par `public/gproc/lego-*.json` → alias Vite vers `packages/gproc/src` du monorepo.
-- **physics** : le npm 0.0.28 n'a pas `yawAssist` / `applyKartPhysicsCollisionTuning` → alias Vite vers `packages/physics/src` du monorepo.
-- **input / gamepad HID** : livré mono `develop` (`INP-G`, poll dans `InputManager` + bindings `gameplay`) — [w3dts-input.md](references/w3dts-input.md). Pin npm `input@0.0.21` / `core@0.0.37` peut précéder la republication → alias `input` (+ `core` si besoin du poll) vers le mono.
-- **Une seule copie de `w3dts-core`** dans le bundle (`resolve.dedupe` dans `electron.vite.config.ts`) : le `World` indexe les composants par classe ; une 2ᵉ copie (gproc/physics tirent core 0.0.36, scripts tire celui du monorepo) rend leurs `RenderableComponent` / `TransformComponent` invisibles pour le moteur.
+- **`public/shaders/`** garde les templates statiques sans lecture explicite de `hybridShadowAov` tant qu’aucun render graph du jeu n’active le hybrid (même configuration que `w3dts-chessmaster` sur `core@0.0.38`). Garde-fou : `tests/levelAssets.test.ts`.
+- **gproc** `0.2.9`, **physics** `0.0.29`, **input** `0.0.22`, **scripts** `0.0.20` : mêmes pins que w3dts-studio (`LegoWheel`, `applyKartPhysicsCollisionTuning`, gamepad HID, `createScriptsSystem`).
+- **Editor UI / design system** : `@naanouff/w3dts-editor-ui@0.0.3` (tokens, thème, primitives). L’UI joueur (HUD, atelier) reste le code métier de ce dépôt (`src/renderer`, `designTokens.ts`).
+- **Une seule copie** de chaque paquet moteur : `pnpm.overrides` + `resolve.dedupe` dans `electron.vite.config.ts`. Le `World` indexe les composants par classe ; une 2ᵉ copie rend `RenderableComponent` / `TransformComponent` invisibles.
 - En dev, les warnings/erreurs du renderer sont relayés dans le terminal `pnpm dev` (`[renderer:error] …`).
 
 `pnpm dist` produit l’installateur NSIS Windows. Les cibles macOS et Linux sont déclarées, sans notarisation ni signature. Le numéro, la note et la release GitHub sont dans [Version](semver.md).

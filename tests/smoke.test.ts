@@ -6,7 +6,6 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
 
 describe('brick-racer smoke', () => {
   it('ships version 0.1.0 as brick-racer', () => {
@@ -21,8 +20,7 @@ describe('brick-racer smoke', () => {
     expect(pkg.build.productName).toBe('Brick Racer');
   });
 
-  // Host pulls @naanouff/w3dts-scripts via mono alias (unpublished on npm).
-  it.skipIf(!isW3dtsMonoAvailable())(
+  it(
     'exports startBrickRacerHost from the host module',
     async () => {
       const host = await import('../src/racer/host/startBrickRacerHost');

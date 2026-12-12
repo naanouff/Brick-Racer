@@ -10,8 +10,6 @@ import { GProcExecutor, bootstrapGProcRuntime, type GProcGraph } from '@naanouff
 import { MINIFIG_GPROC_GRAPHS } from '../src/racer/minifig/gprocGraphs';
 import { registerMinifigGprocNodes } from '../src/racer/minifig/registerMinifigGprocNodes';
 import { buildMinifigLabSpec } from '../src/racer/levels/minifigLab';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
-
 const publicDir = resolve(__dirname, '../public');
 
 function readPublic(url: string): string {
@@ -46,7 +44,7 @@ describe('minifig gproc assets', () => {
     ).toBe('rotate');
   });
 
-  it.skipIf(!isW3dtsMonoAvailable())('every minifig generator executes', () => {
+  it('every minifig generator executes', () => {
     bootstrapGProcRuntime();
     registerMinifigGprocNodes();
     for (const ref of MINIFIG_GPROC_GRAPHS) {
