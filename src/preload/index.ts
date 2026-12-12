@@ -75,6 +75,23 @@ contextBridge.exposeInMainWorld('brickRacer', {
     | { ok: true; stem: string; manual: unknown; path: string }
     | { ok: false; error: string }
   > => ipcRenderer.invoke('brick-manual-read', stem),
+  /** Dev: write prefabs/<stem>.prefab.json */
+  writeBrickPrefab: (
+    stem: string,
+    json: unknown
+  ): Promise<{ ok: boolean; path?: string; error?: string }> =>
+    ipcRenderer.invoke('brick-prefab-write', stem, json),
+  /** Dev: list stems under prefabs/*.prefab.json */
+  listBrickPrefabs: (): Promise<
+    { ok: true; stems: string[] } | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-prefab-list'),
+  /** Dev: read one prefabs/<stem>.prefab.json */
+  readBrickPrefab: (
+    stem: string
+  ): Promise<
+    | { ok: true; stem: string; manual: unknown; path: string }
+    | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-prefab-read', stem),
   /**
    * Dev MCP bus: register a command handler. Main sends `brick-lab-mcp-cmd` (id, cmd);
    * reply with `brick-lab-mcp-reply` (id, result).

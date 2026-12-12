@@ -498,6 +498,20 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(css).toMatch(/\.br-atelier-bom\.is-planned/);
   });
 
+  it('brick-lab prefab store (PS)', () => {
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const preload = read(join(ROOT, 'src', 'preload', 'index.ts'));
+    const write = read(join(ROOT, 'src', 'main', 'brickPrefabWrite.ts'));
+    expect(write).toContain('prefabs');
+    expect(write).toContain('.prefab.json');
+    expect(preload).toContain('writeBrickPrefab');
+    expect(preload).toContain('listBrickPrefabs');
+    expect(preload).toContain('readBrickPrefab');
+    expect(build).toContain('writeBrickPrefab');
+    expect(build).toContain('listBrickPrefabs');
+    expect(build).toContain('.prefab.json');
+  });
+
   it('brick-lab prefab tabs (PF4/PF5/PF6)', () => {
     const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
     const main = read(join(ROOT, 'src', 'renderer', 'main.tsx'));

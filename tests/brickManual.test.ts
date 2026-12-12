@@ -13,7 +13,7 @@ import {
   validateManual,
 } from '../src/racer/hub/brick';
 import { registerPartRuntime } from '../src/racer/hub/brick/catalog/loadCatalog';
-import fountainManual from '../src/racer/hub/brick/manuals/fountain.manual.json';
+import fountainManual from '../src/racer/hub/brick/prefabs/fountain.prefab.json';
 
 describe('validateManual', () => {
   it('accepts the fountain manual', () => {

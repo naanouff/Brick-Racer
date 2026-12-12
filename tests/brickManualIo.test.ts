@@ -24,20 +24,22 @@ afterEach(() => {
 });
 
 describe('brick manual save / load IPC helpers', () => {
-  it('lists existing manuals including fountain', () => {
+  it('lists set manuals (prefabs live in prefabs/ store)', () => {
     const listed = listBrickManualFiles();
     expect(listed.ok).toBe(true);
     if (!listed.ok) return;
-    expect(listed.stems).toContain('fountain');
-    expect(listed.stems).toContain('tower');
+    expect(listed.stems).toContain('31105-toy-store');
+    expect(listed.stems).not.toContain('fountain');
+    expect(listed.stems).not.toContain('tower');
   });
 
-  it('reads fountain and validates', () => {
-    const res = readBrickManualFile('fountain');
+  it('reads 31105 kit manual without prefab meta', () => {
+    const res = readBrickManualFile('31105-toy-store');
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    const checked = validateManual(res.manual);
-    expect(checked.ok).toBe(true);
+    const manual = res.manual as { prefab?: unknown; steps?: unknown[] };
+    expect(manual.prefab).toBeUndefined();
+    expect(Array.isArray(manual.steps) && manual.steps.length > 0).toBe(true);
   });
 
   it('rejects bad stem', () => {

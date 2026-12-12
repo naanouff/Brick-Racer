@@ -56,6 +56,9 @@ export interface BrickRacerApi {
   writeBrickManual?: (stem: string, json: unknown) => Promise<BrickManualWriteResult>;
   listBrickManuals?: () => Promise<BrickManualListResult>;
   readBrickManual?: (stem: string) => Promise<BrickManualReadResult>;
+  writeBrickPrefab?: (stem: string, json: unknown) => Promise<BrickManualWriteResult>;
+  listBrickPrefabs?: () => Promise<BrickManualListResult>;
+  readBrickPrefab?: (stem: string) => Promise<BrickManualReadResult>;
   /** Dev MCP: subscribe to bus commands; returns unsubscribe. */
   onBrickLabMcpCommand?: (
     handler: (cmd: unknown) => unknown | Promise<unknown>

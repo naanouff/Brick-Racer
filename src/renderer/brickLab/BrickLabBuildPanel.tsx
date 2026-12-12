@@ -293,8 +293,8 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       for (const e of listPrefabs()) {
         if (isBrickManualId(e.stem)) map.set(e.stem, getBrickManual(e.stem));
       }
-      const list = window.brickRacer?.listBrickManuals;
-      const read = window.brickRacer?.readBrickManual;
+      const list = window.brickRacer?.listBrickPrefabs;
+      const read = window.brickRacer?.readBrickPrefab;
       if (list && read) {
         const listed = await list();
         if (listed.ok) {
@@ -554,9 +554,13 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           setMsg(issues[0]!);
           return false;
         }
-        const write = window.brickRacer?.writeBrickManual;
+        const write = wantPrefab
+          ? window.brickRacer?.writeBrickPrefab
+          : window.brickRacer?.writeBrickManual;
         if (!write) {
-          const err = 'IPC writeBrickManual indisponible (Electron)';
+          const err = wantPrefab
+            ? 'IPC writeBrickPrefab indisponible (Electron)'
+            : 'IPC writeBrickManual indisponible (Electron)';
           setSaveErr(err);
           setMsg(err);
           return false;
@@ -586,7 +590,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         setSaveErr(null);
         setMsg(
           wantPrefab
-            ? `Prefab sauvé · ${stem}.manual.json (${prefabCat})`
+            ? `Prefab sauvé · ${stem}.prefab.json (${prefabCat})`
             : `Structure sauvée · ${stem}.manual.json`
         );
         void refreshPrefabs();
@@ -652,12 +656,15 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         );
         if (!ok) return;
       }
-      const read = window.brickRacer?.readBrickManual;
-      if (!read) {
-        setMsg('IPC readBrickManual indisponible (Electron)');
+      const readPrefab = window.brickRacer?.readBrickPrefab;
+      const readManual = window.brickRacer?.readBrickManual;
+      if (!readPrefab && !readManual) {
+        setMsg('IPC readBrickPrefab / readBrickManual indisponible (Electron)');
         return;
       }
-      const res = await read(stem);
+      let res =
+        readPrefab != null ? await readPrefab(stem) : ({ ok: false as const, error: 'skip' });
+      if (!res.ok && readManual) res = await readManual(stem);
       if (!res.ok) {
         setMsg(res.error);
         return;
@@ -707,12 +714,17 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       }
       if (!manual) {
         void (async () => {
-          const read = window.brickRacer?.readBrickManual;
-          if (!read) {
+          const readPrefab = window.brickRacer?.readBrickPrefab;
+          const readManual = window.brickRacer?.readBrickManual;
+          if (!readPrefab && !readManual) {
             setMsg('Impossible de lire le prefab');
             return;
           }
-          const res = await read(entry.stem);
+          let res =
+            readPrefab != null
+              ? await readPrefab(entry.stem)
+              : ({ ok: false as const, error: 'skip' });
+          if (!res.ok && readManual) res = await readManual(entry.stem);
           if (!res.ok) {
             setMsg(res.error);
             return;

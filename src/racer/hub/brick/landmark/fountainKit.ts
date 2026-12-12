@@ -3,7 +3,7 @@
  * @description landmark.fountain via mode d'emploi JSON (assemble + shell bake).
  */
 
-import fountainManualJson from '../manuals/fountain.manual.json';
+import fountainManualJson from '../prefabs/fountain.prefab.json';
 import { manualToLandmark } from '../manual/manualToLandmark';
 import type { BrickPose } from '../brickCatalog';
 

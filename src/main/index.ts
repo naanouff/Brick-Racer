@@ -15,6 +15,11 @@ import {
   readBrickManualFile,
   writeBrickManualFile,
 } from './brickManualWrite';
+import {
+  listBrickPrefabFiles,
+  readBrickPrefabFile,
+  writeBrickPrefabFile,
+} from './brickPrefabWrite';
 import { startBrickLabMcpBus, stopBrickLabMcpBus } from './brickLabMcpBus';
 import { writeCatalogThumb } from './catalogThumbs';
 import { ldrawPartMesh } from './ldrawBakeCache';
@@ -149,6 +154,11 @@ app.whenReady().then(() => {
   );
   ipcMain.handle('brick-manual-list', () => listBrickManualFiles());
   ipcMain.handle('brick-manual-read', (_evt, stem: unknown) => readBrickManualFile(stem));
+  ipcMain.handle('brick-prefab-write', (_evt, stem: unknown, json: unknown) =>
+    writeBrickPrefabFile(stem, json)
+  );
+  ipcMain.handle('brick-prefab-list', () => listBrickPrefabFiles());
+  ipcMain.handle('brick-prefab-read', (_evt, stem: unknown) => readBrickPrefabFile(stem));
   startBrickLabMcpBus();
   createWindow();
   app.on('activate', () => {
