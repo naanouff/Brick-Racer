@@ -9,6 +9,7 @@ import {
   type BrickManual,
   type BrickManualPrefabMeta,
   type ManualBrickOp,
+  type ManualPartsListEntry,
 } from '../../../hub/brick/manual/manualSchema';
 import {
   cellKey,
@@ -27,6 +28,8 @@ export type EditorTool = 'brush' | 'select' | 'orbit' | 'pan';
 export type EditorStepNode = {
   id: string;
   title: string;
+  /** Pieces referenced on this notice step (KE1). */
+  partsList?: ManualPartsListEntry[];
   children: EditorStepNode[];
 };
 
@@ -35,6 +38,8 @@ export type EditorState = {
   title: string;
   /** Top-level construction steps (substeps in `children`). */
   steps: EditorStepNode[];
+  /** Step that receives new placements (KE2). */
+  activeStepId: string | null;
   ops: EditorBrickOp[];
   tool: EditorTool;
   /** Selected op id in select tool (null = none). */
@@ -85,19 +90,82 @@ export function createDefaultEditorStep(
   return { id: createEditorStepId(), title, children: [] };
 }
 
-/** Last top-level step id; creates the default step if the tree is empty. */
+function findStepNode(nodes: readonly EditorStepNode[], id: string): EditorStepNode | null {
+  for (const n of nodes) {
+    if (n.id === id) return n;
+    const child = findStepNode(n.children, id);
+    if (child) return child;
+  }
+  return null;
+}
+
+/** Resolve active step id; creates default step if empty; falls back to last top-level. */
 export function ensureActiveStepId(state: EditorState): string {
   if (state.steps.length === 0) {
-    state.steps.push(createDefaultEditorStep());
+    const step = createDefaultEditorStep();
+    state.steps.push(step);
+    state.activeStepId = step.id;
+    return step.id;
   }
-  return state.steps[state.steps.length - 1]!.id;
+  if (state.activeStepId && findStepNode(state.steps, state.activeStepId)) {
+    return state.activeStepId;
+  }
+  const fallback = state.steps[state.steps.length - 1]!.id;
+  state.activeStepId = fallback;
+  return fallback;
+}
+
+/** Select the step that receives new placements (any depth). */
+export function setActiveStepId(state: EditorState, stepId: string): boolean {
+  if (!findStepNode(state.steps, stepId)) return false;
+  state.activeStepId = stepId;
+  return true;
+}
+
+/** Append a top-level construction step and make it active. */
+export function addEditorStep(state: EditorState, title?: string): EditorStepNode {
+  const n = state.steps.length + 1;
+  const step = createDefaultEditorStep(title?.trim() || `${n} — construction`);
+  state.steps.push(step);
+  state.activeStepId = step.id;
+  return step;
+}
+
+/** Add qty of part×color to the active step's referenced partsList. */
+export function addPartToActiveStepPartsList(
+  state: EditorState,
+  part: string,
+  color: string,
+  qty = 1
+): boolean {
+  if (!isBrickPartId(part) || !isBrickColorId(color) || !Number.isInteger(qty) || qty < 1) {
+    return false;
+  }
+  const stepId = ensureActiveStepId(state);
+  const step = findStepNode(state.steps, stepId);
+  if (!step) return false;
+  const list = step.partsList ? [...step.partsList] : [];
+  const idx = list.findIndex((e) => e.part === part && e.color === color);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx]!, qty: list[idx]!.qty + qty };
+  } else {
+    list.push({
+      part: part as ManualPartsListEntry['part'],
+      color: color as ManualPartsListEntry['color'],
+      qty,
+    });
+  }
+  step.partsList = list;
+  return true;
 }
 
 export function createEmptyEditorState(stem = 'untitled', title = 'Nouveau décor'): EditorState {
+  const step = createDefaultEditorStep();
   return {
     stem,
     title,
-    steps: [createDefaultEditorStep()],
+    steps: [step],
+    activeStepId: step.id,
     ops: [],
     tool: 'brush',
     selectedOpId: null,
@@ -402,7 +470,17 @@ export function placeEditorPrefab(
 
   pushUndo(state);
   const parentId = ensureActiveStepId(state);
-  const parent = state.steps.find((s) => s.id === parentId);
+  // Prefab sub-step attaches under the active top-level ancestor.
+  let parent = state.steps.find((s) => s.id === parentId) ?? null;
+  if (!parent) {
+    for (const top of state.steps) {
+      if (findStepNode([top], parentId)) {
+        parent = top;
+        break;
+      }
+    }
+  }
+  if (!parent) parent = state.steps[state.steps.length - 1] ?? null;
   const stepId = createEditorStepId();
   const label = `Prefab · ${(title ?? manual.title ?? 'assemblage').trim() || 'assemblage'}`;
   if (parent) {

@@ -504,6 +504,63 @@
   color: rgb(26 21 32 / 65%);
 }
 
+.br-atelier-tree__item.is-active-step > .br-atelier-tree__row {
+  outline: 2px solid var(--color-type-accent, #c9a227);
+  outline-offset: -2px;
+}
+
+.br-atelier-tree__active {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  margin-left: 0.25rem;
+}
+
+.br-atelier-tree__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem 0.75rem;
+  border-top: 1px solid var(--ui-border-muted, rgba(255, 255, 255, 0.12));
+  flex-shrink: 0;
+}
+
+.br-atelier-tree__assemblies {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.br-atelier-tree__assembly-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.br-atelier-bom.is-planned .br-atelier-bom__chip {
+  border-style: dashed;
+}
+
+.br-atelier-bom.is-remaining .br-atelier-bom__chip {
+  background: color-mix(in srgb, var(--color-type-accent, #c9a227) 18%, transparent);
+}
+
+.br-atelier-bom__pick {
+  display: inline-flex;
+  align-items: baseline;
+  gap: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
 .br-atelier-bom__more {
   font-size: 0.65rem;
   color: rgb(26 21 32 / 55%);

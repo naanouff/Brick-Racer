@@ -83,6 +83,8 @@ export const MANUAL_STEP_MAX_DEPTH = 2;
 
 export type ManualStep = {
   title: string;
+  /** Pieces referenced on this notice step (planned BOM), distinct from placed ops. */
+  partsList?: ManualPartsListEntry[];
   ops: ManualOp[];
   /** Nested construction sub-steps (depth ≤ {@link MANUAL_STEP_MAX_DEPTH}). */
   substeps?: ManualStep[];
@@ -262,6 +264,29 @@ function validateOp(op: unknown, path: string, issues: ManualValidationIssue[]):
   }
 }
 
+function validatePartsListEntries(
+  entries: unknown,
+  path: string,
+  issues: ManualValidationIssue[]
+): void {
+  if (!Array.isArray(entries)) {
+    pushIssue(issues, path, 'partsList must be an array');
+    return;
+  }
+  entries.forEach((e, i) => {
+    const p = `${path}[${i}]`;
+    if (!e || typeof e !== 'object') {
+      pushIssue(issues, p, 'entry must be object');
+      return;
+    }
+    const row = e as Record<string, unknown>;
+    if (!isPart(row.part)) pushIssue(issues, `${p}.part`, `unknown part`);
+    if (!isColor(row.color)) pushIssue(issues, `${p}.color`, `unknown color`);
+    warnAllowedMaterials(issues, p, row.part, row.color);
+    if (!isInt(row.qty) || row.qty < 1) pushIssue(issues, `${p}.qty`, 'qty >= 1');
+  });
+}
+
 function validateStepNode(
   step: unknown,
   path: string,
@@ -279,6 +304,12 @@ function validateStepNode(
   const hasOps = Array.isArray(ops) && ops.length > 0;
   const substeps = s.substeps;
   const hasSubsteps = Array.isArray(substeps) && substeps.length > 0;
+  const partsList = s.partsList;
+  const hasPartsList = Array.isArray(partsList) && partsList.length > 0;
+
+  if (partsList !== undefined) {
+    validatePartsListEntries(partsList, `${path}.partsList`, issues);
+  }
 
   if (!Array.isArray(ops)) {
     pushIssue(issues, `${path}.ops`, 'ops must be an array');
@@ -302,8 +333,8 @@ function validateStepNode(
     }
   }
 
-  if (!hasOps && !hasSubsteps) {
-    pushIssue(issues, `${path}.ops`, 'at least one op (or nested substeps)');
+  if (!hasOps && !hasSubsteps && !hasPartsList) {
+    pushIssue(issues, `${path}.ops`, 'at least one op, nested substeps, or partsList');
   }
 }
 
@@ -375,19 +406,8 @@ export function validateManual(raw: unknown): ManualValidationResult {
     m.steps.forEach((step, si) => validateStepNode(step, `steps[${si}]`, 1, issues));
   }
 
-  if (Array.isArray(m.partsList)) {
-    m.partsList.forEach((e, i) => {
-      const p = `partsList[${i}]`;
-      if (!e || typeof e !== 'object') {
-        pushIssue(issues, p, 'entry must be object');
-        return;
-      }
-      const row = e as Record<string, unknown>;
-      if (!isPart(row.part)) pushIssue(issues, `${p}.part`, `unknown part`);
-      if (!isColor(row.color)) pushIssue(issues, `${p}.color`, `unknown color`);
-      warnAllowedMaterials(issues, p, row.part, row.color);
-      if (!isInt(row.qty) || row.qty < 1) pushIssue(issues, `${p}.qty`, 'qty >= 1');
-    });
+  if (m.partsList !== undefined) {
+    validatePartsListEntries(m.partsList, 'partsList', issues);
   }
 
   if (m.prefab !== undefined) {

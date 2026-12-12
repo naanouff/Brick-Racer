@@ -95,6 +95,7 @@ export type AtelierShellProps = {
   onBrickNewStructure?: () => void;
   onBrickSaveStructure?: () => void;
   onBrickLoadStructure?: () => void;
+  onBrickCheckpointSet?: () => void;
   onSelectLevel: (id: LevelId) => void;
   onSelectVehicle: (v: VehicleKind) => void;
   onSelectCc: (cc: CcTier) => void;
@@ -268,6 +269,7 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
             onNew={() => props.onBrickNewStructure?.()}
             onSave={() => props.onBrickSaveStructure?.()}
             onLoad={() => props.onBrickLoadStructure?.()}
+            onCheckpointSet={() => props.onBrickCheckpointSet?.()}
           />
         </header>
       ) : null}

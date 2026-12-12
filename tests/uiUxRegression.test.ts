@@ -476,6 +476,28 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(mock).toMatch(/e\.key === "\["/);
   });
 
+  it('brick-lab kit ergonomics (KE5–KE7)', () => {
+    const hierarchy = read(
+      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickHierarchyPanel.tsx')
+    );
+    const menu = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabMenuBar.tsx'));
+    const catalog = read(join(ROOT, 'src', 'renderer', 'catalog', 'CatalogBrowserPanel.tsx'));
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const css = read(ATELIER_CSS);
+
+    expect(hierarchy).toContain('Nouvelle étape');
+    expect(hierarchy).toContain('is-active-step');
+    expect(hierarchy).toContain('Pièces référencées');
+    expect(hierarchy).toContain('Nouvel assemblage');
+    expect(menu).toContain('Checkpoint set');
+    expect(catalog).toContain('onAddToStep');
+    expect(catalog).toContain('Pièces étape');
+    expect(build).toContain('checkpointSet');
+    expect(build).toContain('onCheckpointSet');
+    expect(css).toMatch(/\.br-atelier-tree__item\.is-active-step/);
+    expect(css).toMatch(/\.br-atelier-bom\.is-planned/);
+  });
+
   it('brick-lab prefab tabs (PF4/PF5/PF6)', () => {
     const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
     const main = read(join(ROOT, 'src', 'renderer', 'main.tsx'));

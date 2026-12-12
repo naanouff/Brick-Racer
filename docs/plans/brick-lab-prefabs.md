@@ -18,7 +18,7 @@ Le volet droit de brick-lab n’expose que le **catalogue de pièces**. Pour ré
 | ----- | -------- |
 | Source | Un prefab = un `BrickManual` normal avec métadonnée optionnelle `prefab: { category, tags? }` |
 | Origine | Construit depuis un manuel existant **ou** en mode libre, puis enregistré comme prefab |
-| Stockage | Même dossier `manuals/*.manual.json` + IPC `writeBrickManual` / `readBrickManual` — pas de dossier `prefabs/` |
+| Stockage | **Historique PF** : même dossier `manuals/*.manual.json` + méta `prefab`. **Suite** : store dédié [`prefabs/*.prefab.json`](brick-lab-prefab-store.md) · [BRICK-PS](../sprints/BRICK-PS.md) |
 | Catégories | `plante` · `maison` · `batiment` · `minifigure` · `vehicule` · `decor` · `autre` |
 | Actions UI | **Pinceau** (fantôme + clic = pose) et **Modifier** (charge le stem, remplace la scène) |
 | Pose | Insère une **sous-étape** nommée `Prefab · <titre>` sous l’étape active ; un seul undo |
@@ -64,6 +64,10 @@ Chaque ticket de code : `pnpm test` + `pnpm check`. Aucun commit sans demande. T
 | [BrickLabBuildPanel.tsx](../../src/renderer/brickLab/BrickLabBuildPanel.tsx) / [main.tsx](../../src/renderer/main.tsx) | Portail `prefabHost`, ghost, save dialog |
 | [docs/mocup/atelier.html](../mocup/atelier.html) | Canon visuel onglets |
 
+## Suite : store dédié
+
+Séparation `manuals/` (sets / landmarks) vs `prefabs/` (modules réutilisables) : [brick-lab-prefab-store.md](brick-lab-prefab-store.md) · [BRICK-PS](../sprints/BRICK-PS.md).
+
 ## Hors de ce plan
 
 - Miniatures auto des prefabs (overlay / capture) — affichage titre + méta seulement au MVP.
@@ -71,3 +75,4 @@ Chaque ticket de code : `pnpm test` + `pnpm check`. Aucun commit sans demande. T
 - Prefabs hors manuels bricks (minifig LDraw/GPROC, véhicules host) : seulement des assemblages brique tagués `minifigure` / `vehicule`.
 - DnD / édition d’étapes dans l’arbre (reste hors HV).
 - Coque joueur [BRICK-UI1](../sprints/BRICK-UI1.md).
+- Dossier `prefabs/` dédié → **PS**.

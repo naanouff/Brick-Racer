@@ -86,10 +86,18 @@ function computeEnvelope(ops: readonly ManualBrickOp[]): {
   return { size: [studX * S, plates * P, studZ * S] };
 }
 
+function clonePartsList(
+  list: ManualPartsListEntry[] | undefined
+): ManualPartsListEntry[] | undefined {
+  if (!list?.length) return undefined;
+  return list.map((e) => ({ part: e.part, color: e.color, qty: e.qty }));
+}
+
 function cloneStepTree(nodes: readonly EditorStepNode[]): EditorStepNode[] {
   return nodes.map((n) => ({
     id: n.id,
     title: n.title,
+    ...(n.partsList?.length ? { partsList: clonePartsList(n.partsList) } : {}),
     children: cloneStepTree(n.children),
   }));
 }
@@ -105,8 +113,10 @@ function stepNodeToManual(
     const sub = stepNodeToManual(child, ops);
     if (sub) substeps.push(sub);
   }
-  if (manualOps.length === 0 && substeps.length === 0) return null;
+  const partsList = clonePartsList(node.partsList);
+  if (manualOps.length === 0 && substeps.length === 0 && !partsList?.length) return null;
   const out: ManualStep = { title: node.title, ops: manualOps };
+  if (partsList?.length) out.partsList = partsList;
   if (substeps.length) out.substeps = substeps;
   return out;
 }
@@ -122,10 +132,11 @@ function withoutUnknownBricks(step: ManualStep, skipped: string[]): ManualStep |
   const substeps = (step.substeps ?? [])
     .map((child) => withoutUnknownBricks(child, skipped))
     .filter((child): child is ManualStep => child != null);
-  if (ops.length === 0 && substeps.length === 0) return null;
-  const out: ManualStep = { ...step, ops };
+  const partsList = clonePartsList(step.partsList);
+  if (ops.length === 0 && substeps.length === 0 && !partsList?.length) return null;
+  const out: ManualStep = { title: step.title, ops };
+  if (partsList?.length) out.partsList = partsList;
   if (substeps.length) out.substeps = substeps;
-  else delete out.substeps;
   return out;
 }
 
@@ -192,6 +203,7 @@ function ingestManualStep(
   const node: EditorStepNode = {
     id: createEditorStepId(),
     title: step.title,
+    ...(step.partsList?.length ? { partsList: clonePartsList(step.partsList) } : {}),
     children: [],
   };
   for (const op of step.ops) {
@@ -229,6 +241,7 @@ export function manualToEditorState(manual: BrickManual, stem: string): EditorSt
     steps.push(ingestManualStep(step, ops));
   }
   state.steps = steps.length ? steps : [state.steps[0]!];
+  state.activeStepId = state.steps[state.steps.length - 1]?.id ?? state.activeStepId;
   state.ops = ops;
   if (manual.prefab && isPrefabCategory(manual.prefab.category)) {
     state.prefab = clonePrefabMeta(manual.prefab);

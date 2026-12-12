@@ -98,6 +98,13 @@ export type CatalogBrowserPanelProps = {
   pickerMode?: boolean;
   /** Called when the user picks a part for the brush (brick-lab). */
   onUsePart?: (part: CatalogUsePart) => void;
+  /** Add selected part×color to the active step partsList (KE6). */
+  onAddToStep?: (part: CatalogUsePart) => void;
+  /** Part ids referenced by the active step — badge / optional filter (KE6). */
+  stepPartIds?: ReadonlySet<string> | readonly string[];
+  /** When true with stepPartIds, only show those parts. */
+  filterToStepParts?: boolean;
+  onFilterToStepPartsChange?: (on: boolean) => void;
   /** Bottom toolbar: texture debug + render quality (catalog-lab). */
   debugTex?: boolean;
   renderQuality?: 'fast' | 'showcase';
@@ -132,11 +139,19 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
     embedded = false,
     pickerMode = false,
     onUsePart,
+    onAddToStep,
+    stepPartIds,
+    filterToStepParts = false,
+    onFilterToStepPartsChange,
     debugTex = false,
     renderQuality = 'fast',
     onToggleDebugTex,
     onSelectRenderQuality,
   } = props;
+  const stepIdSet = useMemo(() => {
+    if (!stepPartIds) return null;
+    return stepPartIds instanceof Set ? stepPartIds : new Set(stepPartIds);
+  }, [stepPartIds]);
   const [parts, setParts] = useState<MasterIndexEntry[]>([]);
   const [categoriesFile, setCategoriesFile] = useState<CatalogCategoriesFile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -248,6 +263,7 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = parts.filter((p) => {
+      if (filterToStepParts && stepIdSet && !stepIdSet.has(p.id)) return false;
       if (favOnly && !favoriteIds.has(p.id)) return false;
       if (bc1Only && !isCatalogPart(p.id)) return false;
       if (family && categoriesFile) {
@@ -270,6 +286,11 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
       return p.id.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
     });
     list.sort((a, b) => {
+      if (stepIdSet) {
+        const ha = stepIdSet.has(a.id) ? 0 : 1;
+        const hb = stepIdSet.has(b.id) ? 0 : 1;
+        if (ha !== hb) return ha - hb;
+      }
       if (favOnly) {
         const ca = a.category_id.localeCompare(b.category_id, 'en');
         if (ca !== 0) return ca;
@@ -295,6 +316,8 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
     sizeFilter,
     heightFilter,
     sortMode,
+    filterToStepParts,
+    stepIdSet,
   ]);
 
   const stagingIds = useMemo(() => new Set(staging.map((s) => s.id)), [staging]);
@@ -839,6 +862,7 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
                   <span className="br-catalog__cell-id">{p.id}</span>
                   <span className="br-catalog__cell-tip">{p.name}</span>
                   {inFav ? <em className="br-catalog__cell-fav" aria-hidden>★</em> : null}
+                  {stepIdSet?.has(p.id) ? <em className="br-catalog__cell-step">Étape</em> : null}
                   {inBc1 ? <em>BC1</em> : null}
                 </button>
               );
@@ -1060,6 +1084,38 @@ export function CatalogBrowserPanel(props: CatalogBrowserPanelProps): ReactEleme
               fill={selected && favoriteIds.has(selected.id) ? 'currentColor' : 'none'}
             />
           </button>
+          {pickerMode && stepIdSet && onFilterToStepPartsChange ? (
+            <button
+              type="button"
+              className={chipClass(filterToStepParts)}
+              aria-pressed={filterToStepParts}
+              title="N’afficher que les pièces référencées de l’étape active"
+              onClick={() => onFilterToStepPartsChange(!filterToStepParts)}
+            >
+              Pièces étape
+            </button>
+          ) : null}
+          {pickerMode && onAddToStep ? (
+            <button
+              type="button"
+              className={chipClass(false)}
+              disabled={!selected}
+              title="Ajouter à la BOM référencée de l’étape active"
+              onClick={() => {
+                if (!selected || !onAddToStep) return;
+                const fp = parseFootprint(footprintEdit) ?? selected.footprint;
+                onAddToStep({
+                  id: selected.id,
+                  name: selected.name,
+                  footprint: fp,
+                  category: categoryEdit,
+                  ...(selected.ldraw_id ? { ldrawId: selected.ldraw_id } : {}),
+                });
+              }}
+            >
+              + Étape
+            </button>
+          ) : null}
           {pickerMode ? (
             <button
               type="button"

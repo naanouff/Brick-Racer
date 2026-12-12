@@ -114,7 +114,9 @@ function App(): ReactElement {
     }
   };
 
-  const runBrickFile = (action: 'newStructure' | 'saveStructure' | 'loadStructure'): void => {
+  const runBrickFile = (
+    action: 'newStructure' | 'saveStructure' | 'loadStructure' | 'checkpointSet'
+  ): void => {
     brickBuildRef.current?.[action]();
   };
 
@@ -378,6 +380,7 @@ function App(): ReactElement {
           onBrickNewStructure={() => runBrickFile('newStructure')}
           onBrickSaveStructure={() => runBrickFile('saveStructure')}
           onBrickLoadStructure={() => runBrickFile('loadStructure')}
+          onBrickCheckpointSet={() => runBrickFile('checkpointSet')}
           onSelectLevel={onSelectLevel}
           onSelectVehicle={onSelectVehicle}
           onSelectCc={onSelectCc}
