@@ -3,7 +3,7 @@
 SPA à ancres (`#title`, `#hub`, …) pour que la navigation marche aussi en **`file://`** (navigateur Cursor).
 
 - **Canon joueur :** [../design/ui-ux.md](../design/ui-ux.md)
-- **Migration editor-ui (thème `w3dts`) :** [../plans/ui-editor-ui.md](../plans/ui-editor-ui.md) · sprint [../sprints/BRICK-UIM3.md](../sprints/BRICK-UIM3.md) — retheme mocup avant React / Dockview
+- **Migration editor-ui (thème `w3dts`) :** [../plans/ui-editor-ui.md](../plans/ui-editor-ui.md) · sprint **ouvert** [../sprints/BRICK-UIM3.md](../sprints/BRICK-UIM3.md) — branche `feature/ui-mocup-w3dts` ; retheme avant React / Dockview
 - **Sprint joueur (structure historique) :** [../sprints/BRICK-UIM1.md](../sprints/BRICK-UIM1.md)
 - **Atelier dev :** [../plans/dev-atelier.md](../plans/dev-atelier.md) · [../sprints/BRICK-UIM2.md](../sprints/BRICK-UIM2.md) — `atelier.html` est le livrable du sprint, hors du routeur `#title` / `#hub`
 

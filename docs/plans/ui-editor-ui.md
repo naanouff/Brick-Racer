@@ -18,6 +18,8 @@ Conséquences React atelier : peer `dockview`, Tailwind (scan des sources editor
 
 ## Lot 1 — Maquette (BRICK-UIM3)
 
+**Branche active :** `feature/ui-mocup-w3dts` · sprint [BRICK-UIM3](../sprints/BRICK-UIM3.md) **ouvert**.
+
 ```mermaid
 flowchart LR
   editorUi["editor-ui tokens.css"] --> mocupTokens["docs/mocup/css"]
