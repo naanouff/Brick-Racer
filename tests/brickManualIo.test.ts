@@ -24,13 +24,14 @@ afterEach(() => {
 });
 
 describe('brick manual save / load IPC helpers', () => {
-  it('lists set manuals (prefabs live in prefabs/ store)', () => {
+  it('lists set manuals and landmarks (user prefabs live in prefabs/ store)', () => {
     const listed = listBrickManualFiles();
     expect(listed.ok).toBe(true);
     if (!listed.ok) return;
     expect(listed.stems).toContain('31105-toy-store');
-    expect(listed.stems).not.toContain('fountain');
-    expect(listed.stems).not.toContain('tower');
+    // Landmarks stay in manuals/ without prefab meta (PS5); only user prefabs use prefabs/.
+    expect(listed.stems).toContain('fountain');
+    expect(listed.stems).toContain('tower');
   });
 
   it('reads 31105 kit manual without prefab meta', () => {
