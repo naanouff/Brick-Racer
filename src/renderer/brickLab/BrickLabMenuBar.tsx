@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { FilePlus, FolderOpen, Save } from 'lucide-react';
+import { FilePlus, FolderOpen, Save, SaveAll } from 'lucide-react';
 
 const I = { size: 16, strokeWidth: 2, 'aria-hidden': true as const };
 
@@ -12,11 +12,13 @@ export type BrickLabMenuBarProps = {
   onNew: () => void;
   onSave: () => void;
   onLoad: () => void;
+  /** Checkpoint all dirty assemblies of the set (KE7). */
+  onCheckpointSet?: () => void;
   disabled?: boolean;
 };
 
 export function BrickLabMenuBar(props: BrickLabMenuBarProps): ReactElement {
-  const { onNew, onSave, onLoad, disabled = false } = props;
+  const { onNew, onSave, onLoad, onCheckpointSet, disabled = false } = props;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -77,6 +79,21 @@ export function BrickLabMenuBar(props: BrickLabMenuBarProps): ReactElement {
                 <Save {...I} /> Sauvegarder la structure
               </button>
             </li>
+            {onCheckpointSet ? (
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="br-menubar__option"
+                  onClick={() => {
+                    setOpen(false);
+                    onCheckpointSet();
+                  }}
+                >
+                  <SaveAll {...I} /> Checkpoint set (fin d&apos;étape)
+                </button>
+              </li>
+            ) : null}
             <li role="none">
               <button
                 type="button"

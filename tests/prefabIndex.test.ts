@@ -72,14 +72,11 @@ describe('prefabEntryFromManual / listPrefabs (PF2)', () => {
     expect(prefabEntryFromManual('mini', m)).toBeNull();
   });
 
-  it('lists tagged registry prefabs with categories', () => {
+  it('lists an empty store when no user prefabs are shipped', () => {
     const list = listPrefabs();
-    expect(list.length).toBeGreaterThanOrEqual(5);
-    expect(list.every((e) => e.brickCount > 0)).toBe(true);
-    const groups = groupPrefabsByCategory(list);
-    expect(groups.plante.length).toBeGreaterThanOrEqual(1);
-    expect(groups.batiment.length).toBeGreaterThanOrEqual(1);
-    expect(groups.decor.length).toBeGreaterThanOrEqual(1);
+    expect(list).toEqual([]);
+    expect(list.some((e) => e.stem === '31105-toy-store')).toBe(false);
+    expect(list.some((e) => e.stem === 'fountain')).toBe(false);
   });
 });
 

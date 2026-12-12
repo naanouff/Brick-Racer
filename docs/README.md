@@ -41,6 +41,12 @@
 | [sprints/BRICK-HV.md](sprints/BRICK-HV.md) | Sprint HV1–HV6 volets + hiérarchie |
 | [plans/brick-lab-prefabs.md](plans/brick-lab-prefabs.md) | Plan onglets Catalogue / Prefab (assemblages préfaits) |
 | [sprints/BRICK-PF.md](sprints/BRICK-PF.md) | Sprint PF1–PF7 prefabs + onglets tiroir |
+| [plans/brick-lab-prefab-store.md](plans/brick-lab-prefab-store.md) | Plan store prefab : dossier `prefabs/*.prefab.json` séparé des manuels |
+| [sprints/BRICK-PS.md](sprints/BRICK-PS.md) | Sprint PS1–PS6 store prefab |
+| [plans/brick-lab-prefab-dir.md](plans/brick-lab-prefab-dir.md) | Plan préférences : dossier de stockage prefabs configurable |
+| [sprints/BRICK-PP.md](sprints/BRICK-PP.md) | Sprint PP1–PP4 préférences dossier prefabs |
+| [plans/brick-lab-kit-ergonomics.md](plans/brick-lab-kit-ergonomics.md) | Plan ergonomie kit : BOM référencée par étape + checkpoint multi-assemblages |
+| [sprints/BRICK-KE.md](sprints/BRICK-KE.md) | Sprint KE1–KE8 ergonomie kit brick-lab |
 | [plans/brick-lab-agent.md](plans/brick-lab-agent.md) | Plan agent constructeur (image/notice → brick-lab, MCP lot 2) |
 | [sprints/BRICK-BA.md](sprints/BRICK-BA.md) | Sprint BA1–BA5 agent constructeur |
 | [plans/brick-lab-notice-reader.md](plans/brick-lab-notice-reader.md) | Plan lecteur de notice (Ollama → grille → brick-lab) |

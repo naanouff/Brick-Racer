@@ -392,11 +392,5 @@
         }
       ]
     }
-  ],
-  "prefab": {
-    "category": "decor",
-    "tags": [
-      "portail"
-    ]
-  }
+  ]
 }

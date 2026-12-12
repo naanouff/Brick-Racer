@@ -1,13 +1,21 @@
 /**
  * @file registry.ts
- * @description Brick manuals for brick-lab hot-swap (eager glob — DC1a).
+ * @description Brick manuals + prefab store for brick-lab hot-swap (eager glob — DC1a / PS2).
  *
  * ED4: while the editor is saving/editing a stem, callers should prefer the live
  * editor manual over `getBrickManual(stem)` so a disk write cannot respawn over WIP.
- * Vite also ignores `manuals/*.manual.json` watches (see electron.vite.config.ts).
+ * Vite also ignores manuals / prefabs JSON watches (see electron.vite.config.ts).
+ *
+ * Prefabs live in `../prefabs/*.prefab.json` but remain resolvable via `getBrickManual`
+ * so landmark / shell stems (fountain, garage, …) keep working after the PS move.
  */
 
 import type { BrickManual } from '../manual/manualSchema';
+import {
+  BRICK_PREFAB_IDS,
+  getBrickPrefab,
+  isBrickPrefabId,
+} from '../prefabs/registry';
 
 const modules = import.meta.glob('./*.manual.json', { eager: true }) as Record<
   string,
@@ -28,6 +36,13 @@ for (const [path, mod] of Object.entries(modules)) {
   const manual = unwrap(mod);
   const stem = stemFromPath(path);
   byId.set(stem, manual);
+}
+
+// Prefab store stems are also addressable as assemblies (shell / place_assembly).
+for (const stem of BRICK_PREFAB_IDS) {
+  if (!byId.has(stem)) {
+    byId.set(stem, getBrickPrefab(stem));
+  }
 }
 
 /** Stem currently open in the brick-lab editor (null = none). */
@@ -83,3 +98,5 @@ const OVERLAY_BY_ID: Readonly<Record<string, string>> = {
 export function brickManualOverlayUrl(id: BrickManualId): string | null {
   return OVERLAY_BY_ID[id] ?? null;
 }
+
+export { isBrickPrefabId };

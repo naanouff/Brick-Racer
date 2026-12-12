@@ -34,9 +34,9 @@ function anchorFromManual(manual: BrickManual): [number, number, number] {
  */
 export function manualToLandmark(
   raw: unknown,
-  opts?: { shell?: boolean; castShadow?: boolean }
+  opts?: { shell?: boolean; castShadow?: boolean; allowEmpty?: boolean }
 ): ManualLandmarkResult {
-  const assembled = assembleManual(raw);
+  const assembled = assembleManual(raw, { allowEmpty: opts?.allowEmpty === true });
   const shell = bakeShell(assembled.bricks, assembled.occupancy, opts?.shell !== false);
   const { manual } = assembled;
   const spec: BrickLandmarkSpec = {

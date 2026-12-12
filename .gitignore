@@ -9,10 +9,7 @@ tmp/
 .vercel
 
 # Rebrickable / LDraw catalog POC (large + licensed data)
-data/rebrickable/
-data/ldraw/
-data/ldraw-cache/
-data/out/
+data/
 
 # Dev MCP bus token (written by Electron under pnpm dev)
 data/brick-lab-mcp.token

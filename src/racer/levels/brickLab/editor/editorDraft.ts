@@ -6,7 +6,12 @@
  * BrickLabBuildPanel remounts as empty `untitled` and the scene looks reset.
  */
 
-import { isPrefabCategory, type BrickManualPrefabMeta } from '../../../hub/brick/manual/manualSchema';
+import {
+  isPrefabCategory,
+  type BrickManualPrefabMeta,
+  type ManualPartsListEntry,
+} from '../../../hub/brick/manual/manualSchema';
+import { isBrickColorId, isBrickPartId } from '../../../hub/brick/brickCatalog';
 import {
   createDefaultEditorStep,
   createEmptyEditorState,
@@ -27,12 +32,13 @@ export type DraftStorage = {
 };
 
 type DraftPayload = {
-  /** v1 = flat ops; v2 = steps tree + stepId on ops (HV2); prefab optional (PF7). */
-  v: 1 | 2;
+  /** v1 = flat ops; v2 = steps tree + stepId; v3 = + activeStepId + step partsList (KE). */
+  v: 1 | 2 | 3;
   stem: string;
   title: string;
   ops: EditorBrickOp[];
   steps?: EditorStepNode[];
+  activeStepId?: string | null;
   tool: EditorTool;
   selectedOpId: string | null;
   layerPy: number;
@@ -57,6 +63,21 @@ function isTool(v: unknown): v is EditorTool {
   return v === 'brush' || v === 'select' || v === 'orbit' || v === 'pan';
 }
 
+function parsePartsList(raw: unknown): ManualPartsListEntry[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) return undefined;
+  const out: ManualPartsListEntry[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return undefined;
+    const e = item as Record<string, unknown>;
+    if (typeof e.part !== 'string' || typeof e.color !== 'string') return undefined;
+    if (!isBrickPartId(e.part) || !isBrickColorId(e.color)) return undefined;
+    if (typeof e.qty !== 'number' || !Number.isInteger(e.qty) || e.qty < 1) return undefined;
+    out.push({ part: e.part, color: e.color, qty: e.qty });
+  }
+  return out;
+}
+
 function parseStepTree(raw: unknown): EditorStepNode[] | null {
   if (!Array.isArray(raw)) return null;
   const out: EditorStepNode[] = [];
@@ -66,7 +87,14 @@ function parseStepTree(raw: unknown): EditorStepNode[] | null {
     if (typeof s.id !== 'string' || typeof s.title !== 'string') return null;
     const children = s.children === undefined ? [] : parseStepTree(s.children);
     if (!children) return null;
-    out.push({ id: s.id, title: s.title, children });
+    const partsList = parsePartsList(s.partsList);
+    if (s.partsList !== undefined && partsList === undefined) return null;
+    out.push({
+      id: s.id,
+      title: s.title,
+      ...(partsList?.length ? { partsList } : {}),
+      children,
+    });
   }
   return out;
 }
@@ -103,10 +131,11 @@ function parseOps(raw: unknown, fallbackStepId: string): EditorBrickOp[] | null 
 export function saveEditorDraft(state: EditorState, storage: DraftStorage | null = defaultStorage()): void {
   if (!storage) return;
   const payload: DraftPayload = {
-    v: 2,
+    v: 3,
     stem: state.stem,
     title: state.title,
     steps: state.steps,
+    activeStepId: state.activeStepId,
     ops: state.ops.map((o) => ({
       ...o,
       at: [o.at[0], o.at[1], o.at[2]] as [number, number, number],
@@ -141,7 +170,7 @@ export function loadEditorDraft(storage: DraftStorage | null = defaultStorage())
     const raw = storage.getItem(BRICK_LAB_EDITOR_DRAFT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as DraftPayload;
-    if (!parsed || (parsed.v !== 1 && parsed.v !== 2)) return null;
+    if (!parsed || (parsed.v !== 1 && parsed.v !== 2 && parsed.v !== 3)) return null;
     if (typeof parsed.stem !== 'string' || !isValidManualStem(parsed.stem)) return null;
     if (typeof parsed.title !== 'string') return null;
     if (!isTool(parsed.tool) || !isRot(parsed.rot)) return null;
@@ -152,9 +181,14 @@ export function loadEditorDraft(storage: DraftStorage | null = defaultStorage())
 
     const state = createEmptyEditorState(parsed.stem, parsed.title);
     const steps =
-      parsed.v === 2 && parsed.steps ? parseStepTree(parsed.steps) : [createDefaultEditorStep()];
+      (parsed.v === 2 || parsed.v === 3) && parsed.steps
+        ? parseStepTree(parsed.steps)
+        : [createDefaultEditorStep()];
     if (!steps || steps.length === 0) return null;
     state.steps = steps;
+    if (typeof parsed.activeStepId === 'string') {
+      state.activeStepId = parsed.activeStepId;
+    }
     const fallbackStepId = ensureActiveStepId(state);
     const ops = parseOps(parsed.ops, fallbackStepId);
     if (!ops) return null;

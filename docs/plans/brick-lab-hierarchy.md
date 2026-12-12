@@ -69,7 +69,8 @@ Onglets Catalogue / Prefab, pose d’assemblages préfaits : [brick-lab-prefabs.
 
 ## Hors de ce plan
 
-- Réordonnancement / création / renommage d’étapes dans l’UI.
+- Réordonnancement / renommage riche d’étapes dans l’UI.
+- Création d’étape + BOM référencée + checkpoint multi-assemblages → [brick-lab-kit-ergonomics.md](brick-lab-kit-ergonomics.md) · [BRICK-KE](../sprints/BRICK-KE.md).
 - Sous-assemblages = fichiers manuels séparés (`place_assembly` reste un flatten runtime) — catalogue prefab UI → PF.
 - Coque joueur [BRICK-UI1](../sprints/BRICK-UI1.md).
 - Édition multi-sélection ou masquage 3D des nœuds.

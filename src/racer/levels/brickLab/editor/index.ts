@@ -4,6 +4,8 @@
  */
 
 export {
+  addEditorStep,
+  addPartToActiveStepPartsList,
   buildOccupancy,
   createDefaultEditorStep,
   createEmptyEditorState,
@@ -21,6 +23,7 @@ export {
   removeEditorBrick,
   rotateEditorBrush,
   rotateSelectedBrick,
+  setActiveStepId,
   stackHeightUnder,
   undoEditor,
   type EditorBrickOp,
@@ -30,6 +33,25 @@ export {
   type PlacePrefabResult,
   type PrefabPlaceConflict,
 } from './editorState';
+export {
+  placedQtyForStep,
+  remainingForStep,
+} from './stepPartsList';
+export {
+  addAssemblyToSet,
+  checkpointSet,
+  createSetSession,
+  isValidSetId,
+  listDirtyStems,
+  makeSetAssemblyStem,
+  markAssemblyDirty,
+  setIdFromStem,
+  switchAssembly,
+  type CheckpointResult,
+  type CheckpointWriteFn,
+  type SetAssemblySlot,
+  type SetSession,
+} from './setSession';
 export {
   assignActiveStepId,
   editorOpsToManualOps,

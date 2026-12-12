@@ -71,7 +71,7 @@ export type AtelierShellProps = {
   cc: CcTier;
   debugTex: boolean;
   renderQuality: RenderQuality;
-  brickManual: BrickManualId;
+  brickManual: BrickManualId | null;
   brickShell: boolean;
   brickStats: string | null;
   brickLabView: BrickLabView;
@@ -95,6 +95,7 @@ export type AtelierShellProps = {
   onBrickNewStructure?: () => void;
   onBrickSaveStructure?: () => void;
   onBrickLoadStructure?: () => void;
+  onBrickCheckpointSet?: () => void;
   onSelectLevel: (id: LevelId) => void;
   onSelectVehicle: (v: VehicleKind) => void;
   onSelectCc: (cc: CcTier) => void;
@@ -268,6 +269,7 @@ export function AtelierShell(props: AtelierShellProps): ReactElement {
             onNew={() => props.onBrickNewStructure?.()}
             onSave={() => props.onBrickSaveStructure?.()}
             onLoad={() => props.onBrickLoadStructure?.()}
+            onCheckpointSet={() => props.onBrickCheckpointSet?.()}
           />
         </header>
       ) : null}

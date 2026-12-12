@@ -75,6 +75,41 @@ contextBridge.exposeInMainWorld('brickRacer', {
     | { ok: true; stem: string; manual: unknown; path: string }
     | { ok: false; error: string }
   > => ipcRenderer.invoke('brick-manual-read', stem),
+  /** Dev: write prefabs/<stem>.prefab.json */
+  writeBrickPrefab: (
+    stem: string,
+    json: unknown
+  ): Promise<{ ok: boolean; path?: string; error?: string }> =>
+    ipcRenderer.invoke('brick-prefab-write', stem, json),
+  /** Dev: list stems under prefabs/*.prefab.json */
+  listBrickPrefabs: (): Promise<
+    { ok: true; stems: string[] } | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-prefab-list'),
+  /** Dev: read one prefabs/<stem>.prefab.json */
+  readBrickPrefab: (
+    stem: string
+  ): Promise<
+    | { ok: true; stem: string; manual: unknown; path: string }
+    | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-prefab-read', stem),
+  /** Prefs: active prefab store directory. */
+  getBrickLabPrefs: (): Promise<{
+    prefabDir: string;
+    defaultPrefabDir: string;
+    isCustom: boolean;
+  }> => ipcRenderer.invoke('brick-lab-prefs-get'),
+  /** Prefs: set absolute prefab dir, or null to reset default. */
+  setBrickPrefabDir: (
+    dir: string | null
+  ): Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-lab-prefs-set-prefab-dir', dir),
+  /** Prefs: folder picker then set prefab dir. */
+  browseBrickPrefabDir: (): Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; canceled?: boolean; error?: string }
+  > => ipcRenderer.invoke('brick-lab-prefs-browse-prefab-dir'),
   /**
    * Dev MCP bus: register a command handler. Main sends `brick-lab-mcp-cmd` (id, cmd);
    * reply with `brick-lab-mcp-reply` (id, result).

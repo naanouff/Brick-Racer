@@ -1,6 +1,6 @@
 /**
  * @file prefabIndex.ts
- * @description Prefab catalogue index from tagged manuals (PF2).
+ * @description Prefab catalogue index from prefab store (PF2 → PS3).
  */
 
 import { getPart } from '../brickCatalog';
@@ -10,7 +10,12 @@ import {
   type PrefabCategory,
 } from '../manual/manualSchema';
 import { rotatedFootprint, type RotDeg } from '../manual/partFootprint';
-import { BRICK_MANUAL_IDS, brickManualLabel, getBrickManual } from './registry';
+import {
+  allBrickPrefabs,
+  brickPrefabLabel,
+  BRICK_PREFAB_IDS,
+  getBrickPrefab,
+} from '../prefabs/registry';
 
 export type PrefabEntry = {
   stem: string;
@@ -55,7 +60,7 @@ export function prefabEntryFromManual(stem: string, manual: BrickManual): Prefab
   const brickOps = flattenManualOps(manual).filter((o) => o.op === 'brick');
   return {
     stem,
-    title: manual.title?.trim() || brickManualLabel(stem),
+    title: manual.title?.trim() || brickPrefabLabel(stem),
     category: manual.prefab.category,
     tags: manual.prefab.tags ? [...manual.prefab.tags] : [],
     brickCount: brickOps.length,
@@ -63,11 +68,11 @@ export function prefabEntryFromManual(stem: string, manual: BrickManual): Prefab
   };
 }
 
-/** Prefabs from the eager Vite registry. */
+/** Prefabs from the eager prefab store registry only (not manuals/). */
 export function listPrefabs(): PrefabEntry[] {
   const out: PrefabEntry[] = [];
-  for (const stem of BRICK_MANUAL_IDS) {
-    const entry = prefabEntryFromManual(stem, getBrickManual(stem));
+  for (const stem of BRICK_PREFAB_IDS) {
+    const entry = prefabEntryFromManual(stem, getBrickPrefab(stem));
     if (entry) out.push(entry);
   }
   return out.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
@@ -83,6 +88,11 @@ export function listPrefabsFromManuals(
     if (entry) out.push(entry);
   }
   return out.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+}
+
+/** Eager store map (for tests / merge with IPC). */
+export function listPrefabsFromStore(): PrefabEntry[] {
+  return listPrefabsFromManuals(allBrickPrefabs());
 }
 
 export function groupPrefabsByCategory(

@@ -511,11 +511,21 @@ export async function applyMcpCommand(
         steps: ctx.state.steps.map(function mapStep(s): {
           id: string;
           title: string;
+          partsList?: { part: string; color: string; qty: number }[];
           children: ReturnType<typeof mapStep>[];
         } {
           return {
             id: s.id,
             title: s.title,
+            ...(s.partsList?.length
+              ? {
+                  partsList: s.partsList.map((e) => ({
+                    part: e.part,
+                    color: e.color,
+                    qty: e.qty,
+                  })),
+                }
+              : {}),
             children: s.children.map(mapStep),
           };
         }),

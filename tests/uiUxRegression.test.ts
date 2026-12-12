@@ -476,6 +476,63 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(mock).toMatch(/e\.key === "\["/);
   });
 
+  it('brick-lab kit ergonomics (KE5–KE7)', () => {
+    const hierarchy = read(
+      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickHierarchyPanel.tsx')
+    );
+    const menu = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabMenuBar.tsx'));
+    const catalog = read(join(ROOT, 'src', 'renderer', 'catalog', 'CatalogBrowserPanel.tsx'));
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const css = read(ATELIER_CSS);
+
+    expect(hierarchy).toContain('Nouvelle étape');
+    expect(hierarchy).toContain('is-active-step');
+    expect(hierarchy).toContain('Pièces référencées');
+    expect(hierarchy).toContain('Nouvel assemblage');
+    expect(menu).toContain('Checkpoint set');
+    expect(catalog).toContain('onAddToStep');
+    expect(catalog).toContain('Pièces étape');
+    expect(build).toContain('checkpointSet');
+    expect(build).toContain('onCheckpointSet');
+    expect(css).toMatch(/\.br-atelier-tree__item\.is-active-step/);
+    expect(css).toMatch(/\.br-atelier-bom\.is-planned/);
+  });
+
+  it('brick-lab prefab store (PS)', () => {
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    const panel = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickPrefabPanel.tsx'));
+    const preload = read(join(ROOT, 'src', 'preload', 'index.ts'));
+    const write = read(join(ROOT, 'src', 'main', 'brickPrefabWrite.ts'));
+    expect(write).toContain('prefabs');
+    expect(write).toContain('.prefab.json');
+    expect(preload).toContain('writeBrickPrefab');
+    expect(preload).toContain('listBrickPrefabs');
+    expect(preload).toContain('readBrickPrefab');
+    expect(build).toContain('writeBrickPrefab');
+    expect(build).toContain('listBrickPrefabs');
+    expect(build).toContain('.prefab.json');
+    expect(build).toContain('onNewPrefab');
+    expect(panel).toContain('Nouveau prefab');
+    expect(panel).toContain('onNewPrefab');
+  });
+
+  it('brick-lab prefab dir prefs (PP)', () => {
+    const prefs = read(join(ROOT, 'src', 'main', 'brickLabPrefs.ts'));
+    const main = read(join(ROOT, 'src', 'main', 'index.ts'));
+    const preload = read(join(ROOT, 'src', 'preload', 'index.ts'));
+    const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
+    expect(prefs).toContain('defaultPrefabDir');
+    expect(prefs).toContain('resolvePrefabDir');
+    expect(main).toContain('brick-lab-prefs-get');
+    expect(main).toContain('brick-lab-prefs-browse-prefab-dir');
+    expect(preload).toContain('browseBrickPrefabDir');
+    expect(build).toContain('aria-label="Paramètres"');
+    expect(build).toContain('Dossier prefabs');
+    expect(build).toContain('Parcourir');
+    expect(build).toContain('Réinitialiser');
+    expect(build).toContain('browseBrickPrefabDir');
+  });
+
   it('brick-lab prefab tabs (PF4/PF5/PF6)', () => {
     const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
     const main = read(join(ROOT, 'src', 'renderer', 'main.tsx'));

@@ -88,7 +88,8 @@ Fait quand :
 
 ## Hors de ce sprint
 
-- DnD / création / renommage d’étapes dans l’UI.
+- DnD / renommage riche d’étapes dans l’UI.
+- Création d’étape + BOM référencée + checkpoint multi-assemblages → [BRICK-KE](BRICK-KE.md).
 - Sous-assemblages = fichiers manuels séparés (références) — catalogue Prefab UI → [BRICK-PF](BRICK-PF.md).
 - Masquage / solo 3D par nœud.
 - Coque joueur [BRICK-UI1](BRICK-UI1.md).
@@ -104,3 +105,4 @@ Fait quand :
 | **UIM2** | Canon Atelier (rail / tiroir) |
 | **HV** | Volets brick-lab + structure d’étapes / BOM dans l’UI |
 | **PF** | Onglets Catalogue / Prefab (suite) |
+| **KE** | BOM référencée par étape + checkpoint multi-assemblages |
