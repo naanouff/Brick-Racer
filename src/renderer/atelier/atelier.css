@@ -188,16 +188,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.45rem;
-  padding: 0.35rem 0.55rem;
-  border: 2px solid rgb(26 21 32 / 28%);
+  gap: 0.3rem 0.4rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--color-border-default);
   border-radius: var(--br-radius);
-  background: rgb(255 246 236 / 94%);
-  box-shadow: 2px 3px 0 rgb(26 21 32 / 14%);
+  background: var(--color-surface-elevated);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--color-text-primary);
 }
 
 .br-brick-toolbar .br-atelier-chips {
   flex-wrap: nowrap;
+  gap: 0.2rem;
 }
 
 .br-brick-toolbar .br-color-picker {
@@ -205,10 +207,26 @@
   min-width: 8rem;
 }
 
+.br-brick-toolbar .br-atelier-chip--icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.br-brick-toolbar .br-atelier-chip--icon-label {
+  min-width: 2.75rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  gap: 0.2rem;
+}
+
 .br-brick-toolbar__sep {
   width: 1px;
   align-self: stretch;
-  background: rgb(26 21 32 / 18%);
+  min-height: 1.5rem;
+  background: var(--color-border-default);
 }
 
 .br-brick-toolbar__meta,

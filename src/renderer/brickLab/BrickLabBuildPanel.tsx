@@ -124,11 +124,19 @@ const VIEW_ICON: Record<BrickLabView, typeof Focus> = {
   top: Square,
 };
 
-function chipClass(active: boolean, variant?: 'accent' | 'ghost'): string {
+function chipClass(
+  active: boolean,
+  variant?: 'accent' | 'ghost' | 'icon' | 'icon-label'
+): string {
   const parts = ['br-atelier-chip'];
   if (active) parts.push('is-active');
   if (variant === 'accent') parts.push('br-atelier-chip--accent');
   if (variant === 'ghost') parts.push('br-atelier-chip--ghost');
+  if (variant === 'icon') parts.push('br-atelier-chip--icon');
+  if (variant === 'icon-label') {
+    parts.push('br-atelier-chip--icon');
+    parts.push('br-atelier-chip--icon-label');
+  }
   return parts.join(' ');
 }
 
@@ -1045,63 +1053,81 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       />
     );
 
+    const rotDeg =
+      state.tool === 'select' && state.selectedOpId
+        ? ((state.ops.find((o) => o.id === state.selectedOpId)?.rot ?? 0) as number)
+        : state.rot;
+
     const toolbar = (
       <div className="br-brick-toolbar" role="toolbar" aria-label="Outils brick-lab">
         <div className="br-atelier-chips" role="group" aria-label="Mode">
           <button
             type="button"
-            className={chipClass(state.tool === 'select')}
+            className={chipClass(state.tool === 'select', 'icon')}
             title="Sélection / déplacement (V)"
+            aria-label="Sélection / déplacement (V)"
+            aria-pressed={state.tool === 'select'}
             onClick={() => setTool('select')}
           >
-            <MousePointer2 {...LI} /> Sélection
+            <MousePointer2 {...LI} />
           </button>
           <button
             type="button"
-            className={chipClass(state.tool === 'brush')}
+            className={chipClass(state.tool === 'brush', 'icon')}
             title="Pinceau (B)"
+            aria-label="Pinceau (B)"
+            aria-pressed={state.tool === 'brush'}
             onClick={() => setTool('brush')}
           >
-            <Paintbrush {...LI} /> Pinceau
+            <Paintbrush {...LI} />
           </button>
           <button
             type="button"
-            className={chipClass(state.tool === 'orbit')}
+            className={chipClass(state.tool === 'orbit', 'icon')}
             title="Orbite caméra (C)"
+            aria-label="Orbite caméra (C)"
+            aria-pressed={state.tool === 'orbit'}
             onClick={() => setTool('orbit')}
           >
-            <Rotate3d {...LI} /> Orbite
+            <Rotate3d {...LI} />
           </button>
           <button
             type="button"
-            className={chipClass(state.tool === 'pan')}
+            className={chipClass(state.tool === 'pan', 'icon')}
             title="Pan caméra (H)"
+            aria-label="Pan caméra (H)"
+            aria-pressed={state.tool === 'pan'}
             onClick={() => setTool('pan')}
           >
-            <Hand {...LI} /> Pan
+            <Hand {...LI} />
           </button>
         </div>
         <span className="br-brick-toolbar__sep" aria-hidden="true" />
         <div className="br-atelier-chips" role="group" aria-label="Vue">
           {BRICK_LAB_VIEWS.map((view) => {
             const Icon = VIEW_ICON[view];
+            const label = brickLabViewLabel(view);
             return (
               <button
                 key={view}
                 type="button"
-                className={chipClass(view === brickLabView)}
+                className={chipClass(view === brickLabView, 'icon')}
                 disabled={view === brickLabView}
+                title={label}
+                aria-label={label}
+                aria-pressed={view === brickLabView}
                 onClick={() => onSelectBrickLabView(view)}
               >
-                <Icon {...LI} /> {brickLabViewLabel(view)}
+                <Icon {...LI} />
               </button>
             );
           })}
           <button
             type="button"
-            className={chipClass(studGridOn)}
+            className={chipClass(studGridOn, 'icon')}
             aria-pressed={studGridOn}
             title="Grille de studs"
+            aria-label="Grille de studs"
             onClick={() => {
               setStudGridOn((on) => {
                 const next = !on;
@@ -1110,22 +1136,27 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
               });
             }}
           >
-            <Grid3x3 {...LI} /> Grille
+            <Grid3x3 {...LI} />
           </button>
         </div>
         <span className="br-brick-toolbar__sep" aria-hidden="true" />
         {state.tool === 'brush' ? (
           <button
             type="button"
-            className={chipClass(state.autoStack)}
+            className={chipClass(state.autoStack, 'icon')}
+            title="Empile automatique"
+            aria-label="Empile automatique"
+            aria-pressed={state.autoStack}
             onClick={() => setState((s) => ({ ...s, autoStack: !s.autoStack }))}
           >
-            <Layers {...LI} /> Empile
+            <Layers {...LI} />
           </button>
         ) : null}
         <button
           type="button"
-          className={chipClass(false)}
+          className={chipClass(false, 'icon-label')}
+          title={`Rotation ${rotDeg}°`}
+          aria-label={`Rotation ${rotDeg}°`}
           onClick={() =>
             commit((st) => {
               if (st.tool === 'select' && st.selectedOpId) rotateSelectedBrick(st);
@@ -1133,22 +1164,21 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
             })
           }
         >
-          <RotateCw {...LI} />{' '}
-          {state.tool === 'select' && state.selectedOpId
-            ? ((state.ops.find((o) => o.id === state.selectedOpId)?.rot ?? 0) as number)
-            : state.rot}
-          °
+          <RotateCw {...LI} />
+          <span>{rotDeg}°</span>
         </button>
         <button
           type="button"
-          className={chipClass(false, 'ghost')}
+          className={chipClass(false, 'icon')}
+          title="Annuler"
+          aria-label="Annuler"
           onClick={() =>
             commit((st) => {
               undoEditor(st);
             })
           }
         >
-          <Undo2 {...LI} /> Annuler
+          <Undo2 {...LI} />
         </button>
         <span className="br-brick-toolbar__meta">
           {state.tool === 'select'

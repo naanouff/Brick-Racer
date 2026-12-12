@@ -378,6 +378,21 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     );
   });
 
+  it('brick-lab toolbar is dark and icon-first', () => {
+    const css = read(ATELIER_CSS);
+    const bar = css.match(/\.br-brick-toolbar\s*\{([^}]*)\}/);
+    expect(bar, 'toolbar rule').toBeTruthy();
+    expect(bar![1]).toMatch(/background:\s*var\(--color-surface-elevated\)/);
+    expect(bar![1]).not.toMatch(/255\s*246\s*236/);
+    expect(css).toMatch(/\.br-atelier-chip--icon\s*\{/);
+    const panel = read(
+      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx')
+    );
+    expect(panel).toMatch(/br-atelier-chip--icon/);
+    expect(panel).toMatch(/aria-label="Sélection \/ déplacement \(V\)"/);
+    expect(panel).not.toMatch(/>\s*<MousePointer2[^/]*\/>\s*Sélection\s*</);
+  });
+
   it('catalog inputs / embedded panel stay on dark surfaces', () => {
     const css = read(ATELIER_CSS);
     expect(css).toMatch(/:root\s*\{[^}]*--color-surface-input:\s*#161e28/i);
@@ -501,7 +516,7 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     const build = read(join(ROOT, 'src', 'renderer', 'brickLab', 'BrickLabBuildPanel.tsx'));
     const prefs = read(join(ROOT, 'src', 'racer', 'hub', 'brick', 'manuals', 'labPrefs.ts'));
     const clutch = read(join(ROOT, 'src', 'racer', 'hub', 'brick', 'manual', 'studClutch.ts'));
-    expect(build).toContain('> Grille');
+    expect(build).toContain('aria-label="Grille de studs"');
     expect(build).toContain('aria-pressed={studGridOn}');
     expect(build).toContain('writeBrickLabStudGrid');
     expect(build).toContain('LOOSE_GHOST_STATUS');
