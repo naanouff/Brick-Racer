@@ -54,8 +54,8 @@ LDraw (catalog-lab, minifig, landmarks) : bibliothèque locale `data/ldraw/` (gi
 
 Cohérence de versions (sinon **aucun modèle visible**, sans erreur bloquante) :
 
-- **`public/shaders/`** garde les templates statiques sans lecture explicite de `hybridShadowAov` tant qu’aucun render graph du jeu n’active le hybrid (même configuration que `w3dts-chessmaster` sur `core@0.0.38`). Garde-fou : `tests/levelAssets.test.ts`.
-- **gproc** `0.2.9`, **physics** `0.0.29`, **input** `0.0.22`, **scripts** `0.0.20` : mêmes pins que w3dts-studio (`LegoWheel`, `applyKartPhysicsCollisionTuning`, gamepad HID, `createScriptsSystem`).
+- **`public/shaders/`** : sync depuis `w3dts-studio` `packages/viewer-editor/public/shaders` (compatible `core@0.0.38`, dont `pbr_master` hybrid/lightmap et `ibl/brdf.frag.wgsl` en `vec4`). Exception métier : `shared/triplanar_functions.wgsl` garde le flip U par signe d’axe (debugTex). Garde-fous : `tests/levelAssets.test.ts`, `tests/triplanarUvMirror.test.ts`.
+- **gproc** `0.2.9-preview.sha238616b` (MeshMaps dihedral/AO fix post-0.2.9), **physics** `0.0.29`, **input** `0.0.22`, **scripts** `0.0.20` : alignés w3dts-studio + preview bake.
 - **Editor UI / design system** : `@naanouff/w3dts-editor-ui@0.0.3` (tokens, thème, primitives). L’UI joueur (HUD, atelier) reste le code métier de ce dépôt (`src/renderer`, `designTokens.ts`).
 - **Une seule copie** de chaque paquet moteur : `pnpm.overrides` + `resolve.dedupe` dans `electron.vite.config.ts`. Le `World` indexe les composants par classe ; une 2ᵉ copie rend `RenderableComponent` / `TransformComponent` invisibles.
 - En dev, les warnings/erreurs du renderer sont relayés dans le terminal `pnpm dev` (`[renderer:error] …`).

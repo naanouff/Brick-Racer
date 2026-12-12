@@ -6,13 +6,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-/** Exact pins — same published versions as w3dts-studio `pnpm.overrides`. */
+/** Exact pins — aligned with w3dts-studio; gproc preview carries MeshMaps bake fixes. */
 export const W3DTS_PRODUCT_PINS = {
   '@naanouff/w3dts-animation': '0.0.15',
   '@naanouff/w3dts-audio': '0.0.20',
   '@naanouff/w3dts-core': '0.0.38',
   '@naanouff/w3dts-editor-ui': '0.0.3',
-  '@naanouff/w3dts-gproc': '0.2.9',
+  '@naanouff/w3dts-gproc': '0.2.9-preview.sha238616b',
   '@naanouff/w3dts-input': '0.0.22',
   '@naanouff/w3dts-loader-hdr': '0.0.19',
   '@naanouff/w3dts-logger': '0.0.23',

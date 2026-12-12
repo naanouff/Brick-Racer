@@ -9,7 +9,7 @@ overrides:
   '@naanouff/w3dts-audio': 0.0.20
   '@naanouff/w3dts-core': 0.0.38
   '@naanouff/w3dts-editor-ui': 0.0.3
-  '@naanouff/w3dts-gproc': 0.2.9
+  '@naanouff/w3dts-gproc': 0.2.9-preview.sha238616b
   '@naanouff/w3dts-input': 0.0.22
   '@naanouff/w3dts-loader-hdr': 0.0.19
   '@naanouff/w3dts-logger': 0.0.23
@@ -36,8 +36,8 @@ importers:
         specifier: 0.0.3
         version: 0.0.3(lucide-react@1.65.0(@types/react@19.3.0)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@naanouff/w3dts-gproc':
-        specifier: 0.2.9
-        version: 0.2.9(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@22.20.5))(@webgpu/types@0.1.74)(esbuild-wasm@0.27.7)
+        specifier: 0.2.9-preview.sha238616b
+        version: 0.2.9-preview.sha238616b(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@22.20.5))(@webgpu/types@0.1.74)(esbuild-wasm@0.27.7)
       '@naanouff/w3dts-input':
         specifier: 0.0.22
         version: 0.0.22
@@ -834,8 +834,8 @@ packages:
       lucide-react:
         optional: true
 
-  '@naanouff/w3dts-gproc@0.2.9':
-    resolution: {integrity: sha512-Sr+aTjnvUnUopYfiv5sUFHC3/jfxpX6mj8VhBalYynNLg8OKLerShh/lnxeF06zrnDJb1Qhad6TN/ievuW1ofw==}
+  '@naanouff/w3dts-gproc@0.2.9-preview.sha238616b':
+    resolution: {integrity: sha512-dPn0zKdVKWgNOAWQ4kjIV3YgEZU1+2h4pt5tHhkfxxeN8DDvmF/uB/k1Wig5IbMsZ3vh4zcYpX3e520dUtYXAA==}
 
   '@naanouff/w3dts-input@0.0.22':
     resolution: {integrity: sha512-4gmNwRFmOl5pZqmxk5vokTVDFTB6KIhXgsO6ehXw5vLMOr3hqsIyZY79wrPH6MfQDRPPiI2jhqqZ2EUVTR34OQ==}
@@ -3343,7 +3343,7 @@ snapshots:
     optionalDependencies:
       lucide-react: 1.65.0(@types/react@19.3.0)(react@19.3.1)
 
-  '@naanouff/w3dts-gproc@0.2.9(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@22.20.5))(@webgpu/types@0.1.74)(esbuild-wasm@0.27.7)':
+  '@naanouff/w3dts-gproc@0.2.9-preview.sha238616b(@gltf-transform/core@4.5.1)(@gltf-transform/extensions@4.5.1)(@gltf-transform/functions@4.5.1(@types/node@22.20.5))(@webgpu/types@0.1.74)(esbuild-wasm@0.27.7)':
     dependencies:
       '@loaders.gl/core': 4.5.4
       '@loaders.gl/gltf': 4.5.4(@loaders.gl/core@4.5.4)
