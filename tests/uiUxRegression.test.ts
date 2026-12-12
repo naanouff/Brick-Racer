@@ -93,10 +93,19 @@ describe('UI/UX editor-ui tokens (UIM3)', () => {
   it('vendors editor-ui tokens in sync with the pinned package', () => {
     expect(existsSync(VENDOR_TOKENS)).toBe(true);
     expect(existsSync(PKG_TOKENS)).toBe(true);
-    expect(read(VENDOR_TOKENS)).toBe(read(PKG_TOKENS));
-    expect(existsSync(join(MOCUP, 'css', 'vendor', 'form-controls.css'))).toBe(
-      true
+    const normalize = (s: string) => s.replace(/\r\n/g, '\n');
+    expect(normalize(read(VENDOR_TOKENS))).toBe(normalize(read(PKG_TOKENS)));
+    const formVendor = join(MOCUP, 'css', 'vendor', 'form-controls.css');
+    const formPkg = join(
+      ROOT,
+      'node_modules',
+      '@naanouff',
+      'w3dts-editor-ui',
+      'dist',
+      'form-controls.css'
     );
+    expect(existsSync(formVendor)).toBe(true);
+    expect(normalize(read(formVendor))).toBe(normalize(read(formPkg)));
   });
 
   it('ui-ux.md §2 lists w3dts accent + page tokens', () => {

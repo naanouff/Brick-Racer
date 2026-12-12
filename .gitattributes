@@ -1,0 +1,2 @@
+# Keep mocup vendor CSS byte-stable across OS (drift check vs node_modules).
+docs/mocup/css/vendor/** text eol=lf

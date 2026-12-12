@@ -2,7 +2,7 @@
  * Sync @naanouff/w3dts-editor-ui CSS into docs/mocup/css/vendor/.
  * Usage: node scripts/sync-editor-ui-mocup-tokens.mjs
  */
-import { copyFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,8 @@ for (const name of files) {
     process.exit(1);
   }
   const dest = join(outDir, name);
-  copyFileSync(src, dest);
-  const bytes = readFileSync(dest).byteLength;
-  console.log(`synced ${name} (${bytes} bytes)`);
+  // Always LF so vendor ↔ package drift checks match on Windows + Linux CI.
+  const text = readFileSync(src, 'utf8').replace(/\r\n/g, '\n');
+  writeFileSync(dest, text, 'utf8');
+  console.log(`synced ${name} (${Buffer.byteLength(text)} bytes)`);
 }
