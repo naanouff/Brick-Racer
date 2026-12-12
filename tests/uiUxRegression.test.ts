@@ -1,19 +1,19 @@
 /**
  * @file uiUxRegression.test.ts
- * @description Garde-fous UI/UX : tokens, maquettes UIM1/UIM2, Atelier React.
- * Canon : docs/design/ui-ux.md · docs/mocup/ · src/renderer/ui/designTokens.ts
+ * @description Garde-fous UI/UX : thème editor-ui w3dts (UIM3), maquettes, Atelier React.
+ * Canon : docs/plans/ui-editor-ui.md · docs/mocup/ · src/renderer/ui/designTokens.ts
  */
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  BR_COLOR_TOKENS,
-  BR_FONT_TOKENS,
-  BR_LAYOUT_TOKENS,
   MOCUP_MICROCOPY_SNIPPETS,
   MOCUP_PLAYER_SCREENS,
   UI_ANTIPATTERN_HEX,
+  UI_FONT_TOKENS,
+  UI_LAYOUT_TOKENS,
+  W3DTS_COLOR_TOKENS,
 } from '../src/renderer/ui/designTokens';
 import {
   LEVEL_IDS,
@@ -23,7 +23,16 @@ import {
 
 const ROOT = process.cwd();
 const MOCUP = join(ROOT, 'docs', 'mocup');
-const TOKENS_CSS = join(MOCUP, 'css', 'tokens.css');
+const VENDOR_TOKENS = join(MOCUP, 'css', 'vendor', 'tokens.css');
+const LAYOUT_CSS = join(MOCUP, 'css', 'layout.css');
+const PKG_TOKENS = join(
+  ROOT,
+  'node_modules',
+  '@naanouff',
+  'w3dts-editor-ui',
+  'dist',
+  'tokens.css'
+);
 const ATELIER_CSS = join(ROOT, 'src', 'renderer', 'atelier', 'atelier.css');
 const INDEX_HTML = join(MOCUP, 'index.html');
 const ATELIER_HTML = join(MOCUP, 'atelier.html');
@@ -39,8 +48,8 @@ function parseCssCustomProps(css: string): Map<string, string> {
   const re = /--([a-z0-9-]+)\s*:\s*([^;]+);/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(css))) {
-    const name = m[1].toLowerCase();
-    if (!out.has(name)) out.set(name, m[2].trim());
+    const name = m[1]!.toLowerCase();
+    if (!out.has(name)) out.set(name, m[2]!.trim());
   }
   return out;
 }
@@ -49,7 +58,7 @@ function normalizeHex(value: string): string | null {
   const v = value.trim().toLowerCase();
   const short = /^#([0-9a-f]{3})$/i.exec(v);
   if (short) {
-    const [r, g, b] = short[1];
+    const [r, g, b] = short[1]!;
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   const full = /^#([0-9a-f]{6})$/i.exec(v);
@@ -63,72 +72,95 @@ function normalizeSpaceRgb(value: string): string {
 function extractSection(html: string, screen: string): string {
   const re = new RegExp(
     `<section[^>]*data-screen="${screen}"[^>]*>([\\s\\S]*?)</section>`,
-    'i',
+    'i'
   );
   const m = re.exec(html);
   expect(m, `section data-screen="${screen}"`).toBeTruthy();
-  return m![1];
+  return m![1]!;
 }
 
-describe('UI/UX design tokens (canon)', () => {
-  it('ui-ux.md §2 still lists every color token hex', () => {
-    const md = read(UI_UX_MD);
-    for (const [key, hex] of Object.entries(BR_COLOR_TOKENS)) {
-      const token = `--br-${key}`;
-      expect(md, token).toMatch(new RegExp(token.replace(/-/g, '\\-')));
-      expect(md.toLowerCase(), `${token} hex`).toContain(hex.toLowerCase());
-    }
+function authorMocupCss(): string[] {
+  return [
+    LAYOUT_CSS,
+    join(MOCUP, 'css', 'base.css'),
+    join(MOCUP, 'css', 'screens.css'),
+    INDEX_HTML,
+    ATELIER_HTML,
+  ];
+}
+
+describe('UI/UX editor-ui tokens (UIM3)', () => {
+  it('vendors editor-ui tokens in sync with the pinned package', () => {
+    expect(existsSync(VENDOR_TOKENS)).toBe(true);
+    expect(existsSync(PKG_TOKENS)).toBe(true);
+    expect(read(VENDOR_TOKENS)).toBe(read(PKG_TOKENS));
+    expect(existsSync(join(MOCUP, 'css', 'vendor', 'form-controls.css'))).toBe(
+      true
+    );
   });
 
-  it('mocup tokens.css matches canon colors + layout', () => {
-    const props = parseCssCustomProps(read(TOKENS_CSS));
-    for (const [key, hex] of Object.entries(BR_COLOR_TOKENS)) {
-      const got = props.get(`br-${key}`);
-      expect(got, `--br-${key}`).toBeTruthy();
-      expect(normalizeHex(got!), `--br-${key}`).toBe(hex.toLowerCase());
-    }
-    for (const [key, expected] of Object.entries(BR_LAYOUT_TOKENS)) {
-      const got = props.get(`br-${key}`);
-      expect(got, `--br-${key}`).toBeTruthy();
+  it('ui-ux.md §2 lists w3dts accent + page tokens', () => {
+    const md = read(UI_UX_MD);
+    expect(md).toMatch(/data-theme=["']w3dts["']/);
+    expect(md).toContain('--theme-accent-color');
+    expect(md.toLowerCase()).toContain('#ee7b18');
+    expect(md).toContain('--color-background-page');
+    expect(md).not.toMatch(/--br-plaza-pastel/);
+  });
+
+  it('layout.css matches UI_LAYOUT_TOKENS', () => {
+    const props = parseCssCustomProps(read(LAYOUT_CSS));
+    for (const [key, expected] of Object.entries(UI_LAYOUT_TOKENS)) {
+      const got = props.get(`ui-${key}`);
+      expect(got, `--ui-${key}`).toBeTruthy();
       if (key.startsWith('scrim')) {
         expect(normalizeSpaceRgb(got!)).toBe(normalizeSpaceRgb(expected));
       } else {
         expect(got!.toLowerCase()).toBe(expected.toLowerCase());
       }
     }
-    const display = props.get('br-font-display') ?? '';
-    const body = props.get('br-font-body') ?? '';
-    expect(display).toContain(BR_FONT_TOKENS.display);
-    expect(body).toContain(BR_FONT_TOKENS.body);
   });
 
-  it('atelier.css keeps color + layout token parity with mocup', () => {
-    const mocup = parseCssCustomProps(read(TOKENS_CSS));
-    const atelier = parseCssCustomProps(read(ATELIER_CSS));
-    for (const key of Object.keys(BR_COLOR_TOKENS)) {
-      const name = `br-${key}`;
-      expect(atelier.has(name), `--${name} missing in atelier.css`).toBe(true);
-      expect(normalizeHex(atelier.get(name)!)).toBe(normalizeHex(mocup.get(name)!));
+  it('mocup + atelier scrollbars use editor-ui scrollbar tokens', () => {
+    const layout = read(LAYOUT_CSS);
+    expect(layout).toMatch(/scrollbar-color:\s*var\(--color-scrollbar-thumb\)\s+var\(--color-scrollbar-track\)/);
+    expect(layout).toMatch(/::-webkit-scrollbar-thumb/);
+    expect(layout).toMatch(/var\(--color-scrollbar-thumb-hover\)/);
+    const atelier = read(ATELIER_CSS);
+    expect(atelier).toMatch(/--color-scrollbar-thumb\s*:/);
+    expect(atelier).toMatch(/scrollbar-color:\s*var\(--color-scrollbar-thumb\)\s+var\(--color-scrollbar-track\)/);
+    const catalog = read(join(ROOT, 'src', 'renderer', 'app.css'));
+    expect(catalog).toMatch(
+      /\.br-catalog__list\s*\{[^}]*scrollbar-color:\s*var\(--color-scrollbar-thumb/
+    );
+  });
+
+  it('vendor + designTokens share critical w3dts hex values', () => {
+    const vendor = parseCssCustomProps(read(VENDOR_TOKENS));
+    const w3dtsBlock = read(VENDOR_TOKENS).split("[data-theme='w3dts']")[1] ?? '';
+    const themed = parseCssCustomProps(w3dtsBlock);
+    expect(normalizeHex(themed.get('theme-accent-color')!)).toBe(
+      W3DTS_COLOR_TOKENS['theme-accent-color'].toLowerCase()
+    );
+    expect(normalizeHex(themed.get('color-background-page')!)).toBe(
+      W3DTS_COLOR_TOKENS['color-background-page'].toLowerCase()
+    );
+    expect(normalizeHex(themed.get('color-text-primary')!)).toBe(
+      W3DTS_COLOR_TOKENS['color-text-primary'].toLowerCase()
+    );
+    expect(vendor.get('font-family-ui') ?? '').toContain(UI_FONT_TOKENS.ui);
+  });
+
+  it('mocup author CSS/HTML has no --br-* leftovers', () => {
+    for (const file of authorMocupCss()) {
+      const text = read(file);
+      expect(text, file).not.toMatch(/--br-[a-z0-9-]+/);
     }
-    for (const key of Object.keys(BR_LAYOUT_TOKENS)) {
-      const name = `br-${key}`;
-      expect(atelier.has(name), `--${name} missing in atelier.css`).toBe(true);
-      const a = atelier.get(name)!;
-      const m = mocup.get(name)!;
-      if (key.startsWith('scrim')) {
-        expect(normalizeSpaceRgb(a)).toBe(normalizeSpaceRgb(m));
-      } else {
-        expect(a.toLowerCase()).toBe(m.toLowerCase());
-      }
-    }
-    const display = atelier.get('br-font-display') ?? '';
-    const body = atelier.get('br-font-body') ?? '';
-    expect(display).toContain(BR_FONT_TOKENS.display);
-    expect(body).toContain(BR_FONT_TOKENS.body);
+    expect(existsSync(join(MOCUP, 'css', 'tokens.css'))).toBe(false);
   });
 });
 
-describe('UI/UX mocup player screens (UIM1)', () => {
+describe('UI/UX mocup player screens (UIM1 structure)', () => {
   it('ships index + redirect screens + assets', () => {
     expect(existsSync(INDEX_HTML)).toBe(true);
     expect(existsSync(join(MOCUP, 'css', 'base.css'))).toBe(true);
@@ -142,13 +174,37 @@ describe('UI/UX mocup player screens (UIM1)', () => {
     }
   });
 
-  it('index.html exposes every player data-screen', () => {
+  it('index.html uses data-theme=w3dts and vendor tokens', () => {
     const html = read(INDEX_HTML);
+    expect(html).toMatch(/data-theme="w3dts"/);
+    expect(html).toContain('css/vendor/tokens.css');
+    expect(html).toContain('css/layout.css');
+    expect(html).not.toMatch(/Fredoka|Nunito/);
     for (const screen of MOCUP_PLAYER_SCREENS) {
-      expect(html).toMatch(
-        new RegExp(`data-screen="${screen}"`, 'i'),
-      );
+      expect(html).toMatch(new RegExp(`data-screen="${screen}"`, 'i'));
     }
+  });
+
+  it('player screens avoid white hover / #fff control surfaces', () => {
+    const screens = read(join(MOCUP, 'css', 'screens.css'));
+    const hover = screens.match(/\.index-grid a:hover\s*\{([^}]*)\}/);
+    expect(hover, 'index-grid hover').toBeTruthy();
+    expect(hover![1]).not.toMatch(/background:\s*#fff\b/i);
+    expect(hover![1]).toMatch(
+      /background:\s*var\(--color-surface-(?:active|hover)\)/
+    );
+    expect(screens).not.toMatch(/\.slot-tabs button\s*\{[^}]*background:\s*#fff\b/i);
+    expect(screens).not.toMatch(/\.stat-bar\s*\{[^}]*background:\s*#fff\b/i);
+    const hubChip = screens.match(/\.hub-chip\s*\{([^}]*)\}/);
+    expect(hubChip, 'hub-chip').toBeTruthy();
+    expect(hubChip![1]).toMatch(/background:\s*var\(--color-surface-elevated\)/);
+    expect(hubChip![1]).toMatch(/color:\s*var\(--color-text-primary\)/);
+    expect(hubChip![1]).not.toMatch(/255\s*246\s*236/);
+    expect(hubChip![1]).not.toMatch(/background:\s*#fff\b/i);
+    const base = read(join(MOCUP, 'css', 'base.css'));
+    const btnHover = base.match(/\.btn:hover\s*\{([^}]*)\}/);
+    expect(btnHover, 'btn:hover').toBeTruthy();
+    expect(btnHover![1]).not.toMatch(/background:\s*#fff\b/i);
   });
 
   it('keeps microcopy pool + critical CTAs', () => {
@@ -204,16 +260,19 @@ describe('UI/UX mocup player screens (UIM1)', () => {
 });
 
 describe('UI/UX atelier (UIM2 + React port)', () => {
-  it('ships atelier.html linked from index and using shared tokens.css', () => {
+  it('ships atelier.html linked from index with vendor tokens', () => {
     expect(existsSync(ATELIER_HTML)).toBe(true);
     const atelier = read(ATELIER_HTML);
-    expect(atelier).toContain('css/tokens.css');
+    expect(atelier).toMatch(/data-theme="w3dts"/);
+    expect(atelier).toContain('css/vendor/tokens.css');
+    expect(atelier).toContain('css/layout.css');
     expect(atelier).toMatch(/pas affilié/i);
+    expect(atelier).not.toMatch(/Fredoka|Nunito|--br-/);
     const index = read(INDEX_HTML);
     expect(index).toMatch(/atelier\.html/);
   });
 
-  it('atelier mock + registry expose the six slices with token accents', () => {
+  it('atelier mock + registry expose the six slices with theme accents', () => {
     expect([...LEVEL_IDS]).toEqual([
       'race-test',
       'city-test',
@@ -224,12 +283,12 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     ]);
     expect(levelGroup('race-test')).toBe('pistes');
     expect(levelGroup('brick-lab')).toBe('labs');
-    expect(levelAccent('race-test')).toBe('var(--br-stud-yellow)');
-    expect(levelAccent('city-test')).toBe('var(--br-beach-mint)');
-    expect(levelAccent('sandbox-kart')).toBe('var(--br-plaza-pastel)');
-    expect(levelAccent('brick-lab')).toBe('var(--br-garage-oil)');
-    expect(levelAccent('catalog-lab')).toBe('var(--br-garage-oil)');
-    expect(levelAccent('minifig-lab')).toBe('var(--br-billboard-magenta)');
+    expect(levelAccent('race-test')).toBe('var(--theme-accent-color)');
+    expect(levelAccent('city-test')).toBe('var(--color-type-entity)');
+    expect(levelAccent('sandbox-kart')).toBe('var(--theme-accent-secondary)');
+    expect(levelAccent('brick-lab')).toBe('var(--theme-accent-color)');
+    expect(levelAccent('catalog-lab')).toBe('var(--theme-accent-color)');
+    expect(levelAccent('minifig-lab')).toBe('var(--color-type-texture)');
 
     const html = read(ATELIER_HTML);
     for (const id of LEVEL_IDS) {
@@ -246,19 +305,110 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(src).toMatch(/br-atelier/);
   });
 
+  it('atelier.css defines w3dts accents used by levelAccent', () => {
+    const css = read(ATELIER_CSS);
+    expect(css).toMatch(/--theme-accent-color\s*:\s*#ee7b18/i);
+    expect(css).toMatch(/--color-type-entity\s*:/);
+    expect(css).toMatch(/--color-type-texture\s*:/);
+  });
+
+  it('telemetry / drawer cards avoid light text on #fff', () => {
+    const css = read(ATELIER_CSS);
+    const telemetry = css.match(/\.br-atelier-telemetry\s*\{([^}]*)\}/);
+    expect(telemetry, 'telemetry rule').toBeTruthy();
+    expect(telemetry![1]).toMatch(/background:\s*var\(--color-surface-elevated\)/);
+    expect(telemetry![1]).toMatch(/color:\s*var\(--color-text-primary\)/);
+    expect(telemetry![1]).not.toMatch(/background:\s*#fff\b/i);
+    const mock = read(ATELIER_HTML);
+    expect(mock).toMatch(/\.telemetry\s*\{[^}]*background:\s*var\(--color-surface-elevated\)/);
+  });
+
+  it('scene cards use elevated surface + primary text (not #fff)', () => {
+    const css = read(ATELIER_CSS);
+    const card = css.match(/\.br-atelier-card\s*\{([^}]*)\}/);
+    expect(card, 'card rule').toBeTruthy();
+    expect(card![1]).toMatch(/background:\s*var\(--color-surface-elevated\)/);
+    expect(card![1]).toMatch(/color:\s*var\(--color-text-primary\)/);
+    expect(card![1]).not.toMatch(/background:\s*#fff\b/i);
+    const title = css.match(/\.br-atelier-card__title\s*\{([^}]*)\}/);
+    expect(title![1]).toMatch(/color:\s*var\(--color-text-primary\)/);
+    const mock = read(ATELIER_HTML);
+    expect(mock).toMatch(/\.scene-card\s*\{[^}]*background:\s*var\(--color-surface-elevated\)/);
+  });
+
+  it('mocup atelier catalog fields use dark surfaces (not #fff)', () => {
+    const mock = read(ATELIER_HTML);
+    const field = mock.match(/\.field-input\s*\{([^}]*)\}/);
+    expect(field, 'field-input').toBeTruthy();
+    expect(field![1]).toMatch(/background:\s*var\(--color-surface-input\)/);
+    expect(field![1]).toMatch(/color:\s*var\(--color-text-primary\)/);
+    expect(field![1]).not.toMatch(/background:\s*#fff\b/i);
+    const list = mock.match(/\.cat-list\s*\{([^}]*)\}/);
+    expect(list, 'cat-list').toBeTruthy();
+    expect(list![1]).toMatch(/background:\s*var\(--color-surface-input\)/);
+    expect(list![1]).not.toMatch(/background:\s*#fff\b/i);
+    const meta = mock.match(/\.meta\s*\{([^}]*)\}/);
+    expect(meta, 'meta').toBeTruthy();
+    expect(meta![1]).toMatch(/background:\s*var\(--color-surface-input\)/);
+    expect(meta![1]).not.toMatch(/background:\s*#fff\b/i);
+    expect(mock).toMatch(/\.field\s*\{[^}]*color:\s*var\(--color-text-secondary\)/);
+    expect(mock).not.toMatch(/\.cat-row\.is-active\s*\{[^}]*background:\s*#fff8d6/i);
+  });
+
+  it('collapsed rail marks the active scene with a contrasting ring', () => {
+    const css = read(ATELIER_CSS);
+    expect(css).toMatch(
+      /\.br-atelier\.is-rail-collapsed \.br-atelier-card\.is-active \.br-atelier-card__accent[\s\S]*?border-color:\s*var\(--color-text-primary\)/
+    );
+    expect(css).toMatch(
+      /\.br-atelier\.is-rail-collapsed \.br-atelier-card\.is-active \.br-atelier-card__accent[\s\S]*?0 0 0 2px var\(--theme-accent-color\)/
+    );
+    const mock = read(ATELIER_HTML);
+    expect(mock).toMatch(
+      /\.atelier\.is-rail-collapsed \.scene-card\.is-active \.scene-card__accent[\s\S]*?border-color:\s*var\(--color-text-primary\)/
+    );
+  });
+
+  it('catalog inputs / embedded panel stay on dark surfaces', () => {
+    const css = read(ATELIER_CSS);
+    expect(css).toMatch(/:root\s*\{[^}]*--color-surface-input:\s*#161e28/i);
+    expect(css).toMatch(/background-color:\s*var\(--color-surface-input/);
+    expect(css).not.toMatch(
+      /\.br-atelier-input,\s*\.br-atelier-select\s*\{[^}]*background:\s*#fff\b/i
+    );
+    expect(css).not.toMatch(/\.br-build__dialog-item\s*\{[^}]*background:\s*#fff\b/i);
+    expect(css).toMatch(
+      /\.br-atelier-label\s*\{[^}]*color:\s*var\(--color-text-secondary/
+    );
+    expect(css).toMatch(
+      /\.br-atelier-select option[\s\S]*?background-color:\s*var\(--color-surface-elevated/
+    );
+    const embedded = css.match(
+      /\.br-atelier \.br-catalog--embedded\s*\{([^}]*)\}/
+    );
+    expect(embedded, 'embedded catalog').toBeTruthy();
+    expect(embedded![1]).not.toMatch(/--br-paper:\s*#fff6ec/i);
+    expect(embedded![1]).not.toMatch(/--br-ink:\s*#1a1520/i);
+    expect(css).toMatch(
+      /\.br-atelier-meta\s*\{[^}]*background:\s*var\(--color-surface-input/
+    );
+    const app = read(join(ROOT, 'src', 'renderer', 'app.css'));
+    expect(app).toMatch(
+      /\.br-catalog__list\s*\{[^}]*background:\s*var\(--color-surface-input\)/
+    );
+  });
+
   it('brick-lab does not lock the rail to collapsed width (expanded state works)', () => {
     const css = read(ATELIER_CSS);
-    // Forced --rail-w: 56px on .is-brick-lab alone made « PIST… / LABS… » with no expand.
-    // Match only the dedicated rule (not `.is-catalog, .is-brick-lab`).
     const brickLabOnly = [
       ...css.matchAll(/(?:^|\n)\.br-atelier\.is-brick-lab\s*\{([^}]*)\}/g),
     ].map((m) => m[1]);
-    expect(brickLabOnly.some((b) => /--menubar-h/.test(b))).toBe(true);
+    expect(brickLabOnly.some((b) => /--menubar-h/.test(b!))).toBe(true);
     for (const block of brickLabOnly) {
       expect(block).not.toMatch(/--rail-w\s*:\s*56px/);
     }
     expect(css).toMatch(
-      /\.br-atelier\.is-rail-collapsed\s*\{[^}]*--rail-w\s*:\s*56px/,
+      /\.br-atelier\.is-rail-collapsed\s*\{[^}]*--rail-w\s*:\s*56px/
     );
   });
 
@@ -266,7 +416,7 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     const css = read(ATELIER_CSS);
     const shell = read(join(ROOT, 'src', 'renderer', 'atelier', 'AtelierShell.tsx'));
     const hierarchy = read(
-      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickHierarchyPanel.tsx'),
+      join(ROOT, 'src', 'renderer', 'brickLab', 'BrickHierarchyPanel.tsx')
     );
     const mock = read(ATELIER_HTML);
 
@@ -274,22 +424,22 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(css).toMatch(/is-tree-collapsed/);
     expect(css).toMatch(/is-drawer-collapsed/);
     expect(css).toMatch(
-      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*padding:\s*0/,
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*padding:\s*0/
     );
     const collapsedHead = css.match(
-      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree__head[\s\S]*?\{([^}]*)\}/,
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree__head[\s\S]*?\{([^}]*)\}/
     );
     expect(collapsedHead, 'collapsed head rule').toBeTruthy();
     expect(collapsedHead![1]).not.toMatch(/transform/);
     const menuZ = css.match(/\.br-atelier-menubar\s*\{[^}]*z-index:\s*(\d+)/);
     const stripZ = css.match(
-      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*z-index:\s*(\d+)/,
+      /\.br-atelier\.is-tree-collapsed \.br-atelier-tree,\s*\.br-atelier\.is-drawer-collapsed \.br-atelier-drawer\s*\{[^}]*z-index:\s*(\d+)/
     );
     expect(menuZ, 'menubar z-index').toBeTruthy();
     expect(stripZ, 'collapsed strip z-index').toBeTruthy();
     expect(Number(menuZ![1])).toBeGreaterThan(Number(stripZ![1]));
     expect(css).toMatch(
-      /\.br-atelier\.is-brick-lab\s*\{[^}]*grid-template-columns:\s*var\(--rail-w\)\s+var\(--tree-w\)/,
+      /\.br-atelier\.is-brick-lab\s*\{[^}]*grid-template-columns:\s*var\(--rail-w\)\s+var\(--tree-w\)/
     );
     expect(shell).toContain('br-atelier-tree');
     expect(shell).toContain("e.key === '['");
@@ -348,21 +498,21 @@ describe('UI/UX atelier (UIM2 + React port)', () => {
     expect(build).toContain('LOOSE_GHOST_STATUS');
     expect(clutch).toContain('posé sans tenon');
     expect(prefs).toContain('brick-racer.brickLab.studGrid');
-    expect(prefs).toContain('if (raw === \'0\') return false');
+    expect(prefs).toContain("if (raw === '0') return false");
   });
 });
 
 describe('UI/UX anti-patterns', () => {
-  const cssRoots = [
-    TOKENS_CSS,
+  const authorCssRoots = [
+    LAYOUT_CSS,
     join(MOCUP, 'css', 'base.css'),
     join(MOCUP, 'css', 'screens.css'),
     ATELIER_CSS,
     ATELIER_HTML,
   ];
 
-  it('rejects purple / indigo SaaS palette in mocup + atelier CSS', () => {
-    for (const file of cssRoots) {
+  it('rejects purple / indigo SaaS palette in author CSS (not vendor)', () => {
+    for (const file of authorCssRoots) {
       const text = read(file).toLowerCase();
       for (const hex of UI_ANTIPATTERN_HEX) {
         expect(text.includes(hex), `${file} contains ${hex}`).toBe(false);
@@ -376,7 +526,9 @@ describe('UI/UX anti-patterns', () => {
       read(join(MOCUP, 'css', 'screens.css')),
     ].join('\n');
     expect(playerCss).not.toMatch(/backdrop-filter\s*:\s*blur\([^)]{4,}\)/i);
-    expect(playerCss).not.toMatch(/box-shadow\s*:[^;]*0\s+0\s+\d{2,}px[^;]*#(?:7c3aed|8b5cf6|a78bfa)/i);
+    expect(playerCss).not.toMatch(
+      /box-shadow\s*:[^;]*0\s+0\s+\d{2,}px[^;]*#(?:7c3aed|8b5cf6|a78bfa)/i
+    );
   });
 
   it('does not hardcode antipattern hex in renderer TSX', () => {

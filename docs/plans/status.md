@@ -71,9 +71,9 @@ Déjà dans le code (au-delà de la note 0.1.0) :
 | **MF1 + MF2** | Minifig GPROC puis Bolt en pièces LDraw. Modules et tests présents ; sprints non cochés. |
 | **DC1–DC4** | Couches, brickify, pad, gate, tour. Cochés. |
 | **UIM1 / UIM2** | Maquettes HTML joueur et Atelier (structure). Cochées. Look encore `--br-*` jusqu’à UIM3. |
-| **UIM3** | Retheme mocup → editor-ui `w3dts`. **Ouvert** sur `feature/ui-mocup-w3dts` — [BRICK-UIM3](../sprints/BRICK-UIM3.md) · [ui-editor-ui.md](ui-editor-ui.md). |
+| **UIM3** | Retheme mocup → editor-ui `w3dts`. **Implémenté** sur `feature/ui-mocup-w3dts` — [BRICK-UIM3](../sprints/BRICK-UIM3.md) · [ui-editor-ui.md](ui-editor-ui.md). |
 
-Frontière actuelle : **[BRICK-UIM3](../sprints/BRICK-UIM3.md)** (maquette thème `w3dts`) sur `feature/ui-mocup-w3dts`. Hierarchy / stud grid / w3dts npm stack mergés (`develop` via #12). Suite agent : **[BRICK-BA](../sprints/BRICK-BA.md)**. Évaluation notice : **[BRICK-NE](../sprints/BRICK-NE.md)**. Matériaux : **[BRICK-MT](../sprints/BRICK-MT.md)**.
+Frontière actuelle : **[BRICK-UIM3](../sprints/BRICK-UIM3.md)** prêt à PR ; suite React atelier = Dockview (lot 2). Hierarchy / stud grid / w3dts npm stack mergés (`develop` via #12). Suite agent : **[BRICK-BA](../sprints/BRICK-BA.md)**. Matériaux : **[BRICK-MT](../sprints/BRICK-MT.md)**.
 
 Pas commencé :
 

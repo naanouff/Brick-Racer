@@ -8,11 +8,12 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: var(--br-font-body);
-  font-size: calc(16px * var(--br-ui-scale));
-  color: var(--br-paper);
-  background: var(--br-asphalt);
+  font-family: var(--font-family-ui);
+  font-size: calc(16px * var(--ui-scale));
+  color: var(--color-text-primary);
+  background: var(--color-background-page);
   line-height: 1.45;
+  color-scheme: var(--native-form-color-scheme, dark);
 }
 
 body {
@@ -29,7 +30,7 @@ img {
 }
 
 :focus-visible {
-  outline: 2px solid var(--br-stud-yellow);
+  outline: 2px solid var(--theme-accent-color);
   outline-offset: 3px;
 }
 
@@ -43,7 +44,7 @@ img {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-color: var(--br-asphalt);
+  background-color: var(--color-background-page);
   background-size: cover;
   background-position: center;
   filter: saturate(1.05);
@@ -65,19 +66,19 @@ img {
 .mocup-world--asphalt {
   background-image:
     radial-gradient(ellipse at 50% 20%, #3a4258 0%, transparent 55%),
-    linear-gradient(160deg, #1a1520 0%, var(--br-asphalt) 45%, #12151c 100%);
+    linear-gradient(160deg, #1a1520 0%, var(--color-background-page) 45%, #12151c 100%);
 }
 
 .mocup-scrim {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: var(--br-scrim);
+  background: var(--ui-scrim);
   pointer-events: none;
 }
 
 .mocup-scrim--heavy {
-  background: var(--br-scrim-heavy);
+  background: var(--ui-scrim-heavy);
 }
 
 .mocup-layer {
@@ -88,24 +89,24 @@ img {
 }
 
 .plaque {
-  background: var(--br-paper);
-  color: var(--br-ink);
-  border: var(--br-border) solid var(--br-ink);
-  border-radius: var(--br-radius);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: var(--ui-border) solid var(--color-text-primary);
+  border-radius: var(--ui-radius);
   box-shadow: 4px 4px 0 rgb(26 21 32 / 35%);
   animation: plaque-in 120ms ease-out;
 }
 
 .plaque--oil {
-  border-color: var(--br-garage-oil);
+  border-color: var(--theme-accent-color);
 }
 
 .plaque--magenta {
-  border-color: var(--br-billboard-magenta);
+  border-color: var(--theme-accent-secondary);
 }
 
 .plaque--mint {
-  border-color: var(--br-beach-mint);
+  border-color: var(--color-type-entity);
 }
 
 @keyframes plaque-in {
@@ -120,7 +121,7 @@ img {
 }
 
 .display {
-  font-family: var(--br-font-display);
+  font-family: var(--font-family-ui);
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -140,22 +141,28 @@ img {
   gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0.55rem 1.25rem;
-  border: 3px solid var(--br-ink);
-  border-radius: var(--br-radius);
-  background: var(--br-stud-yellow);
-  color: var(--br-ink);
-  font-family: var(--br-font-display);
+  border: 1px solid var(--theme-accent-color);
+  border-radius: var(--ui-radius);
+  background: var(--theme-accent-color);
+  color: var(--color-on-accent);
+  font-family: var(--font-family-ui);
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 80ms ease;
+  transition:
+    transform 80ms ease,
+    background-color 80ms ease,
+    border-color 80ms ease;
 }
 
 .btn:hover {
   transform: translateY(-1px);
+  background: var(--theme-accent-color-hover);
+  border-color: var(--theme-accent-color-hover);
+  color: var(--color-on-accent);
 }
 
 .btn:active {
@@ -163,32 +170,56 @@ img {
 }
 
 .btn--ghost {
-  background: var(--br-paper);
+  background: var(--color-surface-elevated);
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
+}
+
+.btn--ghost:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--theme-accent-color);
+  color: var(--color-text-primary);
 }
 
 .btn--secondary {
-  background: var(--br-plaza-pastel);
+  background: var(--theme-accent-secondary);
+  border-color: var(--theme-accent-secondary);
+  color: var(--color-on-accent);
+}
+
+.btn--secondary:hover {
+  background: var(--color-surface-active);
+  border-color: var(--theme-accent-color);
+  color: var(--color-text-primary);
 }
 
 .btn--oil {
-  background: var(--br-garage-oil);
-  color: var(--br-paper);
-  border-color: var(--br-ink);
+  background: var(--theme-accent-color);
+  color: var(--color-on-accent);
+  border-color: var(--theme-accent-color);
 }
 
 .btn--magenta {
-  background: var(--br-billboard-magenta);
-  color: var(--br-paper);
+  background: var(--theme-accent-secondary);
+  color: var(--color-on-accent);
+  border-color: var(--theme-accent-secondary);
 }
 
 .btn--danger {
-  background: var(--br-danger);
-  color: var(--br-paper);
+  background: var(--ui-danger);
+  color: var(--color-on-accent);
+  border-color: var(--ui-danger);
+}
+
+.btn--danger:hover {
+  filter: brightness(1.08);
+  color: var(--color-on-accent);
 }
 
 .btn--mint {
-  background: var(--br-beach-mint);
-  color: var(--br-ink);
+  background: var(--color-type-entity);
+  color: var(--color-on-accent);
+  border-color: var(--color-type-entity);
 }
 
 .btn-row {
@@ -214,19 +245,19 @@ img {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   background: rgb(26 21 32 / 75%);
-  color: #c5ccd8;
+  color: var(--color-text-secondary);
   text-decoration: none;
-  border: 1px solid rgb(255 255 255 / 12%);
+  border: 1px solid var(--color-border-default);
 }
 
 .mocup-chrome a:hover {
-  color: var(--br-stud-yellow);
+  color: var(--theme-accent-color);
 }
 
 .disclaimer {
   font-size: 0.78rem;
   line-height: 1.4;
-  color: #c5ccd8;
+  color: var(--color-text-secondary);
   max-width: 36rem;
   margin: 0;
 }
@@ -235,10 +266,11 @@ img {
   display: inline-block;
   min-width: 1.4em;
   padding: 0.1em 0.35em;
-  border: 2px solid var(--br-ink);
+  border: 1px solid var(--theme-accent-color);
   border-radius: 4px;
-  background: var(--br-stud-yellow);
-  font-family: var(--br-font-display);
+  background: var(--theme-accent-color);
+  color: var(--color-on-accent);
+  font-family: var(--font-family-ui);
   font-size: 0.85em;
   font-style: normal;
   font-weight: 650;

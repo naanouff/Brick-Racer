@@ -3,9 +3,9 @@
 **Version doc :** 1.0 · bible écrans MVP.  
 **Canon art :** [art/](art/) · [test-slice.md](test-slice.md) B3.  
 **Ton :** [tone.md](tone.md). **Gameplay :** [gdd.md](gdd.md) §16–17.  
-**Maquettes HTML (canon visuel) :** [../mocup/](../mocup/) · sprint [../sprints/BRICK-UIM1.md](../sprints/BRICK-UIM1.md).  
+**Maquettes HTML (canon visuel) :** [../mocup/](../mocup/) · thème [`w3dts`](../plans/ui-editor-ui.md) · sprint [../sprints/BRICK-UIM3.md](../sprints/BRICK-UIM3.md) (structure historique UIM1).  
 **Coque React (après maquettes) :** [../sprints/BRICK-UI1.md](../sprints/BRICK-UI1.md).  
-**Atelier dev (hors MVP joueur) :** [../plans/dev-atelier.md](../plans/dev-atelier.md) · sprint [../sprints/BRICK-UIM2.md](../sprints/BRICK-UIM2.md).  
+**Atelier dev (hors MVP joueur) :** [../plans/dev-atelier.md](../plans/dev-atelier.md) · sprint [../sprints/BRICK-UIM2.md](../sprints/BRICK-UIM2.md) · Dockview après UIM3.  
 **Brick-lab volets / hiérarchie BOM :** [../plans/brick-lab-hierarchy.md](../plans/brick-lab-hierarchy.md) · sprint [../sprints/BRICK-HV.md](../sprints/BRICK-HV.md).  
 **Brick-lab prefabs (onglets Catalogue / Prefab) :** [../plans/brick-lab-prefabs.md](../plans/brick-lab-prefabs.md) · sprint [../sprints/BRICK-PF.md](../sprints/BRICK-PF.md).  
 **Anti-régression :** [`tests/uiUxRegression.test.ts`](../../tests/uiUxRegression.test.ts) · canon machine [`src/renderer/ui/designTokens.ts`](../../src/renderer/ui/designTokens.ts) (`pnpm test`).
@@ -38,34 +38,37 @@ Périmètre figé ici : **MVP produit** (slice Proving Grounds + Garage Bolt + B
 
 ## 2. Design tokens
 
-Alignés style frame B3 ([art/b3-style-frame.png](art/b3-style-frame.png)).
+Canon **`@naanouff/w3dts-editor-ui`**, thème DOM `data-theme="w3dts"` ([ui-editor-ui.md](../plans/ui-editor-ui.md) · UIM3). Vendor : [`docs/mocup/css/vendor/tokens.css`](../mocup/css/vendor/tokens.css) (`pnpm mocup:sync-tokens`). Layout local : [`docs/mocup/css/layout.css`](../mocup/css/layout.css).
 
-| Token | Hex | Usage |
-| ----- | --- | ----- |
-| `--br-plaza-pastel` | `#F7B8C9` | Accents hub, titres soft |
-| `--br-garage-oil` | `#E87A3A` | Garage, CTA primaire atelier |
-| `--br-beach-mint` | `#5ECFBF` | Couche air, feedback positif |
-| `--br-billboard-magenta` | `#D946A8` | Alertes, panneau cynique, accent rival |
-| `--br-stud-yellow` | `#F5C518` | Pads, boosts, countdown |
-| `--br-ink` | `#1A1520` | Texte sur fond clair |
-| `--br-paper` | `#FFF6EC` | Panneaux UI « plaque brick » |
-| `--br-asphalt` | `#2B3040` | Fond course / scrim |
-| `--br-danger` | `#E23D3D` | Item offensif, abandon |
-| `--br-safe` | `#3BB273` | Bouclier, confirm soft |
+| Token | Hex / valeur (`w3dts`) | Usage |
+| ----- | ---------------------- | ----- |
+| `--theme-accent-color` | `#EE7B18` | CTA primaire, focus, accents rail |
+| `--theme-accent-color-hover` | `#FFAC2A` | Hover CTA |
+| `--theme-accent-secondary` | `#2B527B` | Accents secondaires (sandbox, shop) |
+| `--color-background-page` | `#121820` | Fond page / monde stub |
+| `--color-text-primary` | `#F5F5F7` | Texte principal |
+| `--color-text-secondary` | `#A1A1A6` | Texte secondaire / meta |
+| `--color-surface-elevated` | `rgba(28, 40, 56, 0.94)` | Panneaux / plaques |
+| `--color-type-entity` | (editor-ui) | Accent hub / feedback positif |
+| `--color-type-texture` | (editor-ui) | Accent lab minifig |
+| `--ui-danger` | `#E23D3D` | Item offensif, abandon (layout.css) |
+| `--ui-safe` | `#3BB273` | Bouclier, confirm soft (layout.css) |
+
+Garage / boutique : distinction par **contenu / libellés**, pas par palette marque pastel. Classes `btn--oil` / `btn--magenta` restent des hooks sémantiques branchés sur l’accent `w3dts`.
 
 **Typo**
 
 | Rôle | Intention | Fallback doc |
 | ---- | --------- | ------------ |
-| Display | Blocy / display « panneau city », uppercase léger tracking | `Fredoka` ou `Nunito` + fallback system |
-| UI body | Sans lisible, 14–16 px | `Nunito Sans` / system-ui |
-| Microcopy ton | Italique court sous titres | même famille, weight 500 |
+| Display / UI | Sans éditeur, uppercase léger tracking sur titres | `--font-family-ui` (Inter + system) |
+| Mono | Debug / codes | `--font-family-mono` |
+| Microcopy ton | Italique court sous titres | même famille UI, weight 500 |
 
 **Surfaces**
 
-- Panneau : plaque `--br-paper` + bordure stud 4 px `--br-ink` / accent biome.
-- Scrim : `rgb(26 21 32 / 55%)` — monde visible derrière.
-- Coin radius : **4–8 px** (brique), pas pill full.
+- Panneau : `--color-surface-elevated` + bordure `--color-border-default` / accent.
+- Scrim : `--ui-scrim` / `--ui-scrim-heavy` — monde visible derrière.
+- Coin radius : `--ui-radius` (6 px), pas pill full.
 
 **Motion**
 

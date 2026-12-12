@@ -9,7 +9,7 @@ SPA à ancres (`#title`, `#hub`, …) pour que la navigation marche aussi en **`
 
 ## Ouvrir
 
-1. Ouvre **[`index.html`](index.html)** (double-clic ou Simple Browser).
+1. Ouvre **[`index.html`](index.html)** (double-clic ou Simple Browser) — `data-theme="w3dts"`.
 2. Clique **Démarrer le parcours** ou un écran de la grille.
 3. URLs utiles : `index.html#title`, `index.html#hub?prompt=pad`, `index.html#race-hud`.
 
@@ -26,5 +26,15 @@ Puis http://localhost:8765/ ou http://localhost:8765/atelier.html
 Les fichiers sous `screens/*.html` redirigent vers les ancres de `index.html`.
 
 **Esc** = retour contextuel sur les écrans joueur (voir chrome en haut à gauche).
+
+## Tokens editor-ui
+
+Après bump de `@naanouff/w3dts-editor-ui` :
+
+```bash
+pnpm mocup:sync-tokens
+```
+
+Copie `tokens.css` + `form-controls.css` vers [`css/vendor/`](css/vendor/). Layout local : [`css/layout.css`](css/layout.css). Le test `uiUxRegression` échoue si le vendor dérive du package.
 
 **Brick Racer n’est pas affilié à The LEGO Group ni à Nintendo.**

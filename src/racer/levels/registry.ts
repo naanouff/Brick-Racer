@@ -143,19 +143,19 @@ export function levelRole(id: LevelId): string {
   }
 }
 
-/** Atelier HUD — accent carte (CSS var or hex). */
+/** Atelier HUD — accent carte (editor-ui / thème w3dts). */
 export function levelAccent(id: LevelId): string {
   switch (id) {
     case 'race-test':
-      return 'var(--br-stud-yellow)';
+      return 'var(--theme-accent-color)';
     case 'city-test':
-      return 'var(--br-beach-mint)';
+      return 'var(--color-type-entity)';
     case 'sandbox-kart':
-      return 'var(--br-plaza-pastel)';
+      return 'var(--theme-accent-secondary)';
     case 'brick-lab':
     case 'catalog-lab':
-      return 'var(--br-garage-oil)';
+      return 'var(--theme-accent-color)';
     case 'minifig-lab':
-      return 'var(--br-billboard-magenta)';
+      return 'var(--color-type-texture)';
   }
 }
