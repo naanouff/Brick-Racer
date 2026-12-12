@@ -5,6 +5,7 @@
 
 import type { MasterIndexEntry } from './masterIndex';
 import { guessPartCategory } from './bc1Staging';
+import { geometryFromName } from './partGeometry';
 import type { BrickPartDef } from './types';
 
 export type PromoteBucket =
@@ -42,6 +43,7 @@ export function masterEntryToPartDef(entry: MasterIndexEntry): BrickPartDef | nu
     category: guessPartCategory(entry.name),
     footprint: [sx, py, sz],
     mesh: { status: 'box' },
+    geometry: geometryFromName(entry.name),
     notes: 'promoted from master-index (CF1)',
   };
   if (entry.ldraw_id) def.ldrawId = entry.ldraw_id;

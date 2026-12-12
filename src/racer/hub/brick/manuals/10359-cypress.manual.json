@@ -67,5 +67,12 @@
         }
       ]
     }
-  ]
+  ],
+  "prefab": {
+    "category": "plante",
+    "tags": [
+      "10359",
+      "arbre"
+    ]
+  }
 }

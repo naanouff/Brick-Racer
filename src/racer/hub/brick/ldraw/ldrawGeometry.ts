@@ -29,6 +29,14 @@ const ATTR_COLOR = 16;
 /** Horizontal: 1 stud = 20 LDU. Vertical: 1 plate = 8 LDU (game grid squashes plates). */
 const LDU_TO_GAME_XZ = S / 20;
 const LDU_TO_GAME_Y = P / 8;
+/** Half a stud. Body faces of system parts sit on multiples of this. */
+const STUD_FACE_LDU = 10;
+/**
+ * A side stud sticks out about 4 LDU. A one-sided lip in this band is the stud,
+ * not another stud of body, so it stays out of the ground-center XZ bounds.
+ */
+const SIDE_STUD_MIN_LDU = 3;
+const SIDE_STUD_MAX_LDU = 8;
 
 /** UV0 density: 1 unit = 10 cm, same cell as MINIFIG_UV_METERS_PER_CELL. */
 const UV_PER_METER = 10;
@@ -419,7 +427,8 @@ function packUvCharts(rects: UvRect[]): { scale: number; margin: number } {
 /**
  * LDU triangles → W3DTS interleaved indexed vertices in game space:
  * game X = LDraw Z, game Y = -LDraw Y (LDraw is Y-down), game Z = LDraw X (BC1 long side on Z).
- * Grounded (min Y = 0) and centered in XZ. Double-sided (no BFC handling).
+ * Grounded (min Y = 0) and centered in XZ on the body. A stud on one side
+ * widens the triangle bounds and is left out of that centre. Double-sided (no BFC handling).
  *
  * Normals are smoothed across shared edges, except hard edges: type-2 lines (`edgesLdu`)
  * or folds sharper than `creaseDeg`. Without BFC, winding is unreliable, so faces are
@@ -430,12 +439,37 @@ function packUvCharts(rects: UvRect[]): { scale: number; margin: number } {
  * A chart stops on a hard edge or a projection-axis change, so UV seams sit in creases.
  */
 /**
- * `ground-center` — catalog preview: min Y = 0, centered on XZ.
+ * `ground-center` — catalog preview: min Y = 0, centered on the body in XZ.
  * `origin` — minifig assembly: LDraw part origin stays at mesh (0,0,0) and the axis map is
  * game (X, Y, Z) = LDraw (X, −Y, −Z), a 180° turn about X. The LDraw front (−Z) faces game +Z,
  * where the print projection expects it, and LDraw assembly matrices keep their X rotations.
  */
 export type LdrawMeshAnchor = 'ground-center' | 'origin';
+
+/**
+ * Pull a one-sided side-stud back to the stud face. Both sides on the grid,
+ * or the same lip on both sides, stay as they are (the centre is already the body).
+ */
+function trimOneSidedStud(min: number, max: number): [number, number] {
+  const onGrid = (bound: number): boolean => {
+    const face = Math.round(bound / STUD_FACE_LDU) * STUD_FACE_LDU;
+    return Math.abs(bound - face) < 1.5;
+  };
+  const studPast = (bound: number): number | null => {
+    const face = Math.trunc(bound / STUD_FACE_LDU) * STUD_FACE_LDU;
+    const extra = Math.abs(bound - face);
+    if (Math.abs(face) < STUD_FACE_LDU) return null;
+    if (extra < SIDE_STUD_MIN_LDU || extra > SIDE_STUD_MAX_LDU) return null;
+    return face;
+  };
+  let lo = min;
+  let hi = max;
+  const loFace = studPast(min);
+  const hiFace = studPast(max);
+  if (loFace !== null && onGrid(max)) lo = loFace;
+  if (hiFace !== null && onGrid(min)) hi = hiFace;
+  return [lo, hi];
+}
 
 export function buildLdrawPreviewGeometry(
   trisLdu: Float32Array,
@@ -460,6 +494,8 @@ export function buildLdrawPreviewGeometry(
   const figureAxes = anchor === 'origin';
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  let minLx = Infinity, minLz = Infinity;
+  let maxLx = -Infinity, maxLz = -Infinity;
   const weld = (x: number, y: number, z: number): number => {
     const k = weldKey(x, y, z);
     let id = welded.get(k);
@@ -476,6 +512,10 @@ export function buildLdrawPreviewGeometry(
       if (gy > maxY) maxY = gy;
       if (gz < minZ) minZ = gz;
       if (gz > maxZ) maxZ = gz;
+      if (x < minLx) minLx = x;
+      if (x > maxLx) maxLx = x;
+      if (z < minLz) minLz = z;
+      if (z > maxLz) maxLz = z;
     }
     return id;
   };
@@ -653,8 +693,11 @@ export function buildLdrawPreviewGeometry(
     chartAxis[c] = signedAxis(sx, sy, sz);
   }
 
-  const ox = anchor === 'origin' ? 0 : (minX + maxX) * 0.5;
-  const oz = anchor === 'origin' ? 0 : (minZ + maxZ) * 0.5;
+  const [bodyMinX, bodyMaxX] = trimOneSidedStud(minLx, maxLx);
+  const [bodyMinZ, bodyMaxZ] = trimOneSidedStud(minLz, maxLz);
+  // Game X is LDraw Z, game Z is LDraw X. Origin anchor keeps the LDraw origin.
+  const ox = anchor === 'origin' ? 0 : ((bodyMinZ + bodyMaxZ) * 0.5) * LDU_TO_GAME_XZ;
+  const oz = anchor === 'origin' ? 0 : ((bodyMinX + bodyMaxX) * 0.5) * LDU_TO_GAME_XZ;
   const oy = anchor === 'origin' ? 0 : minY;
   const centered = (v: number): [number, number, number] => [
     gpos[v * 3]! - ox,

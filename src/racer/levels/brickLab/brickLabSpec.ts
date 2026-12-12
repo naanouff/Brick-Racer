@@ -46,7 +46,9 @@ export function buildBrickLabSpec(): LevelSpec {
       ...catalogPlasticMaterials(),
       ...catalogUvGridMaterials(),
     },
-    primitives: { ...BLOCKOUT_PRIMITIVES },
+    primitives: {
+      ...BLOCKOUT_PRIMITIVES,
+    },
     entities: [
       makeSunEntity('BL_Sun'),
       spawnStaticBox({

@@ -15,7 +15,7 @@ import {
  * Bump when geometry, UV packing, crease, aging bake, or vertex layout changes.
  * Invalidates every file under `data/ldraw-cache/`.
  */
-export const LDRAW_BAKE_VERSION = 1;
+export const LDRAW_BAKE_VERSION = 2;
 
 const MAGIC = 0x4352444c; // 'LDRC' little-endian
 const HASH_BYTES = 20;

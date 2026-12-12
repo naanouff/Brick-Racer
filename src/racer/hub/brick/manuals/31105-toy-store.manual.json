@@ -1,0 +1,708 @@
+{
+  "id": "landmark.31105-toy-store",
+  "version": 1,
+  "title": "31105 Townhouse Toy Store",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "envelope": {
+    "size": [
+      8.58,
+      1.98,
+      11.22
+    ]
+  },
+  "partsList": [
+    {
+      "part": "15573",
+      "color": "reddish_brown",
+      "qty": 5
+    },
+    {
+      "part": "22885",
+      "color": "tan",
+      "qty": 2
+    },
+    {
+      "part": "2357",
+      "color": "dark_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "2431",
+      "color": "light_bluish_grey",
+      "qty": 3
+    },
+    {
+      "part": "27263",
+      "color": "dark_blue",
+      "qty": 2
+    },
+    {
+      "part": "3002",
+      "color": "white",
+      "qty": 2
+    },
+    {
+      "part": "3005",
+      "color": "dark_bluish_grey",
+      "qty": 2
+    },
+    {
+      "part": "3005",
+      "color": "light_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "3005",
+      "color": "tan",
+      "qty": 4
+    },
+    {
+      "part": "3010",
+      "color": "dark_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "3010",
+      "color": "light_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "3010",
+      "color": "tan",
+      "qty": 6
+    },
+    {
+      "part": "3030",
+      "color": "light_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "3032",
+      "color": "light_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "3068",
+      "color": "white",
+      "qty": 1
+    },
+    {
+      "part": "3069",
+      "color": "dark_blue",
+      "qty": 2
+    },
+    {
+      "part": "3069",
+      "color": "white",
+      "qty": 2
+    },
+    {
+      "part": "3070",
+      "color": "dark_blue",
+      "qty": 2
+    },
+    {
+      "part": "32000",
+      "color": "dark_bluish_grey",
+      "qty": 2
+    },
+    {
+      "part": "33909",
+      "color": "reddish_brown",
+      "qty": 3
+    },
+    {
+      "part": "35480",
+      "color": "reddish_brown",
+      "qty": 3
+    },
+    {
+      "part": "6636",
+      "color": "light_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "87580",
+      "color": "dark_bluish_grey",
+      "qty": 1
+    },
+    {
+      "part": "87580",
+      "color": "light_bluish_grey",
+      "qty": 3
+    },
+    {
+      "part": "92438",
+      "color": "light_bluish_grey",
+      "qty": 1
+    }
+  ],
+  "steps": [
+    {
+      "title": "1 — construction",
+      "ops": [
+        {
+          "op": "brick",
+          "part": "3032",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "15573",
+          "color": "reddish_brown",
+          "at": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "35480",
+          "color": "reddish_brown",
+          "at": [
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "15573",
+          "color": "reddish_brown",
+          "at": [
+            2,
+            1,
+            4
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "87580",
+          "color": "dark_bluish_grey",
+          "at": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "6636",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3030",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            0,
+            6
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "87580",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            1,
+            8
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "35480",
+          "color": "reddish_brown",
+          "at": [
+            2,
+            1,
+            6
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "15573",
+          "color": "reddish_brown",
+          "at": [
+            2,
+            1,
+            8
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "2431",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            1,
+            10
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "87580",
+          "color": "light_bluish_grey",
+          "at": [
+            0,
+            1,
+            14
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "2431",
+          "color": "light_bluish_grey",
+          "at": [
+            2,
+            1,
+            15
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "92438",
+          "color": "light_bluish_grey",
+          "at": [
+            4,
+            0,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "2357",
+          "color": "dark_bluish_grey",
+          "at": [
+            3,
+            1,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "32000",
+          "color": "dark_bluish_grey",
+          "at": [
+            5,
+            1,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "dark_bluish_grey",
+          "at": [
+            7,
+            1,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "dark_bluish_grey",
+          "at": [
+            11,
+            1,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3002",
+          "color": "white",
+          "at": [
+            3,
+            1,
+            2
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "32000",
+          "color": "dark_bluish_grey",
+          "at": [
+            3,
+            1,
+            4
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3002",
+          "color": "white",
+          "at": [
+            3,
+            1,
+            6
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "dark_bluish_grey",
+          "at": [
+            3,
+            1,
+            8
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3069",
+          "color": "white",
+          "at": [
+            1,
+            1,
+            10
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3069",
+          "color": "dark_blue",
+          "at": [
+            1,
+            1,
+            12
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3068",
+          "color": "white",
+          "at": [
+            2,
+            1,
+            12
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3069",
+          "color": "dark_blue",
+          "at": [
+            2,
+            1,
+            14
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3069",
+          "color": "white",
+          "at": [
+            4,
+            1,
+            14
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "33909",
+          "color": "reddish_brown",
+          "at": [
+            4,
+            4,
+            6
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "27263",
+          "color": "dark_blue",
+          "at": [
+            2,
+            1,
+            10
+          ],
+          "rot": 270
+        },
+        {
+          "op": "brick",
+          "part": "27263",
+          "color": "dark_blue",
+          "at": [
+            4,
+            1,
+            12
+          ],
+          "rot": 270
+        },
+        {
+          "op": "brick",
+          "part": "3070",
+          "color": "dark_blue",
+          "at": [
+            2,
+            1,
+            11
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3070",
+          "color": "dark_blue",
+          "at": [
+            4,
+            1,
+            13
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "2431",
+          "color": "light_bluish_grey",
+          "at": [
+            6,
+            1,
+            15
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "87580",
+          "color": "light_bluish_grey",
+          "at": [
+            10,
+            1,
+            14
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "15573",
+          "color": "reddish_brown",
+          "at": [
+            6,
+            1,
+            13
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "15573",
+          "color": "reddish_brown",
+          "at": [
+            10,
+            1,
+            13
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "light_bluish_grey",
+          "at": [
+            7,
+            1,
+            12
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "light_bluish_grey",
+          "at": [
+            8,
+            1,
+            12
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "35480",
+          "color": "reddish_brown",
+          "at": [
+            8,
+            1,
+            13
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            3,
+            4,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            7,
+            4,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "tan",
+          "at": [
+            11,
+            4,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            3,
+            7,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "tan",
+          "at": [
+            7,
+            7,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "33909",
+          "color": "reddish_brown",
+          "at": [
+            8,
+            7,
+            0
+          ],
+          "rot": 270
+        },
+        {
+          "op": "brick",
+          "part": "33909",
+          "color": "reddish_brown",
+          "at": [
+            10,
+            7,
+            0
+          ],
+          "rot": 270
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            3,
+            10,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "tan",
+          "at": [
+            7,
+            10,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            3,
+            13,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "3005",
+          "color": "tan",
+          "at": [
+            7,
+            13,
+            0
+          ]
+        },
+        {
+          "op": "brick",
+          "part": "3010",
+          "color": "tan",
+          "at": [
+            8,
+            13,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "22885",
+          "color": "tan",
+          "at": [
+            8,
+            8,
+            0
+          ],
+          "rot": 90
+        },
+        {
+          "op": "brick",
+          "part": "22885",
+          "color": "tan",
+          "at": [
+            10,
+            8,
+            0
+          ],
+          "rot": 90
+        }
+      ]
+    }
+  ],
+  "prefab": {
+    "category": "maison"
+  }
+}

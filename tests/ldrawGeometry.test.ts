@@ -95,6 +95,37 @@ describe('buildLdrawPreviewGeometry', () => {
     expect(minX).toBeCloseTo(-maxX);
   });
 
+  it('keeps a one-sided stud out of the XZ centre', () => {
+    // 1×1 body, LDraw X/Z ±10, plus a stud past +X (tip at 16). The body
+    // stays on the stud grid; the stud hangs off and must not shift the centre.
+    const box = Float32Array.from([
+      -10, 24, -10, 10, 24, -10, 10, 24, 10,
+      -10, 24, -10, 10, 24, 10, -10, 24, 10,
+    ]);
+    const stud = Float32Array.from([10, 12, -4, 16, 8, 0, 10, 12, 4]);
+    const g = buildLdrawPreviewGeometry(Float32Array.from([...box, ...stud]));
+    const scale = S / 20;
+    const at = (x: number, y: number, z: number) => {
+      for (let i = 0; i < g.vertices.length; i += 20) {
+        if (
+          Math.abs(g.vertices[i]! - x) < 1e-4 &&
+          Math.abs(g.vertices[i + 1]! - y) < 1e-4 &&
+          Math.abs(g.vertices[i + 2]! - z) < 1e-4
+        ) {
+          return true;
+        }
+      }
+      return false;
+    };
+    expect(at(scale * 10, 0, scale * 10)).toBe(true);
+    expect(at(scale * -10, 0, scale * -10)).toBe(true);
+    let studTip = false;
+    for (let i = 0; i < g.vertices.length; i += 20) {
+      if (Math.abs(g.vertices[i + 2]! - scale * 16) < 1e-4) studTip = true;
+    }
+    expect(studTip).toBe(true);
+  });
+
   it('emits both faces and drops degenerate triangles', () => {
     const withDegenerate = Float32Array.from([...body, 0, 0, 0, 0, 0, 0, 1, 1, 1]);
     const g = buildLdrawPreviewGeometry(withDegenerate);

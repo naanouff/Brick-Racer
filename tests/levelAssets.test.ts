@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GProcExecutor, bootstrapGProcRuntime, type GProcGraph } from '@naanouff/w3dts-gproc';
 import { sandboxKartSpec } from '../src/racer/levels/sandboxKart/sandboxKartSpec';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
 
 const publicDir = resolve(__dirname, '../public');
 
@@ -12,7 +11,7 @@ function readPublic(url: string): string {
 }
 
 describe('sandbox kart assets', () => {
-  it.skipIf(!isW3dtsMonoAvailable())('every geometry graph executes with the bundled gproc', () => {
+  it('every geometry graph executes with the published gproc', () => {
     bootstrapGProcRuntime();
     for (const ref of sandboxKartSpec.geometryGraphs) {
       const graph = JSON.parse(readPublic(ref.url)) as GProcGraph;
@@ -22,9 +21,15 @@ describe('sandbox kart assets', () => {
     }
   });
 
-  it('shader templates only use bindings declared by core 0.0.37', () => {
-    // core 0.0.37 has no hybrid AOV bindings; newer viewer-editor templates fail to compile.
+  it('shader templates stay on the published core binding set (no hybrid AOV)', () => {
+    // These templates match the pinned core. Monorepo HEAD templates reference hybridShadowAov
+    // and fail every material pipeline.
     const pbr = readPublic('/shaders/graph_templates/pbr_master_node.wgsl');
     expect(pbr).not.toContain('hybridShadowAov');
+  });
+
+  it('brdf LUT fragment shader outputs vec4f for core 0.0.38 rgba16float target', () => {
+    const brdf = readPublic('/shaders/ibl/brdf.frag.wgsl');
+    expect(brdf).toMatch(/->\s*@location\(0\)\s*vec4<f32>/);
   });
 });

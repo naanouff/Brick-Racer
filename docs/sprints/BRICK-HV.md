@@ -13,7 +13,7 @@ Prérequis : ED4–ED6 (état éditeur, pose, palette Atelier) ; shell Atelier R
 
 ---
 
-## BRICK-HV1 — Schéma `substeps` + flatten
+## BRICK-HV1 — Schéma `substeps` + flatten ✅
 
 Fichiers : [`manualSchema.ts`](../../src/racer/hub/brick/manual/manualSchema.ts), lecteurs de `.steps` ([`assembleManual.ts`](../../src/racer/hub/brick/manual/assembleManual.ts), [`brickifyAssembly.ts`](../../src/racer/hub/brick/manual/brickifyAssembly.ts), [`mcpCommands.ts`](../../src/racer/levels/brickLab/editor/mcpCommands.ts), éventuellement [`layers-to-manual.mjs`](../../scripts/brick/layers-to-manual.mjs)), `tests/manualSubsteps.test.ts`.
 
@@ -25,7 +25,7 @@ Fait quand :
 - Tous les lecteurs runtime / MCP / brickify qui itéraient `.steps` passent par `flattenManualOps` (comportement inchangé sur les manuels sans `substeps`).
 - Tests : sous-étape valide ; profondeur 3 refusée ; flatten respecte l’ordre ; `place_assembly` avec sous-étapes.
 
-## BRICK-HV2 — Éditeur conserve les étapes
+## BRICK-HV2 — Éditeur conserve les étapes ✅
 
 Fichiers : [`editorState.ts`](../../src/racer/levels/brickLab/editor/editorState.ts), [`editorIo.ts`](../../src/racer/levels/brickLab/editor/editorIo.ts), [`mcpCommands.ts`](../../src/racer/levels/brickLab/editor/mcpCommands.ts) (`get_assembly`), tests editor IO.
 
@@ -37,7 +37,7 @@ Fait quand :
 - `get_assembly` reste rétrocompatible (`ops` à plat) et expose `stepId` + arbre `steps`.
 - Tests : roundtrip titres / sous-étapes ; brique ajoutée tombe dans la dernière étape.
 
-## BRICK-HV3 — Modèle `buildBomHierarchy`
+## BRICK-HV3 — Modèle `buildBomHierarchy` ✅
 
 Fichiers : `src/racer/levels/brickLab/editor/bomHierarchy.ts` (nouveau), `tests/bomHierarchy.test.ts`.
 
@@ -47,7 +47,7 @@ Fait quand :
 - `buildBomHierarchy(state)` : BOM d’un nœud = agrégat des descendants ; libellés type notice (« Étape 2 », « 2.a »).
 - Tests : agrégation parent ← enfants ; numérotation ; comptes.
 
-## BRICK-HV4 — Maquette `atelier.html` (brick-lab)
+## BRICK-HV4 — Maquette `atelier.html` (brick-lab) ✅
 
 Fichiers : [`docs/mocup/atelier.html`](../mocup/atelier.html), éventuellement [`docs/mocup/README.md`](../mocup/README.md).
 
@@ -58,7 +58,7 @@ Fait quand :
 - Tokens [ui-ux.md](../design/ui-ux.md) §2. Rail scènes reste en mode icônes.
 - Checklist visuelle : repli gauche / droite laisse le viewport lisible ; contraste paper / ink OK.
 
-## BRICK-HV5 — Shell React : volets repliables
+## BRICK-HV5 — Shell React : volets repliables ✅
 
 Fichiers : [`AtelierShell.tsx`](../../src/renderer/atelier/AtelierShell.tsx), [`atelier.css`](../../src/renderer/atelier/atelier.css), [`main.tsx`](../../src/renderer/main.tsx) (host hiérarchie si déjà stub), [`tests/uiUxRegression.test.ts`](../../tests/uiUxRegression.test.ts).
 
@@ -71,7 +71,7 @@ Fait quand :
 - Toolbar flottante en colonne viewport.
 - Invariants uiUx : `--menubar-h` ; pas de `--rail-w: 56px` forcé sur `.is-brick-lab` ; présence des classes / raccourcis.
 
-## BRICK-HV6 — Widget hiérarchie + branchement
+## BRICK-HV6 — Widget hiérarchie + branchement ✅
 
 Fichiers : `src/renderer/brickLab/BrickHierarchyPanel.tsx` (nouveau), [`BrickLabBuildPanel.tsx`](../../src/renderer/brickLab/BrickLabBuildPanel.tsx), [`main.tsx`](../../src/renderer/main.tsx), uiUx / tests dédiés.
 
@@ -89,7 +89,7 @@ Fait quand :
 ## Hors de ce sprint
 
 - DnD / création / renommage d’étapes dans l’UI.
-- Sous-assemblages = fichiers manuels séparés (références).
+- Sous-assemblages = fichiers manuels séparés (références) — catalogue Prefab UI → [BRICK-PF](BRICK-PF.md).
 - Masquage / solo 3D par nœud.
 - Coque joueur [BRICK-UI1](BRICK-UI1.md).
 
@@ -103,3 +103,4 @@ Fait quand :
 | **LT** | Outils + MCP |
 | **UIM2** | Canon Atelier (rail / tiroir) |
 | **HV** | Volets brick-lab + structure d’étapes / BOM dans l’UI |
+| **PF** | Onglets Catalogue / Prefab (suite) |

@@ -13,6 +13,7 @@ import {
 import { spawnBrickLandmark } from '../../hub/brick/spawnBrickLandmark';
 import { spawnLandmarkLdraw } from '../../hub/brick/spawnLandmarkLdraw';
 import { spawnLevel, type SpawnLevelResult } from '../shared';
+import { manualForLabView } from './editor/editorIo';
 import { brickLabSpec } from './brickLabSpec';
 
 export type BrickLabSpawnOpts = {
@@ -59,11 +60,16 @@ export async function spawnBrickLab(
 
   const source = opts?.manual ?? getBrickManual(manualId as BrickManualId);
   // Lab centers the build at world origin for orbit framing.
-  const labManual = {
+  const view = manualForLabView({
     ...source,
     origin: [0, 0, 0] as [number, number, number],
-  };
-  const built = manualToLandmark(labManual, { shell });
+  });
+  if (view.skipped.length > 0) {
+    console.warn(
+      `[BrickLab] pièces hors catalogue ignorées à l'affichage : ${[...new Set(view.skipped)].join(', ')}`
+    );
+  }
+  const built = manualToLandmark(view.manual, { shell });
   const ldrawEntities = await spawnLandmarkLdraw(engine, built.spec);
   const brickEntityIds = ldrawEntities ?? spawnBrickLandmark(engine, built.spec);
   if (!ldrawEntities) {

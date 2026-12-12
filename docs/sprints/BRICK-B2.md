@@ -28,7 +28,7 @@ Fait :
 
 ## BRICK-B2b — Dépendances scripts / mono ✅
 
-Paquet `w3dts-scripts` **non publié** sur npm public → alias Vite [`w3dtsMonoAliases.ts`](../../w3dtsMonoAliases.ts) → sibling `../w3dts_repos/w3dts` (voir [build.md](../build.md)). **Pas d’alias scenedd.** Typings ambient : `src/racer/types/w3dts-mono.d.ts`.
+`w3dts-scripts` est publié (`@naanouff/w3dts-scripts@0.0.20`, même pin que w3dts-studio — voir [build.md](../build.md)). **Pas de SceneDD.**
 
 ## BRICK-B2c — Assets publics kart ✅
 

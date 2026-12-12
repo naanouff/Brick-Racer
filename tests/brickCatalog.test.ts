@@ -3,6 +3,7 @@ import {
   B,
   BRICK_INSTANCE_STRIDE_F,
   BRICK_PART_IDS,
+  P,
   S,
   buildFountainBrickPoses,
   countBrickBatches,
@@ -30,6 +31,13 @@ describe('brickCatalog', () => {
       expect(sy).toBeGreaterThan(0);
       expect(sz).toBeGreaterThan(0);
     }
+  });
+
+  it('gives an unknown part a 1×1 plate so the brush can still draw', () => {
+    expect(partSizeMeters('0901')).toEqual([S, P, S]);
+    expect(() => packBrickInstanceData([
+      { partId: '0901', colorId: 'gray', position: [0, 0, 0], yaw: 0 },
+    ])).not.toThrow();
   });
 
   it('groups poses into part×color batches', () => {

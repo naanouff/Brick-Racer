@@ -19,8 +19,6 @@ import {
   createPlayerKartEntities,
   scaleKartEntities,
 } from '../src/racer/levels/shared/kartKit';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
-
 function colliderGroup(entityId: string, entities: typeof raceTestSpec.entities): number | null {
   const e = entities.find((x) => x.id === entityId);
   if (!e) return null;
@@ -119,8 +117,8 @@ describe('race-test blockout kart (BO1g)', () => {
   });
 });
 
-describe('anti-tunnel wall (mono physics)', () => {
-  it.skipIf(!isW3dtsMonoAvailable())(
+describe('anti-tunnel wall', () => {
+  it(
     'scaled chassis launched at wall does not pass through in 2s',
     () => {
       const world = new World();

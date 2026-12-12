@@ -103,6 +103,14 @@ Rayon depuis l’inverse de `viewProjectionMatrix` (perspective + ortho). Empile
 
 Conservation des étapes / sous-étapes, arbre BOM et catalogue repliable : [brick-lab-hierarchy.md](brick-lab-hierarchy.md) · [BRICK-HV](../sprints/BRICK-HV.md).
 
+## Suite : prefabs
+
+Onglets Catalogue / Prefab, manuels tagués, pose pinceau = sous-étape : [brick-lab-prefabs.md](brick-lab-prefabs.md) · [BRICK-PF](../sprints/BRICK-PF.md).
+
+## Suite : grille et accroche
+
+Treillis de studs autour des pièces déjà posées, rayon sur le plan de pose, fantôme si la pile n’a pas de tenon dessous : [brick-lab-stud-grid.md](brick-lab-stud-grid.md) · [BRICK-GS](../sprints/BRICK-GS.md).
+
 ## Hors scope (premier passage)
 
 - Macros `ring` / `disc` / `wall` / `box` dans l’éditeur (ops `brick` seules).
@@ -110,6 +118,7 @@ Conservation des étapes / sous-étapes, arbre BOM et catalogue repliable : [bri
 - Miniatures CDN Rebrickable (licence) — rendu local uniquement.
 - Remplacement du pipeline DC pour les formes en grille.
 - Arbre d’étapes / sous-BOM dans l’UI (→ HV).
+- Catalogue d’assemblages préfaits (→ PF).
 
 ## Critères de succès (plan)
 
@@ -124,3 +133,5 @@ Conservation des étapes / sous-étapes, arbre BOM et catalogue repliable : [bri
 | ---- | ---- |
 | 2026-10-30 | Consignation : pivot construction manuelle après essais Gemini fontaine ; ouverture sprint ED |
 | 2026-11-01 | Pointeur suite HV (volets + hiérarchie BOM / `substeps`) |
+| 2026-11-01 | Pointeur suite PF (onglets Catalogue / Prefab) |
+| 2026-11-02 | Pointeur suite GS (grille de studs + accroche tenon) |

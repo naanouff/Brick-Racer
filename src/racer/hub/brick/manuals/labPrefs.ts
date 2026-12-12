@@ -9,6 +9,7 @@ const MANUAL_KEY = 'brick-racer.brickLab.manual';
 const SHELL_KEY = 'brick-racer.brickLab.shell';
 const OVERLAY_OPACITY_KEY = 'brick-racer.brickLab.overlayOpacity';
 const VIEW_KEY = 'brick-racer.brickLab.view';
+const STUD_GRID_KEY = 'brick-racer.brickLab.studGrid';
 
 const VIEWS = ['orbit', 'face', 'side', 'top'] as const;
 export type BrickLabViewPref = (typeof VIEWS)[number];
@@ -92,6 +93,26 @@ export function readBrickLabView(): BrickLabViewPref {
 export function writeBrickLabView(view: BrickLabViewPref): void {
   try {
     sessionStorage.setItem(VIEW_KEY, view);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Stud lattice overlay. Default visible. */
+export function readBrickLabStudGrid(): boolean {
+  try {
+    const raw = sessionStorage.getItem(STUD_GRID_KEY);
+    if (raw === '0') return false;
+    if (raw === '1') return true;
+  } catch {
+    /* ignore */
+  }
+  return true;
+}
+
+export function writeBrickLabStudGrid(on: boolean): void {
+  try {
+    sessionStorage.setItem(STUD_GRID_KEY, on ? '1' : '0');
   } catch {
     /* ignore */
   }

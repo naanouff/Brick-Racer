@@ -6,6 +6,7 @@
 import type { BrickPose } from '../brickCatalog';
 import { getPart } from '../catalog';
 import {
+  flattenManualOps,
   formatManualIssues,
   validateManual,
   type BrickManual,
@@ -15,6 +16,7 @@ import {
   cellKey,
   envelopeHalfCells,
   gridMinToWorldCenter,
+  isVacantFootprintCell,
   rotatedFootprint,
   rotToYawRad,
   type RotDeg,
@@ -70,6 +72,7 @@ function occupyBrick(
   for (let dx = 0; dx < fx; dx++) {
     for (let dy = 0; dy < fy; dy++) {
       for (let dz = 0; dz < fz; dz++) {
+        if (isVacantFootprintCell(partId, rot, dx, dz)) continue;
         const c: [number, number, number] = [sx + dx, py + dy, sz + dz];
         const k = cellKey(c[0], c[1], c[2]);
         if (occupancy.has(k)) {
@@ -246,10 +249,8 @@ export function assembleManual(raw: unknown): AssembleManualResult {
   const manual = validated.manual;
   const bricks: AssembledBrick[] = [];
   const occupancy = new Set<string>();
-  for (const step of manual.steps) {
-    for (const op of step.ops) {
-      expandOp(manual, bricks, occupancy, op);
-    }
+  for (const op of flattenManualOps(manual)) {
+    expandOp(manual, bricks, occupancy, op);
   }
   if (bricks.length === 0) {
     throw new ManualAssembleError('assembly produced zero bricks');

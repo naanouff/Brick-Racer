@@ -12,9 +12,9 @@ import {
   type Engine,
   type System,
 } from '@naanouff/w3dts-core';
-import * as W3dtsPhysics from '@naanouff/w3dts-physics';
 import {
   KART_PHYSICS_PRESET,
+  applyKartPhysicsCollisionTuning,
   createPhysicsSystem,
   createVehicleSystem,
   createVehicleWheelVisualSystem,
@@ -43,13 +43,9 @@ import {
 } from '../hub/hubLocomotionSystem';
 import { createHubOrbitCameraSystem } from '../hub/hubOrbitCameraSystem';
 import { rebindActiveChaseCamera, SceneDirector } from '../scene/SceneDirector';
+import { enableHelperLineAlphaBlend } from './helperLineBlend';
+import { ensureStudGridOverlay } from '../levels/brickLab/studGridView';
 
-/** Mono physics only (npm 0.0.28 has no export — Vite aliases to mono when available). */
-function applyKartPhysicsCollisionTuningSafe(): void {
-  const fn = (W3dtsPhysics as { applyKartPhysicsCollisionTuning?: () => void })
-    .applyKartPhysicsCollisionTuning;
-  fn?.();
-}
 import { Logger, NullEventBus, type IEventEmitter } from '@naanouff/w3dts-logger';
 import {
   createScriptsSystem,
@@ -78,9 +74,7 @@ export type BootEngineResult = {
   levelId: LevelId;
 };
 
-/**
- * Physics / gproc / scripts type against core 0.0.36; app pins 0.0.37 — cast until republish.
- */
+/** Scheduler stores this package's System; callers may come from sibling engine packages. */
 function asCoreSystem(system: unknown): System {
   return system as System;
 }
@@ -143,7 +137,7 @@ export async function bootEngine(
     (typeof window !== 'undefined' ? window.location.search : '');
   const levelId = options.levelId ?? resolveLevelIdFromSearch(search) ?? DEFAULT_LEVEL_ID;
 
-  applyKartPhysicsCollisionTuningSafe();
+  applyKartPhysicsCollisionTuning();
   initArcadeKartRuntime({ search });
   const vehicleKind = resolveVehicleKind(search);
   engine.scheduler.prependSystems([
@@ -202,6 +196,7 @@ export async function bootEngine(
 
   engine.scheduler.addSystem(asCoreSystem(createHubThrottleGateSystem()));
   installOrthoClipAfterCamera(engine);
+  ensureStudGridOverlay(engine);
 
   if (levelNeedsGproc(levelId)) ensureGprocSystem(engine);
 
@@ -215,6 +210,7 @@ export async function bootEngine(
 
   engine.director.register(new LegoKartBootProject(scene, flow, levelId));
   await engine.start(LEGO_KART_BOOT_PROJECT_NAME);
+  await enableHelperLineAlphaBlend(engine);
 
   const buf = fitCanvasBuffer(canvas);
   engine.requestResize(buf.width, buf.height);

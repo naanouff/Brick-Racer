@@ -24,8 +24,6 @@ import {
   shoulderLateralX,
 } from '../src/racer/minifig/dimensions';
 import { registerMinifigGprocNodes } from '../src/racer/minifig/registerMinifigGprocNodes';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
-
 const publicDir = resolve(__dirname, '../public');
 
 function readGraph(file: string): GProcGraph {
@@ -64,7 +62,7 @@ function execSize(file: string): [number, number, number] {
   return aabbSize(result.geometry!);
 }
 
-describe.skipIf(!isW3dtsMonoAvailable())('minifig gproc AABB', () => {
+describe('minifig gproc AABB', () => {
   beforeAll(() => {
     bootstrapGProcRuntime();
     registerMinifigGprocNodes();

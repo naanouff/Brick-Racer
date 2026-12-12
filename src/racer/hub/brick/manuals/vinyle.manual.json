@@ -4719,5 +4719,12 @@
         }
       ]
     }
-  ]
+  ],
+  "prefab": {
+    "category": "batiment",
+    "tags": [
+      "facade",
+      "boutique"
+    ]
+  }
 }

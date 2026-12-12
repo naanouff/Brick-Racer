@@ -44,6 +44,25 @@ describe('promotePartsFromMaster (CF1a)', () => {
     expect(masterEntryToPartDef(masterParts[1]!)?.category).toBe('plate');
   });
 
+  it('sets geometry from the name and still promotes an unknown shape', () => {
+    const entry: MasterIndexEntry = {
+      id: 'cg-unk',
+      name: 'Zzz Custom Widget',
+      category_id: '1',
+      footprint: [1, 1, 1],
+      ldraw_id: null,
+    };
+    expect(masterEntryToPartDef(entry)?.geometry).toEqual({
+      kind: 'other',
+      stud: 'solid',
+      tube: 'none',
+    });
+    const report = promotePartsFromMaster(['cg-unk'], indexMasterParts([entry]), new Set());
+    expect(report.counts.promoted).toBe(1);
+    expect(report.results[0]?.bucket).toBe('promoted');
+    expect(report.defs[0]?.geometry?.kind).toBe('other');
+  });
+
   it('buckets alreadyBc1 / promoted / unresolved / noFootprint', () => {
     const report = promotePartsFromMaster(
       ['3001', '99991', '99992', 'nope', '99991'],

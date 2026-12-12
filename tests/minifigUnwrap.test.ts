@@ -15,7 +15,6 @@ import {
 import { MINIFIG_GPROC_GRAPHS } from '../src/racer/minifig/gprocGraphs';
 import { registerMinifigGprocNodes } from '../src/racer/minifig/registerMinifigGprocNodes';
 import { unwrapMinifigPart } from '../src/racer/minifig/unwrapPart';
-import { isW3dtsMonoAvailable } from '../w3dtsMonoAliases';
 
 const publicDir = resolve(__dirname, '../public');
 
@@ -24,7 +23,7 @@ function readPublic(url: string): string {
 }
 
 describe('minifig unwrap + meshmaps', () => {
-  it.skipIf(!isW3dtsMonoAvailable())('writes UV in [0,1] and color after bake for every part', () => {
+  it('writes UV in [0,1] and color after bake for every part', () => {
     bootstrapGProcRuntime();
     registerMinifigGprocNodes();
 
@@ -61,7 +60,7 @@ describe('minifig unwrap + meshmaps', () => {
     }
   });
 
-  it.skipIf(!isW3dtsMonoAvailable())('sets mirrorU on left arm graph; head print U mirrors', () => {
+  it('sets mirrorU on left arm graph; head print U mirrors', () => {
     bootstrapGProcRuntime();
     registerMinifigGprocNodes();
 
@@ -90,7 +89,7 @@ describe('minifig unwrap + meshmaps', () => {
     expect(flipped).toBe(uvA.length / 2);
   });
 
-  it.skipIf(!isW3dtsMonoAvailable())('limbs use world-scaled UV (not a single parked texel)', () => {
+  it('limbs use world-scaled UV (not a single parked texel)', () => {
     bootstrapGProcRuntime();
     registerMinifigGprocNodes();
     const armGraph = JSON.parse(readPublic('/gproc/minifig-arm-r-generator.json')) as GProcGraph;

@@ -2,13 +2,17 @@
  * @file hidGamepadBridge.ts
  * @description Arcade drive axes (MK/DKR + plane) + HID poll into InputManager.
  *
- * npm `@naanouff/w3dts-core@0.0.37` / `input@0.0.21` do not resolve gamepad bindings.
- * We stamp `navigator.getGamepads()` onto the hardware snapshot every frame and
- * overwrite the axes / actions the race + hub systems actually read.
+ * Stamps `navigator.getGamepads()` onto the published input snapshot every frame
+ * (`writeGamepadHardware`) and overwrites the axes / actions the race + hub systems read.
+ * Chromium often hides the pad until a button is pressed; the first pad is compacted into slot 0.
  */
 
 import type { Engine } from '@naanouff/w3dts-core';
-import * as W3dtsInput from '@naanouff/w3dts-input';
+import {
+  GAMEPAD_SLOT_COUNT,
+  writeGamepadHardware,
+  type HardwareSnapshot as InputHardwareSnapshot,
+} from '@naanouff/w3dts-input';
 import {
   ARCADE_MK_OVERRIDES_JSON,
   resolveMkJumpHeld,
@@ -32,15 +36,6 @@ type GamepadSlotSnapshot = {
   mapping: string;
   buttons: { pressed: boolean; value: number }[];
   axes: number[];
-};
-
-type InputPkg = {
-  GAMEPAD_SLOT_COUNT?: number;
-  writeGamepadHardware?: (
-    snapshot: HardwareSnapshot,
-    slots: readonly (GamepadSlotSnapshot | null | undefined)[]
-  ) => void;
-  clearGamepadHardware?: (snapshot: HardwareSnapshot) => void;
 };
 
 type InputManagerHw = {
@@ -106,20 +101,10 @@ export function readLivePadSlots(slotCount: number): (GamepadSlotSnapshot | null
 
 /**
  * Always attach live pads on the snapshot (hub + MK resolvers read `hardware.gamepads`).
- * Prefers mono `writeGamepadHardware` when available.
  */
-function stampGamepadsOnHardware(hardware: HardwareSnapshot, pkg: InputPkg): void {
-  const slotCount = typeof pkg.GAMEPAD_SLOT_COUNT === 'number' ? pkg.GAMEPAD_SLOT_COUNT : 4;
-  const slots = readLivePadSlots(slotCount);
-  if (typeof pkg.writeGamepadHardware === 'function') {
-    pkg.writeGamepadHardware(hardware, slots);
-    return;
-  }
-  if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') {
-    delete hardware.gamepads;
-    return;
-  }
-  hardware.gamepads = slots;
+function stampGamepadsOnHardware(hardware: HardwareSnapshot): void {
+  const slots = readLivePadSlots(GAMEPAD_SLOT_COUNT);
+  writeGamepadHardware(hardware as InputHardwareSnapshot, slots);
 }
 
 function applyMkAxesAndActions(im: InputManagerHw): void {
@@ -146,15 +131,11 @@ export function installHidGamepadBridge(engine: Engine): boolean {
   if (im.__brickRacerHidGamepad) return true;
   im.__brickRacerHidGamepad = true;
 
-  const pkg = W3dtsInput as InputPkg;
-
   const original = im.resolveFromHardware.bind(engine.inputManager);
   im.resolveFromHardware = () => {
-    // Stamp before resolve so npm inputRuntime (if it ever learns gamepad kinds) sees pads.
-    stampGamepadsOnHardware(im.hardware, pkg);
+    stampGamepadsOnHardware(im.hardware);
     original();
-    // Re-stamp after: npm resolve must not leave us without `hardware.gamepads`.
-    stampGamepadsOnHardware(im.hardware, pkg);
+    stampGamepadsOnHardware(im.hardware);
     applyMkAxesAndActions(im);
   };
 

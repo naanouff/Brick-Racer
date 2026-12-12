@@ -65,7 +65,12 @@ Accents : jaune piste, mint ville, orange lab.
 
 Hiérarchie BOM (étapes / sous-étapes) à gauche + catalogue repliable à droite : [brick-lab-hierarchy.md](brick-lab-hierarchy.md) · [BRICK-HV](../sprints/BRICK-HV.md). La maquette `atelier.html` est mise à jour dans HV4.
 
+## Suite brick-lab (prefabs)
+
+Onglets Catalogue / Prefab dans le tiroir droit : [brick-lab-prefabs.md](brick-lab-prefabs.md) · [BRICK-PF](../sprints/BRICK-PF.md). Maquette mise à jour dans PF4.
+
 ## Hors de ce plan
 
 - Écrans joueur (`#title`, `#hub`, `#race-hud`), [`nav.js`](../mocup/js/nav.js), HUD de course produit ([BRICK-UI1](../sprints/BRICK-UI1.md)).
 - Structure d’étapes / sous-BOM dans le schéma (→ HV).
+- Catalogue d’assemblages préfaits (→ PF).

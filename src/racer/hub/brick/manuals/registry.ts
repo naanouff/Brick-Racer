@@ -1,6 +1,10 @@
 /**
  * @file registry.ts
  * @description Brick manuals for brick-lab hot-swap (eager glob — DC1a).
+ *
+ * ED4: while the editor is saving/editing a stem, callers should prefer the live
+ * editor manual over `getBrickManual(stem)` so a disk write cannot respawn over WIP.
+ * Vite also ignores `manuals/*.manual.json` watches (see electron.vite.config.ts).
  */
 
 import type { BrickManual } from '../manual/manualSchema';
@@ -24,6 +28,22 @@ for (const [path, mod] of Object.entries(modules)) {
   const manual = unwrap(mod);
   const stem = stemFromPath(path);
   byId.set(stem, manual);
+}
+
+/** Stem currently open in the brick-lab editor (null = none). */
+let editingManualStem: string | null = null;
+
+export function setEditingManualStem(stem: string | null): void {
+  editingManualStem = stem && stem !== 'untitled' ? stem : null;
+}
+
+export function getEditingManualStem(): string | null {
+  return editingManualStem;
+}
+
+/** True when `id` is the stem being edited — skip registry-driven respawn. */
+export function isEditingManualStem(id: string | null | undefined): boolean {
+  return id != null && editingManualStem != null && id === editingManualStem;
 }
 
 export type BrickManualId = string;

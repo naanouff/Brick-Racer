@@ -6,6 +6,9 @@
 import {
   BRICK_CATALOG,
   SEED_PART_IDS,
+  findCatalogParts,
+  findPartsQueryError,
+  geometryFromName,
   indexMasterParts,
   loadMasterIndex,
   promotePartsFromMaster,
@@ -15,6 +18,7 @@ import {
   seedPartCount,
   upsertStaging,
   type BrickPartDef,
+  type FindPartsQuery,
   type MasterIndexEntry,
 } from '../../../hub/brick/catalog';
 import { isBrickColorId, isBrickPartId } from '../../../hub/brick/brickCatalog';
@@ -22,6 +26,7 @@ import { validateManual } from '../../../hub/brick/manual';
 import {
   cellKey,
   isRotDeg,
+  isVacantFootprintCell,
   rotatedFootprint,
   type RotDeg,
 } from '../../../hub/brick/manual/partFootprint';
@@ -32,9 +37,11 @@ import {
 import {
   buildOccupancy,
   createEmptyEditorState,
+  ensureActiveStepId,
   createEditorOpId,
   findOpAtCell,
   footprintCollides,
+  placeEditorPrefab,
   pushUndo,
   redoEditor,
   removeEditorBrick,
@@ -63,6 +70,7 @@ export type McpBrickSpec = {
 export type McpCommand =
   | { type: 'status' }
   | { type: 'list_parts' }
+  | ({ type: 'find_parts' } & FindPartsQuery)
   | { type: 'list_colors' }
   | { type: 'get_assembly' }
   | { type: 'place_bricks'; bricks: McpBrickSpec[]; dryRun?: boolean }
@@ -196,24 +204,47 @@ export function mcpCommandNeedsSceneSync(type: string): boolean {
  * Map a saved manual's brick ops into place_bricks specs, translated by world `at`.
  * Local coords in the manual stay relative to the module origin; `at` is the world min corner offset.
  */
+type ManualOpLike = {
+  op?: string;
+  part?: string;
+  color?: string;
+  at?: number[];
+  rot?: number;
+};
+
+type ManualStepLike = {
+  ops?: readonly ManualOpLike[];
+  substeps?: readonly ManualStepLike[];
+};
+
+function flattenManualOpsLike(steps: readonly ManualStepLike[]): ManualOpLike[] {
+  const out: ManualOpLike[] = [];
+  const walk = (step: ManualStepLike): void => {
+    if (Array.isArray(step.ops)) out.push(...step.ops);
+    if (Array.isArray(step.substeps)) {
+      for (const child of step.substeps) walk(child);
+    }
+  };
+  for (const step of steps) walk(step);
+  return out;
+}
+
 export function bricksFromManualOffset(
-  manual: { steps: readonly { ops: readonly { op?: string; part?: string; color?: string; at?: number[]; rot?: number }[] }[] },
+  manual: { steps: readonly ManualStepLike[] },
   at: readonly [number, number, number]
 ): McpBrickSpec[] {
   const [ox, oy, oz] = at;
   const out: McpBrickSpec[] = [];
-  for (const step of manual.steps) {
-    for (const op of step.ops) {
-      if (op.op !== 'brick' || typeof op.part !== 'string' || typeof op.color !== 'string') continue;
-      if (!Array.isArray(op.at) || op.at.length !== 3) continue;
-      const spec: McpBrickSpec = {
-        part: op.part,
-        color: op.color,
-        at: [op.at[0]! + ox, op.at[1]! + oy, op.at[2]! + oz],
-      };
-      if (op.rot === 90 || op.rot === 180 || op.rot === 270) spec.rot = op.rot;
-      out.push(spec);
-    }
+  for (const op of flattenManualOpsLike(manual.steps)) {
+    if (op.op !== 'brick' || typeof op.part !== 'string' || typeof op.color !== 'string') continue;
+    if (!Array.isArray(op.at) || op.at.length !== 3) continue;
+    const spec: McpBrickSpec = {
+      part: op.part,
+      color: op.color,
+      at: [op.at[0]! + ox, op.at[1]! + oy, op.at[2]! + oz],
+    };
+    if (op.rot === 90 || op.rot === 180 || op.rot === 270) spec.rot = op.rot;
+    out.push(spec);
   }
   return out;
 }
@@ -241,6 +272,7 @@ function occAddBrick(
   for (let x = 0; x < fx; x++) {
     for (let y = 0; y < fy; y++) {
       for (let z = 0; z < fz; z++) {
+        if (isVacantFootprintCell(part, rot, x, z)) continue;
         occ.add(cellKey(sx + x, py + y, sz + z));
       }
     }
@@ -259,6 +291,7 @@ function collisionDetail(
   for (let x = 0; x < fx; x++) {
     for (let y = 0; y < fy; y++) {
       for (let z = 0; z < fz; z++) {
+        if (isVacantFootprintCell(part, rot, x, z)) continue;
         const cx = sx + x;
         const cy = py + y;
         const cz = sz + z;
@@ -315,10 +348,12 @@ function placeBricksBatch(
       continue;
     }
 
+    const stepId = ensureActiveStepId(state);
     if (dryRun) {
       const id = `dry${i}`;
       const op: EditorBrickOp = {
         id,
+        stepId,
         op: 'brick',
         part: b.part as EditorBrickOp['part'],
         color: b.color as EditorBrickOp['color'],
@@ -334,6 +369,7 @@ function placeBricksBatch(
       state.rot = rot;
       const op: EditorBrickOp = {
         id: createEditorOpId(),
+        stepId,
         op: 'brick',
         part: b.part as EditorBrickOp['part'],
         color: b.color as EditorBrickOp['color'],
@@ -394,6 +430,18 @@ function runMacro(
   return placeBricksBatch(state, bricks as McpBrickSpec[], dryRun);
 }
 
+function toListedPart(part: BrickPartDef) {
+  return {
+    id: part.id,
+    name: part.name,
+    footprint: part.footprint,
+    category: part.category,
+    ldrawId: part.ldrawId ?? null,
+    source: SEED_PART_IDS.has(part.id) ? ('seed' as const) : ('staging' as const),
+    geometry: part.geometry ?? geometryFromName(part.name),
+  };
+}
+
 /**
  * Apply one MCP command. Mutates `ctx.state` in place when editing.
  * Caller syncs React state / scene after mutations.
@@ -425,15 +473,19 @@ export async function applyMcpCommand(
     case 'list_parts':
       return {
         ok: true,
-        parts: BRICK_CATALOG.parts.map((p) => ({
-          id: p.id,
-          name: p.name,
-          footprint: p.footprint,
-          category: p.category,
-          ldrawId: p.ldrawId ?? null,
-          source: SEED_PART_IDS.has(p.id) ? 'seed' : 'staging',
-        })),
+        parts: BRICK_CATALOG.parts.map(toListedPart),
       };
+    case 'find_parts': {
+      const { type: _type, ...query } = cmd;
+      const error = findPartsQueryError(query);
+      if (error) return { ok: false, error };
+      const found = findCatalogParts(BRICK_CATALOG.parts, query);
+      return {
+        ok: true,
+        parts: found.parts.map(toListedPart),
+        truncated: found.truncated,
+      };
+    }
     case 'list_colors':
       return {
         ok: true,
@@ -450,11 +502,23 @@ export async function applyMcpCommand(
         title: ctx.state.title,
         ops: ctx.state.ops.map((o) => ({
           id: o.id,
+          stepId: o.stepId,
           part: o.part,
           color: o.color,
           at: o.at,
           rot: o.rot ?? 0,
         })),
+        steps: ctx.state.steps.map(function mapStep(s): {
+          id: string;
+          title: string;
+          children: ReturnType<typeof mapStep>[];
+        } {
+          return {
+            id: s.id,
+            title: s.title,
+            children: s.children.map(mapStep),
+          };
+        }),
       };
     case 'place_bricks':
       return placeBricksBatch(ctx.state, cmd.bricks, Boolean(cmd.dryRun));
@@ -729,14 +793,33 @@ export async function applyMcpCommand(
             : 'manuel invalide',
         };
       }
-      const bricks = bricksFromManualOffset(checked.manual, cmd.at);
-      if (bricks.length === 0) return { ok: false, error: 'assemblage vide' };
-      const placed = placeBricksBatch(ctx.state, bricks, Boolean(cmd.dryRun));
+      const placed = placeEditorPrefab(
+        ctx.state,
+        checked.manual,
+        cmd.at as [number, number, number],
+        checked.manual.title ?? stem,
+        Boolean(cmd.dryRun)
+      );
+      if (!placed.ok) {
+        return {
+          ok: false,
+          error: placed.error ?? 'pose prefab échouée',
+          rejected: placed.rejected,
+          dryRun: Boolean(cmd.dryRun),
+          stem,
+          at: cmd.at,
+          placedCount: 0,
+        };
+      }
       return {
-        ...placed,
+        ok: true,
+        placed: placed.placed,
+        rejected: placed.rejected,
+        dryRun: Boolean(cmd.dryRun),
         stem,
         at: cmd.at,
-        placedCount: Array.isArray(placed.placed) ? placed.placed.length : 0,
+        placedCount: placed.placed.length,
+        stepId: placed.stepId,
       };
     }
     case 'promote_status':

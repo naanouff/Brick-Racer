@@ -25,6 +25,35 @@ export function rotatedFootprint(
   return [sx, py, sz];
 }
 
+/**
+ * Same as {@link rotatedFootprint}, or a 1×1×1 cell when the id is not in the catalog.
+ * The editor uses this so one unknown part cannot hide the brush or wipe the view.
+ */
+export function rotatedFootprintOrCell(
+  partId: string,
+  rot: RotDeg = 0
+): [number, number, number] {
+  try {
+    return rotatedFootprint(partId as BrickPartId, rot);
+  } catch {
+    return [1, 1, 1];
+  }
+}
+
+/**
+ * 27263 is a 2×2 tile with one corner missing.
+ * At rot 0 the hole is the AABB min (game −X, −Z). The mesh yaw is clockwise
+ * from above, so rot 90 puts the hole at max X and rot 270 at max Z.
+ */
+export function isVacantFootprintCell(partId: string, rot: RotDeg, x: number, z: number): boolean {
+  if (partId !== '27263') return false;
+  const [fx, , fz] = rotatedFootprint(partId, rot);
+  if (rot === 0) return x === 0 && z === 0;
+  if (rot === 90) return x === fx - 1 && z === 0;
+  if (rot === 180) return x === fx - 1 && z === fz - 1;
+  return x === 0 && z === fz - 1;
+}
+
 export function isRotDeg(v: unknown): v is RotDeg {
   return v === 0 || v === 90 || v === 180 || v === 270;
 }
@@ -42,7 +71,7 @@ export function gridMinToWorldCenter(
   partId: BrickPartId,
   rot: RotDeg = 0
 ): [number, number, number] {
-  const [fx, fy, fz] = rotatedFootprint(partId, rot);
+  const [fx, fy, fz] = rotatedFootprintOrCell(partId, rot);
   return [
     origin[0] + (sx + fx * 0.5) * S,
     origin[1] + (py + fy * 0.5) * P,

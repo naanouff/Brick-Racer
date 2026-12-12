@@ -63,9 +63,13 @@ Chaque ticket de code : `pnpm test` + `pnpm check`. Aucun commit sans demande. T
 | [BrickLabBuildPanel.tsx](../../src/renderer/brickLab/BrickLabBuildPanel.tsx) / [main.tsx](../../src/renderer/main.tsx) | Portail `hierarchyHost` |
 | [docs/mocup/atelier.html](../mocup/atelier.html) | Canon visuel brick-lab |
 
+## Suite : prefabs
+
+Onglets Catalogue / Prefab, pose d’assemblages préfaits : [brick-lab-prefabs.md](brick-lab-prefabs.md) · [BRICK-PF](../sprints/BRICK-PF.md) (même branche `feature/brick-lab-hierarchy`).
+
 ## Hors de ce plan
 
 - Réordonnancement / création / renommage d’étapes dans l’UI.
-- Sous-assemblages = fichiers manuels séparés (`place_assembly` reste un flatten runtime).
+- Sous-assemblages = fichiers manuels séparés (`place_assembly` reste un flatten runtime) — catalogue prefab UI → PF.
 - Coque joueur [BRICK-UI1](../sprints/BRICK-UI1.md).
 - Édition multi-sélection ou masquage 3D des nœuds.

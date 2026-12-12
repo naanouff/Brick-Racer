@@ -239,5 +239,11 @@
         }
       ]
     }
-  ]
+  ],
+  "prefab": {
+    "category": "decor",
+    "tags": [
+      "sol"
+    ]
+  }
 }

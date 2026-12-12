@@ -12,6 +12,7 @@ import {
   partSizeMeters,
   validateManual,
 } from '../src/racer/hub/brick';
+import { registerPartRuntime } from '../src/racer/hub/brick/catalog/loadCatalog';
 import fountainManual from '../src/racer/hub/brick/manuals/fountain.manual.json';
 
 describe('validateManual', () => {
@@ -59,6 +60,32 @@ describe('assembleManual + bakeShell', () => {
     const shell = bakeShell(assembled.bricks, assembled.occupancy, true);
     expect(shell.report.kept).toBeLessThan(shell.report.total);
     expect(shell.report.culled).toBeGreaterThan(0);
+  });
+
+  it('lets a 1x1 sit in the cut corner of 27263', () => {
+    registerPartRuntime({
+      id: '27263',
+      name: 'Tile 2 x 2 Corner',
+      category: 'tile',
+      footprint: [2, 1, 2],
+      mesh: { status: 'box' },
+    });
+    const assembled = assembleManual({
+      id: 'cut-corner',
+      version: 1,
+      origin: [0, 0, 0],
+      envelope: { size: [8, 3, 16] },
+      steps: [
+        {
+          title: 'notch',
+          ops: [
+            { op: 'brick', part: '3070', color: 'dark_blue', at: [2, 1, 11] },
+            { op: 'brick', part: '27263', color: 'dark_blue', at: [2, 1, 10], rot: 270 },
+          ],
+        },
+      ],
+    });
+    expect(assembled.bricks).toHaveLength(2);
   });
 
   it('throws on overlapping bricks', () => {
