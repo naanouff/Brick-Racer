@@ -17,19 +17,29 @@ export type BrickLabViewPref = (typeof VIEWS)[number];
 export type { BrickManualId };
 export { isBrickManualId };
 
-export function readBrickLabManualId(): BrickManualId {
+/** Saved landmark stem for HUD reload; null = empty editor boot (no default fountain). */
+export function readBrickLabManualId(): BrickManualId | null {
   try {
     const raw = sessionStorage.getItem(MANUAL_KEY);
     if (isBrickManualId(raw)) return raw;
   } catch {
     /* ignore */
   }
-  return 'fountain';
+  return null;
 }
 
 export function writeBrickLabManualId(id: BrickManualId): void {
   try {
     sessionStorage.setItem(MANUAL_KEY, id);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Drop saved landmark so a later shell toggle cannot respawn fountain. */
+export function clearBrickLabManualId(): void {
+  try {
+    sessionStorage.removeItem(MANUAL_KEY);
   } catch {
     /* ignore */
   }

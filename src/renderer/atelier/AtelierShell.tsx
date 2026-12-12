@@ -71,7 +71,7 @@ export type AtelierShellProps = {
   cc: CcTier;
   debugTex: boolean;
   renderQuality: RenderQuality;
-  brickManual: BrickManualId;
+  brickManual: BrickManualId | null;
   brickShell: boolean;
   brickStats: string | null;
   brickLabView: BrickLabView;

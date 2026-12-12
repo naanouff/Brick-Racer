@@ -106,6 +106,7 @@ Fait quand :
 - DnD / rename d’étapes (hors HV).
 - Coque joueur [BRICK-UI1](BRICK-UI1.md).
 - Store `prefabs/*.prefab.json` séparé des manuels → [BRICK-PS](BRICK-PS.md).
+- Dossier prefabs configurable → [BRICK-PP](BRICK-PP.md).
 
 ---
 
@@ -117,4 +118,6 @@ Fait quand :
 | **LT** | MCP `place_assembly` |
 | **HV** | Sous-étapes + hiérarchie + volets |
 | **PF** | Catalogue d’assemblages préfaits + onglets tiroir |
+| **PS** | Store `prefabs/` dédié |
+| **PP** | Chemin du store configurable |
 | **PS** | Store `prefabs/` dédié (suite) |

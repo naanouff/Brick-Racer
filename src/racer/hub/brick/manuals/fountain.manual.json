@@ -328,11 +328,5 @@
         }
       ]
     }
-  ],
-  "prefab": {
-    "category": "decor",
-    "tags": [
-      "landmark"
-    ]
-  }
+  ]
 }

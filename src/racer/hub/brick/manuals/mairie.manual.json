@@ -721,11 +721,5 @@
         }
       ]
     }
-  ],
-  "prefab": {
-    "category": "batiment",
-    "tags": [
-      "facade"
-    ]
-  }
+  ]
 }

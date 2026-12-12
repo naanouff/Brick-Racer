@@ -24,6 +24,7 @@ import {
   type BrickLabView,
 } from '../levels/brickLab/brickLabCamera';
 import { spawnBrickLab } from '../levels/brickLab/spawnBrickLab';
+import { emptyBrickLabManual } from '../levels/brickLab/editor/editorIo';
 import { spawnCatalogLab } from '../levels/catalogLab/spawnCatalogLab';
 import { buildRaceTestTriggers, raceSpawnForVehicle } from '../levels/raceTest';
 import { getLevelSpec, isLevelId, type LevelId } from '../levels/registry';
@@ -51,11 +52,7 @@ import {
   type CatalogMeshPreviewResult,
   type CatalogPreviewOpts,
 } from '../hub/brick/catalog/spawnCatalogPreview';
-import {
-  readBrickLabManualId,
-  readBrickLabShell,
-  readBrickLabView,
-} from '../hub/brick/manuals/labPrefs';
+import { clearBrickLabManualId, readBrickLabView } from '../hub/brick/manuals/labPrefs';
 
 function arcadeContextForLevel(id: LevelId): {
   spawn: LevelSpawnPose;
@@ -318,9 +315,11 @@ export class SceneDirector {
       if (id === 'city-test') {
         ({ rootEntityIds } = await spawnCityTest(this.engine));
       } else if (id === 'brick-lab') {
+        // Editor owns the scene — boot empty (no prefs landmark / fountain).
+        clearBrickLabManualId();
         const lab = await spawnBrickLab(this.engine, {
-          manualId: readBrickLabManualId(),
-          shell: readBrickLabShell(),
+          manual: emptyBrickLabManual(),
+          shell: false,
         });
         rootEntityIds = lab.rootEntityIds;
         this.brickLabBrickIds = lab.brickEntityIds;

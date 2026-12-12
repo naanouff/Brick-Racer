@@ -11,7 +11,7 @@ import {
   type BrickManual,
   type ManualBrickOp,
 } from '../src/racer/hub/brick/manual';
-import { BRICK_PREFAB_IDS, getBrickPrefab } from '../src/racer/hub/brick/prefabs/registry';
+import { BRICK_PREFAB_IDS } from '../src/racer/hub/brick/prefabs/registry';
 
 const brick = (
   part: ManualBrickOp['part'],
@@ -78,15 +78,15 @@ describe('validateManual prefab meta (PF1)', () => {
     ]);
   });
 
-  it('prefab store entries have a known prefab category', () => {
-    expect(BRICK_PREFAB_IDS.length).toBeGreaterThanOrEqual(5);
+  it('ships no built-in prefabs (user-created store only)', () => {
+    expect(BRICK_PREFAB_IDS).toEqual([]);
     expect(BRICK_PREFAB_IDS).not.toContain('31105-toy-store');
-    for (const stem of BRICK_PREFAB_IDS) {
-      const meta = getBrickPrefab(stem).prefab!;
-      expect(meta, stem).toBeTruthy();
-      expect(isPrefabCategory(meta.category), stem).toBe(true);
-      const shell = baseManual({ prefab: meta });
-      expect(validateManual(shell).ok, stem).toBe(true);
-    }
+    expect(BRICK_PREFAB_IDS).not.toContain('fountain');
+  });
+
+  it('accepts a user prefab shell for the store', () => {
+    const shell = baseManual({ prefab: { category: 'decor', tags: ['user'] } });
+    expect(validateManual(shell).ok).toBe(true);
+    expect(isPrefabCategory('decor')).toBe(true);
   });
 });

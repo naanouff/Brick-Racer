@@ -4,7 +4,7 @@
  */
 
 import { useMemo, useState, type ReactElement } from 'react';
-import { LayoutGrid, LayoutList } from 'lucide-react';
+import { LayoutGrid, LayoutList, Plus } from 'lucide-react';
 import {
   PREFAB_CATEGORIES,
   type PrefabCategory,
@@ -40,6 +40,8 @@ export type BrickPrefabPanelProps = {
   activeStem: string | null;
   onBrush: (entry: PrefabEntry) => void;
   onEdit: (entry: PrefabEntry) => void;
+  /** Start an empty user prefab (PS store — no shipped prefabs). */
+  onNewPrefab?: () => void;
 };
 
 function PrefabThumb(props: { stem: string; title: string }): ReactElement {
@@ -51,7 +53,7 @@ function PrefabThumb(props: { stem: string; title: string }): ReactElement {
 }
 
 export function BrickPrefabPanel(props: BrickPrefabPanelProps): ReactElement {
-  const { entries, activeStem, onBrush, onEdit } = props;
+  const { entries, activeStem, onBrush, onEdit, onNewPrefab } = props;
   const [category, setCategory] = useState<PrefabCategory | 'all'>('all');
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -112,6 +114,14 @@ export function BrickPrefabPanel(props: BrickPrefabPanelProps): ReactElement {
         </div>
       </div>
 
+      <div className="br-atelier-chips" role="group" aria-label="Actions prefab">
+        {onNewPrefab ? (
+          <button type="button" className="br-atelier-chip br-atelier-chip--accent" onClick={onNewPrefab}>
+            <Plus {...LI} /> Nouveau prefab
+          </button>
+        ) : null}
+      </div>
+
       <div className="br-atelier-chips" role="group" aria-label="Catégorie prefab">
         {(['all', ...PREFAB_CATEGORIES] as const).map((c) => (
           <button
@@ -129,8 +139,8 @@ export function BrickPrefabPanel(props: BrickPrefabPanelProps): ReactElement {
       {filtered.length === 0 ? (
         <p className="br-atelier-empty">
           {category === 'all'
-            ? 'Aucun prefab — enregistrez une construction avec la case Prefab.'
-            : `Aucun prefab ${CAT_LABEL[category]} — enregistrez une construction avec cette catégorie.`}
+            ? 'Aucun prefab — créez-en un avec « Nouveau prefab », puis sauvegardez.'
+            : `Aucun prefab ${CAT_LABEL[category]} — créez-en un et choisissez cette catégorie à la sauvegarde.`}
         </p>
       ) : viewMode === 'grid' ? (
         <div className="br-catalog__grid" role="listbox" aria-label="Prefabs">

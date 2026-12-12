@@ -119,6 +119,7 @@ import {
   RectangleVertical,
   Rotate3d,
   RotateCw,
+  Settings,
   Square,
   Undo2,
 } from 'lucide-react';
@@ -217,6 +218,11 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     const [saveErr, setSaveErr] = useState<string | null>(null);
     const [saveAsPrefab, setSaveAsPrefab] = useState(false);
     const [savePrefabCategory, setSavePrefabCategory] = useState<PrefabCategory>('autre');
+    const [prefsOpen, setPrefsOpen] = useState(false);
+    const [prefsDir, setPrefsDir] = useState('');
+    const [prefsDefaultDir, setPrefsDefaultDir] = useState('');
+    const [prefsCustom, setPrefsCustom] = useState(false);
+    const [prefsErr, setPrefsErr] = useState<string | null>(null);
     const [prefabEntries, setPrefabEntries] = useState<PrefabEntry[]>(() => listPrefabs());
     const [studGridOn, setStudGridOn] = useState(() => readBrickLabStudGrid());
     const studGridOnRef = useRef(studGridOn);
@@ -273,7 +279,6 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       setSetSession(snapshot);
       return snapshot;
     }, []);
-    const draftRestoredRef = useRef(state.ops.length > 0 || state.stem !== 'untitled');
     /** Skip one dirty mark after load / new / checkpoint restore. */
     const skipDirtyRef = useRef(true);
     const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -314,6 +319,73 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
     useEffect(() => {
       void refreshPrefabs();
     }, [refreshPrefabs]);
+
+    const applyPrefsSnapshot = useCallback(
+      (snap: { prefabDir: string; defaultPrefabDir: string; isCustom: boolean }) => {
+        setPrefsDir(snap.prefabDir);
+        setPrefsDefaultDir(snap.defaultPrefabDir);
+        setPrefsCustom(snap.isCustom);
+        setPrefsErr(null);
+      },
+      []
+    );
+
+    const openPrefs = useCallback(async (): Promise<void> => {
+      setPrefsOpen(true);
+      setPrefsErr(null);
+      const get = window.brickRacer?.getBrickLabPrefs;
+      if (!get) {
+        setPrefsErr('Préférences indisponibles (hors Electron)');
+        return;
+      }
+      try {
+        applyPrefsSnapshot(await get());
+      } catch (err) {
+        setPrefsErr(err instanceof Error ? err.message : String(err));
+      }
+    }, [applyPrefsSnapshot]);
+
+    const onBrowsePrefabDir = useCallback(async (): Promise<void> => {
+      const browse = window.brickRacer?.browseBrickPrefabDir;
+      if (!browse) {
+        setPrefsErr('Parcourir indisponible (hors Electron)');
+        return;
+      }
+      try {
+        const res = await browse();
+        if (!res.ok) {
+          if (!('canceled' in res && res.canceled)) {
+            setPrefsErr(res.error ?? 'Parcourir échoué');
+          }
+          return;
+        }
+        applyPrefsSnapshot(res);
+        await refreshPrefabs();
+        setMsg(`Dossier prefabs · ${res.prefabDir}`);
+      } catch (err) {
+        setPrefsErr(err instanceof Error ? err.message : String(err));
+      }
+    }, [applyPrefsSnapshot, refreshPrefabs]);
+
+    const onResetPrefabDir = useCallback(async (): Promise<void> => {
+      const setDir = window.brickRacer?.setBrickPrefabDir;
+      if (!setDir) {
+        setPrefsErr('Réinitialiser indisponible (hors Electron)');
+        return;
+      }
+      try {
+        const res = await setDir(null);
+        if (!res.ok) {
+          setPrefsErr(res.error);
+          return;
+        }
+        applyPrefsSnapshot(res);
+        await refreshPrefabs();
+        setMsg('Dossier prefabs · défaut repo');
+      } catch (err) {
+        setPrefsErr(err instanceof Error ? err.message : String(err));
+      }
+    }, [applyPrefsSnapshot, refreshPrefabs]);
 
     /** CF2 — reload BC1 staging into runtime catalog on brick-lab mount. */
     useEffect(() => {
@@ -403,6 +475,30 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       setState(next);
       syncScene(next);
       setMsg('Nouvelle structure');
+    }, [syncScene]);
+
+    /** Empty editor tagged as prefab — user builds then saves into prefabs/. */
+    const onNewPrefab = useCallback((): void => {
+      if (stateRef.current.ops.length > 0) {
+        const ok = window.confirm(
+          'Remplacer la scène actuelle par un nouveau prefab vide ?'
+        );
+        if (!ok) return;
+      }
+      clearEditorDraft();
+      setEditingManualStem(null);
+      skipDirtyRef.current = true;
+      const next = createEmptyEditorState('untitled', 'Nouveau prefab');
+      next.prefab = { category: 'autre' };
+      setSetSession(null);
+      setState(next);
+      syncScene(next);
+      setSaveAsPrefab(true);
+      setSavePrefabCategory('autre');
+      setSaveStem('');
+      setSaveErr(null);
+      setSaveOpen(true);
+      setMsg('Nouveau prefab — choisissez un nom, construisez, sauvez');
     }, [syncScene]);
 
     const onCheckpointSet = useCallback(async (): Promise<void> => {
@@ -515,10 +611,9 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
       setMsg(`Nouvel assemblage · ${stem}`);
     }, [syncScene]);
 
-    /** After remount, push restored draft back into the 3D scene. */
+    /** Push editor state into the 3D scene on mount (clears empty boot / leftover landmarks). */
     useEffect(() => {
-      if (!host || !draftRestoredRef.current) return;
-      draftRestoredRef.current = false;
+      if (!host) return;
       syncScene(stateRef.current);
     }, [host, syncScene]);
 
@@ -1469,6 +1564,17 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         >
           <Undo2 {...LI} />
         </button>
+        <span className="br-brick-toolbar__sep" aria-hidden="true" />
+        <button
+          type="button"
+          className={chipClass(prefsOpen, 'icon')}
+          title="Paramètres"
+          aria-label="Paramètres"
+          aria-pressed={prefsOpen}
+          onClick={() => void openPrefs()}
+        >
+          <Settings {...LI} />
+        </button>
         <span className="br-brick-toolbar__meta">
           {state.tool === 'select'
             ? state.selectedOpId
@@ -1561,6 +1667,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         onEdit={(entry) => {
           void onLoadStem(entry.stem, true);
         }}
+        onNewPrefab={onNewPrefab}
       />
     );
 
@@ -1589,6 +1696,58 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
           <button type="button" className={chipClass(false, 'ghost')} onClick={() => setLoadOpen(false)}>
             Fermer
           </button>
+        </div>
+      </div>
+    ) : null;
+
+    const prefsDialog = prefsOpen ? (
+      <div className="br-build__dialog br-build__dialog--overlay" role="dialog" aria-modal="true">
+        <div className="br-build__dialog-card">
+          <p className="br-atelier-label">Paramètres</p>
+          <label className="br-atelier-field">
+            <span className="br-atelier-label">Dossier prefabs</span>
+            <input
+              className="br-atelier-input"
+              type="text"
+              readOnly
+              value={prefsDir}
+              spellCheck={false}
+              aria-label="Dossier prefabs"
+            />
+          </label>
+          {prefsCustom ? (
+            <p className="br-atelier-meta">Personnalisé (défaut : {prefsDefaultDir})</p>
+          ) : (
+            <p className="br-atelier-meta">Défaut dépôt</p>
+          )}
+          {prefsErr ? <p className="br-catalog__error">{prefsErr}</p> : null}
+          <div className="br-build__dialog-actions">
+            <button
+              type="button"
+              className={chipClass(true, 'accent')}
+              onClick={() => void onBrowsePrefabDir()}
+            >
+              Parcourir
+            </button>
+            <button
+              type="button"
+              className={chipClass(false, 'ghost')}
+              disabled={!prefsCustom}
+              onClick={() => void onResetPrefabDir()}
+            >
+              Réinitialiser
+            </button>
+            <button
+              type="button"
+              className={chipClass(false, 'ghost')}
+              onClick={() => {
+                setPrefsOpen(false);
+                setPrefsErr(null);
+              }}
+            >
+              Fermer
+            </button>
+          </div>
         </div>
       </div>
     ) : null;
@@ -1678,6 +1837,7 @@ export const BrickLabBuildPanel = forwardRef<BrickLabBuildHandle, BrickLabBuildP
         {hierarchyEl ? createPortal(hierarchy, hierarchyEl) : null}
         {loadDialog ? createPortal(loadDialog, document.body) : null}
         {saveDialog ? createPortal(saveDialog, document.body) : null}
+        {prefsDialog ? createPortal(prefsDialog, document.body) : null}
       </>
     );
   }

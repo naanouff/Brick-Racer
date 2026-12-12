@@ -20,7 +20,6 @@ import {
 import type { BrickManualId } from '../racer/hub/brick/manuals/registry';
 import { getBrickManual } from '../racer/hub/brick/manuals/registry';
 import {
-  readBrickLabManualId,
   readBrickLabOverlayOpacity,
   readBrickLabShell,
   readBrickLabView,
@@ -49,7 +48,8 @@ import {
 import { CatalogBrowserPanel } from './catalog/CatalogBrowserPanel';
 import './app.css';
 
-function brickLabStatsLine(manual: BrickManualId, shell: boolean): string | null {
+function brickLabStatsLine(manual: BrickManualId | null, shell: boolean): string | null {
+  if (!manual) return null;
   try {
     const r = manualToLandmark(getBrickManual(manual), { shell }).report;
     return `${manual} ${r.kept}/${r.total}`;
@@ -78,15 +78,13 @@ function App(): ReactElement {
   const [renderQuality] = useState<RenderQuality>(() =>
     resolveRenderQuality(typeof window !== 'undefined' ? window.location.search : '')
   );
-  const [brickManual, setBrickManual] = useState<BrickManualId>(() => readBrickLabManualId());
+  const [brickManual, setBrickManual] = useState<BrickManualId | null>(null);
   const [brickShell, setBrickShell] = useState(() => readBrickLabShell());
   const [brickLabView, setBrickLabView] = useState<BrickLabView>(() => readBrickLabView());
   const [brickOverlayOpacity, setBrickOverlayOpacity] = useState(() =>
     readBrickLabOverlayOpacity()
   );
-  const [brickStats, setBrickStats] = useState<string | null>(() =>
-    brickLabStatsLine(readBrickLabManualId(), readBrickLabShell())
-  );
+  const [brickStats, setBrickStats] = useState<string | null>(null);
   const [telemetry, setTelemetry] = useState<KartTelemetrySnapshot>(() => getKartTelemetry());
   const [fps, setFps] = useState(0);
   const [frameMs, setFrameMs] = useState(0);
@@ -251,6 +249,12 @@ function App(): ReactElement {
 
   const onToggleBrickShell = (on: boolean): void => {
     if (on === brickShell && levelId === 'brick-lab') return;
+    writeBrickLabShell(on);
+    setBrickShell(on);
+    if (!brickManual) {
+      setBrickStats(null);
+      return;
+    }
     reloadBrickLab(brickManual, on);
   };
 

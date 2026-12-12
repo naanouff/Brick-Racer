@@ -241,7 +241,10 @@ function expandOp(manual: BrickManual, bricks: AssembledBrick[], occupancy: Set<
 }
 
 /** Validate + expand a manual (or raw JSON) into poses. */
-export function assembleManual(raw: unknown): AssembleManualResult {
+export function assembleManual(
+  raw: unknown,
+  opts?: { allowEmpty?: boolean }
+): AssembleManualResult {
   const validated = validateManual(raw);
   if (!validated.ok) {
     throw new ManualAssembleError(formatManualIssues(validated.issues));
@@ -252,7 +255,7 @@ export function assembleManual(raw: unknown): AssembleManualResult {
   for (const op of flattenManualOps(manual)) {
     expandOp(manual, bricks, occupancy, op);
   }
-  if (bricks.length === 0) {
+  if (bricks.length === 0 && !opts?.allowEmpty) {
     throw new ManualAssembleError('assembly produced zero bricks');
   }
   return {

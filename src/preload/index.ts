@@ -92,6 +92,24 @@ contextBridge.exposeInMainWorld('brickRacer', {
     | { ok: true; stem: string; manual: unknown; path: string }
     | { ok: false; error: string }
   > => ipcRenderer.invoke('brick-prefab-read', stem),
+  /** Prefs: active prefab store directory. */
+  getBrickLabPrefs: (): Promise<{
+    prefabDir: string;
+    defaultPrefabDir: string;
+    isCustom: boolean;
+  }> => ipcRenderer.invoke('brick-lab-prefs-get'),
+  /** Prefs: set absolute prefab dir, or null to reset default. */
+  setBrickPrefabDir: (
+    dir: string | null
+  ): Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; error: string }
+  > => ipcRenderer.invoke('brick-lab-prefs-set-prefab-dir', dir),
+  /** Prefs: folder picker then set prefab dir. */
+  browseBrickPrefabDir: (): Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; canceled?: boolean; error?: string }
+  > => ipcRenderer.invoke('brick-lab-prefs-browse-prefab-dir'),
   /**
    * Dev MCP bus: register a command handler. Main sends `brick-lab-mcp-cmd` (id, cmd);
    * reply with `brick-lab-mcp-reply` (id, result).

@@ -5375,12 +5375,5 @@
         }
       ]
     }
-  ],
-  "prefab": {
-    "category": "batiment",
-    "tags": [
-      "facade",
-      "bolt"
-    ]
-  }
+  ]
 }

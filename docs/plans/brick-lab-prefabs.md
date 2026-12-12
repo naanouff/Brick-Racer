@@ -66,7 +66,8 @@ Chaque ticket de code : `pnpm test` + `pnpm check`. Aucun commit sans demande. T
 
 ## Suite : store dédié
 
-Séparation `manuals/` (sets / landmarks) vs `prefabs/` (modules réutilisables) : [brick-lab-prefab-store.md](brick-lab-prefab-store.md) · [BRICK-PS](../sprints/BRICK-PS.md).
+Séparation `manuals/` (sets / landmarks) vs `prefabs/` (modules réutilisables) : [brick-lab-prefab-store.md](brick-lab-prefab-store.md) · [BRICK-PS](../sprints/BRICK-PS.md).  
+Dossier prefabs configurable : [brick-lab-prefab-dir.md](brick-lab-prefab-dir.md) · [BRICK-PP](../sprints/BRICK-PP.md).
 
 ## Hors de ce plan
 

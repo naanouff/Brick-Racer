@@ -59,6 +59,21 @@ export interface BrickRacerApi {
   writeBrickPrefab?: (stem: string, json: unknown) => Promise<BrickManualWriteResult>;
   listBrickPrefabs?: () => Promise<BrickManualListResult>;
   readBrickPrefab?: (stem: string) => Promise<BrickManualReadResult>;
+  getBrickLabPrefs?: () => Promise<{
+    prefabDir: string;
+    defaultPrefabDir: string;
+    isCustom: boolean;
+  }>;
+  setBrickPrefabDir?: (
+    dir: string | null
+  ) => Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; error: string }
+  >;
+  browseBrickPrefabDir?: () => Promise<
+    | { ok: true; prefabDir: string; defaultPrefabDir: string; isCustom: boolean }
+    | { ok: false; canceled?: boolean; error?: string }
+  >;
   /** Dev MCP: subscribe to bus commands; returns unsubscribe. */
   onBrickLabMcpCommand?: (
     handler: (cmd: unknown) => unknown | Promise<unknown>

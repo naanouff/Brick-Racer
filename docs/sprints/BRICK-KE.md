@@ -122,5 +122,6 @@ Fait quand :
 | **HV** | Volets + arbre / BOM placée |
 | **PF** | Prefabs = assemblages réutilisables (onglets) |
 | **PS** | Store `prefabs/` séparé des manuels set |
+| **PP** | Chemin du store prefab configurable |
 | **KE** | BOM référencée par étape + checkpoint multi-assemblages |
 | **CF** | Promote BOM set → catalogue (orthogonal) |

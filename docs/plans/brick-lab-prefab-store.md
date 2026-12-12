@@ -74,6 +74,7 @@ Ordre : **PS1 → PS2 → PS3** (fondation) puis **PS4 → PS5** (save + migrati
 - Sous-dossiers par catégorie sur disque (filtre UI suffit).
 - Changer le schéma `BrickManual` / catégories.
 - Refonte Dockview UIM.
+- Dossier prefabs configurable (prefs + Parcourir) → [brick-lab-prefab-dir.md](brick-lab-prefab-dir.md) · [BRICK-PP](../sprints/BRICK-PP.md).
 
 ## Relation
 
@@ -82,3 +83,4 @@ Ordre : **PS1 → PS2 → PS3** (fondation) puis **PS4 → PS5** (save + migrati
 | **PF** | Onglets + pose prefab (méta dans manuals — historique) |
 | **KE** | Assemblages set dans `manuals/` + checkpoint |
 | **PS** | Store `prefabs/` séparé ; Prefab UI sans pollution kit |
+| **PP** | Chemin du store configurable |

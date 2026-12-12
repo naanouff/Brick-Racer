@@ -13,7 +13,7 @@ import {
 import { spawnBrickLandmark } from '../../hub/brick/spawnBrickLandmark';
 import { spawnLandmarkLdraw } from '../../hub/brick/spawnLandmarkLdraw';
 import { spawnLevel, type SpawnLevelResult } from '../shared';
-import { manualForLabView } from './editor/editorIo';
+import { emptyBrickLabManual, manualForLabView } from './editor/editorIo';
 import { brickLabSpec } from './brickLabSpec';
 
 export type BrickLabSpawnOpts = {
@@ -40,7 +40,8 @@ export async function spawnBrickLab(
   engine: IEngineContext,
   opts?: BrickLabSpawnOpts
 ): Promise<BrickLabSpawnResult> {
-  const manualId = opts?.manualId ?? opts?.manual?.id?.replace(/^landmark\./, '') ?? 'fountain';
+  const manualId =
+    opts?.manualId ?? opts?.manual?.id?.replace(/^landmark\./, '') ?? 'untitled';
   const shell = opts?.shell !== false;
   const result = opts?.bricksOnly
     ? { rootEntityIds: [] as Entity[], entityById: new Map<string, Entity>() }
@@ -58,7 +59,11 @@ export async function spawnBrickLab(
     );
   }
 
-  const source = opts?.manual ?? getBrickManual(manualId as BrickManualId);
+  const source =
+    opts?.manual ??
+    (opts?.manualId
+      ? getBrickManual(opts.manualId as BrickManualId)
+      : emptyBrickLabManual(manualId));
   // Lab centers the build at world origin for orbit framing.
   const view = manualForLabView({
     ...source,
@@ -69,7 +74,18 @@ export async function spawnBrickLab(
       `[BrickLab] pièces hors catalogue ignorées à l'affichage : ${[...new Set(view.skipped)].join(', ')}`
     );
   }
-  const built = manualToLandmark(view.manual, { shell });
+  const built = manualToLandmark(view.manual, { shell, allowEmpty: true });
+  if (built.spec.poses.length === 0) {
+    return {
+      ...result,
+      brickEntityIds: [],
+      report: built.report,
+      batches: 0,
+      manualId,
+      shell,
+      ldraw: true,
+    };
+  }
   const ldrawEntities = await spawnLandmarkLdraw(engine, built.spec);
   const brickEntityIds = ldrawEntities ?? spawnBrickLandmark(engine, built.spec);
   if (!ldrawEntities) {

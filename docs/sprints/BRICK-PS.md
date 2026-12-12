@@ -59,9 +59,10 @@ Fait quand :
 
 Fait quand :
 
-- [x] Déplacés en `*.prefab.json` : `10359-cypress`, `fountain`, `pad`, `gate`, `garage`, `vinyle`, `mairie`, `tower`.
-- [x] `31105-toy-store.manual.json` : méta `prefab` retirée ; reste dans `manuals/`.
-- [x] `fountainKit` importe `prefabs/fountain.prefab.json`.
+- [x] Landmarks (`fountain`, `garage`, …) restent dans `manuals/` **sans** méta `prefab`.
+- [x] Store `prefabs/` vide au départ (prefabs **créés par l’utilisateur** uniquement).
+- [x] `31105-toy-store.manual.json` : sans méta `prefab`.
+- [x] Bouton **Nouveau prefab** dans l’onglet Prefab.
 - [x] Tests liste / registry.
 
 ## BRICK-PS6 — Docs + uiUx ✅
@@ -80,6 +81,7 @@ Fait quand :
 - Sous-dossiers catégorie sur disque.
 - Nouveau schéma d’assemblage.
 - Dockview UIM.
+- Dossier prefabs configurable → [BRICK-PP](BRICK-PP.md).
 
 ---
 
@@ -90,3 +92,4 @@ Fait quand :
 | **PF** | Onglets + pose (stockage historique dans manuals) |
 | **KE** | Kits / assemblages dans manuals + checkpoint |
 | **PS** | Store `prefabs/` dédié |
+| **PP** | Chemin du store configurable |

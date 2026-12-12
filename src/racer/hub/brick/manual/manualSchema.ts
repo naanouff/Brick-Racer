@@ -303,9 +303,7 @@ function validateStepNode(
   const ops = s.ops;
   const hasOps = Array.isArray(ops) && ops.length > 0;
   const substeps = s.substeps;
-  const hasSubsteps = Array.isArray(substeps) && substeps.length > 0;
   const partsList = s.partsList;
-  const hasPartsList = Array.isArray(partsList) && partsList.length > 0;
 
   if (partsList !== undefined) {
     validatePartsListEntries(partsList, `${path}.partsList`, issues);
@@ -333,9 +331,7 @@ function validateStepNode(
     }
   }
 
-  if (!hasOps && !hasSubsteps && !hasPartsList) {
-    pushIssue(issues, `${path}.ops`, 'at least one op, nested substeps, or partsList');
-  }
+  // Empty step (no ops / substeps / partsList) is valid for editor drafts & empty lab boot.
 }
 
 function collectBrickOpsForEnvelope(

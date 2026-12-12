@@ -1,10 +1,11 @@
 /**
  * @file brickPrefabWrite.ts
- * @description Dev IPC: list / read / write brick-lab prefabs under prefabs/ (PS1).
+ * @description Dev IPC: list / read / write brick-lab prefabs under prefabs/ (PS1 + PP2).
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { defaultPrefabDir } from './brickLabPrefs';
 import type {
   ManualListResult,
   ManualReadResult,
@@ -13,8 +14,22 @@ import type {
 
 const STEM_RE = /^[a-z0-9-]+$/;
 
+/** Absolute override set from prefs; null = repo default. */
+let prefabDirOverride: string | null = null;
+
+export function setPrefabDirOverride(dir: string | null): void {
+  prefabDirOverride =
+    typeof dir === 'string' && dir.trim() && path.isAbsolute(dir.trim())
+      ? path.normalize(dir.trim())
+      : null;
+}
+
+export function getPrefabDir(): string {
+  return prefabDirOverride ?? defaultPrefabDir();
+}
+
 function prefabsDir(): string {
-  return path.join(__dirname, '../../src/racer/hub/brick/prefabs');
+  return getPrefabDir();
 }
 
 export function listBrickPrefabFiles(): ManualListResult {

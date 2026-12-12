@@ -196,6 +196,11 @@ export function editorStateToManual(state: EditorState): BrickManual {
   return manual;
 }
 
+/** Empty lab scene for brick-lab boot (no landmark / fountain by default). */
+export function emptyBrickLabManual(stem = 'untitled'): BrickManual {
+  return editorStateToManual(createEmptyEditorState(stem));
+}
+
 function ingestManualStep(
   step: ManualStep,
   ops: EditorBrickOp[]
