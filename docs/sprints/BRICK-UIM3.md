@@ -1,54 +1,48 @@
 # Sprint BRICK-UIM3 — Maquettes HTML thème `w3dts` (editor-ui)
 
-Découpage de [docs/plans/ui-editor-ui.md](../plans/ui-editor-ui.md). Livrable : retheme de [`docs/mocup/`](../mocup/) sur `@naanouff/w3dts-editor-ui` thème **`w3dts` pur**.
+**Statut : implémenté** (2026-12-12) — à reviewer / merger.  
+Découpage de [docs/plans/ui-editor-ui.md](../plans/ui-editor-ui.md).
 
-Objectif : nouveau **canon visuel** (tokens, chrome sombre, accent orange) **avant** la migration React atelier (Dockview) et [BRICK-UI1](BRICK-UI1.md). Pas de React, pas de `dockview`, pas de Tailwind dans ce sprint.
+Livrable : retheme de [`docs/mocup/`](../mocup/) sur `@naanouff/w3dts-editor-ui@0.0.3`, thème **`w3dts` pur**.
 
-Prérequis : editor-ui piné `0.0.3` (déjà en deps). UIM1 / UIM2 restent l’historique de structure ; UIM3 remplace leur look.
+Pas de React Dockview / Tailwind dans ce sprint. `pnpm test -- tests/uiUxRegression.test.ts` ; `pnpm check`.
 
-Branche prévue : suite de la branche UI / atelier en cours, ou `feature/ui-mocup-w3dts`. PR cible : `develop`.
+**Branche :** `feature/ui-mocup-w3dts`. **PR cible :** `develop`.
+
+Ordre : UIM3a → UIM3b → UIM3c → UIM3d.
 
 ---
 
-## UIM3a — Vendor tokens + sync
+## UIM3a — Vendor tokens + sync ✅
 
-Fait quand :
+- [x] Vendor `docs/mocup/css/vendor/{tokens,form-controls}.css`
+- [x] `pnpm mocup:sync-tokens` (`scripts/sync-editor-ui-mocup-tokens.mjs`)
+- [x] Test drift vendor ↔ package
+- [x] `layout.css` (`--ui-*`) ; HTML charge vendor + layout
 
-- Copie synchro de `node_modules/@naanouff/w3dts-editor-ui/dist/tokens.css` (et `form-controls.css` si besoin) sous `docs/mocup/css/vendor/`.
-- Script `scripts/sync-editor-ui-mocup-tokens.mjs` (ou équivalent) documenté.
-- Test : drift vendor ↔ package piné échoue si désynchro.
-- Constantes layout locales non-marque (`--ui-hud-margin`, etc.) hors fichier vendor.
+## UIM3b — Restyle écrans joueur ✅
 
-## UIM3b — Restyle écrans joueur
+- [x] `data-theme="w3dts"` ; plus Fredoka / Nunito
+- [x] `base.css` / `screens.css` sur tokens editor-ui ; aucun `--br-*` sous `docs/mocup/`
+- [x] Parcours / microcopy inchangés
 
-Fait quand :
+## UIM3c — Restyle atelier maquette ✅
 
-- `index.html` : `data-theme="w3dts"` ; plus de Fredoka / Nunito.
-- `base.css` / `screens.css` : surfaces `--color-surface-*`, texte `--color-text-*`, CTA `--theme-accent-color` ; aucun `--br-*`.
-- Parcours / `data-screen` / microcopy inchangés.
+- [x] `atelier.html` thème `w3dts` ; rail/drawer sombres via tokens
+- [x] Lien index conservé ; aucun `--br-*`
 
-## UIM3c — Restyle atelier maquette
+## UIM3d — Canon docs + runtime miroir + tests ✅
 
-Fait quand :
-
-- `atelier.html` même thème ; rail / drawer / footer sombres.
-- Lien depuis l’index conservé.
-- Zones de panneaux peuvent *imiter* un dock (visuel) sans lib dockview.
-
-## UIM3d — Canon docs + runtime miroir + tests
-
-Fait quand :
-
-- [ui-ux.md](../design/ui-ux.md) §2 réécrit (tokens editor-ui).
-- [`designTokens.ts`](../../src/renderer/ui/designTokens.ts) aligné ; accents `levelAccent` migrés.
-- [`uiUxRegression.test.ts`](../../tests/uiUxRegression.test.ts) vert ; anti-purple sur CSS auteur seulement.
-- [mocup/README.md](../mocup/README.md) pointe UIM3 + plan ui-editor-ui.
-- Note dans [BRICK-UI1.md](BRICK-UI1.md) : canon = UIM3 / thème `w3dts`.
+- [x] [ui-ux.md](../design/ui-ux.md) §2 tokens editor-ui
+- [x] [`designTokens.ts`](../../src/renderer/ui/designTokens.ts) `W3DTS_COLOR_TOKENS`
+- [x] `levelAccent` → `--theme-*` / `--color-type-*`
+- [x] `atelier.css` :root w3dts + alias `--br-*` legacy React
+- [x] Anti-purple sur CSS auteur seulement
+- [x] Regression verte
 
 ---
 
 ## Hors de ce sprint
 
-- React `AtelierShell` → `EditorDock` (lot 2 du plan).
-- Coque joueur React (UI1).
-- Commit / PR sans demande explicite.
+- React `AtelierShell` → `EditorDock` (lot 2).
+- Coque joueur React ([BRICK-UI1](BRICK-UI1.md)).

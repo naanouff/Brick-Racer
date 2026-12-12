@@ -1,40 +1,36 @@
 /**
  * @file designTokens.ts
- * @description Canon machine des tokens UI — docs/design/ui-ux.md §2.
- * Les CSS (`docs/mocup/css/tokens.css`, `atelier.css`) doivent rester alignés.
+ * @description Canon machine UI — editor-ui thème `w3dts` (docs/plans/ui-editor-ui.md, UIM3).
  */
 
-/** Couleurs §2 (hex canon uppercase, comparaison en lower). */
-export const BR_COLOR_TOKENS = {
-  'plaza-pastel': '#F7B8C9',
-  'garage-oil': '#E87A3A',
-  'beach-mint': '#5ECFBF',
-  'billboard-magenta': '#D946A8',
-  'stud-yellow': '#F5C518',
-  ink: '#1A1520',
-  paper: '#FFF6EC',
-  asphalt: '#2B3040',
-  danger: '#E23D3D',
-  safe: '#3BB273',
+/** Tokens couleur critiques (valeurs thème `w3dts` / defaults editor-ui). */
+export const W3DTS_COLOR_TOKENS = {
+  'theme-accent-color': '#EE7B18',
+  'theme-accent-color-hover': '#FFAC2A',
+  'theme-accent-secondary': '#2B527B',
+  'color-background-page': '#121820',
+  'color-text-primary': '#F5F5F7',
+  'color-text-secondary': '#A1A1A6',
+  'color-surface-elevated': 'rgba(28, 40, 56, 0.94)',
 } as const;
 
-export type BrColorToken = keyof typeof BR_COLOR_TOKENS;
+export type W3dtsColorToken = keyof typeof W3DTS_COLOR_TOKENS;
 
-/** Tokens non-couleur exigés par la bible écrans / mocup. */
-export const BR_LAYOUT_TOKENS = {
-  scrim: 'rgb(26 21 32 / 55%)',
-  'scrim-heavy': 'rgb(26 21 32 / 72%)',
-  radius: '6px',
-  border: '4px',
+/** Layout mocup (`docs/mocup/css/layout.css`). */
+export const UI_LAYOUT_TOKENS = {
   'hud-margin': '48px',
+  radius: '6px',
+  border: '1px',
+  scrim: 'rgb(18 24 32 / 55%)',
+  'scrim-heavy': 'rgb(18 24 32 / 72%)',
 } as const;
 
-export const BR_FONT_TOKENS = {
-  display: 'Fredoka',
-  body: 'Nunito Sans',
+export const UI_FONT_TOKENS = {
+  ui: 'Inter',
+  mono: 'JetBrains Mono',
 } as const;
 
-/** Écrans joueur (`data-screen`) — UIM1 / ui-ux §3. */
+/** Écrans joueur (`data-screen`) — UIM1 structure / ui-ux §3. */
 export const MOCUP_PLAYER_SCREENS = [
   'title',
   'loading',
@@ -57,7 +53,7 @@ export const MOCUP_MICROCOPY_SNIPPETS = [
   'Même la médiocrité a droit à un break',
 ] as const;
 
-/** Palettes / motifs refusés (ui-ux anti-patterns). */
+/** Palettes / motifs refusés dans CSS auteur (pas le vendor editor-ui). */
 export const UI_ANTIPATTERN_HEX = [
   '#7c3aed',
   '#8b5cf6',

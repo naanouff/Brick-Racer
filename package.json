@@ -22,7 +22,8 @@
     "catalog:promote-set": "node scripts/catalog/promote_set_bom.mjs",
     "ldraw:bake": "node scripts/ldraw/bake_cache.mjs",
     "brick:layers": "node scripts/brick/layers-to-manual.mjs",
-    "mcp:brick-lab": "node src/mcp/brickLabServer.mjs"
+    "mcp:brick-lab": "node src/mcp/brickLabServer.mjs",
+    "mocup:sync-tokens": "node scripts/sync-editor-ui-mocup-tokens.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

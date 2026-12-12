@@ -70,18 +70,17 @@ Déjà dans le code (au-delà de la note 0.1.0) :
 | **BW1 + BC1 + CL1–CL5** | Rendu brick, catalogue curated (~79 pièces dans `parts.json`), catalog-lab, géométrie LDraw, plastique, UV, cache disque. CL documentés comme implémentés. |
 | **MF1 + MF2** | Minifig GPROC puis Bolt en pièces LDraw. Modules et tests présents ; sprints non cochés. |
 | **DC1–DC4** | Couches, brickify, pad, gate, tour. Cochés. |
-| **UIM1 / UIM2** | Maquettes HTML joueur et Atelier. Cochées. L’Atelier React est dans l’app ; la coque joueur React (UI1) n’existe pas (`src/renderer/` n’a pas de dossier `ui/`). |
+| **UIM1 / UIM2** | Maquettes HTML joueur et Atelier (structure). Cochées. Look encore `--br-*` jusqu’à UIM3. |
+| **UIM3** | Retheme mocup → editor-ui `w3dts`. **Implémenté** sur `feature/ui-mocup-w3dts` — [BRICK-UIM3](../sprints/BRICK-UIM3.md) · [ui-editor-ui.md](ui-editor-ui.md). |
 
-Frontière actuelle : **[BRICK-FC](../sprints/BRICK-FC.md)** façades livrées. **[BRICK-LT](../sprints/BRICK-LT.md)** outils OK. **[BRICK-HV](../sprints/BRICK-HV.md)** + **[BRICK-PF](../sprints/BRICK-PF.md)** (volets, hiérarchie, onglets Catalogue / Prefab) sur `feature/brick-lab-hierarchy` — code prêt, commits à la demande. Suite agent : **[BRICK-BA](../sprints/BRICK-BA.md)** ([brick-lab-agent.md](brick-lab-agent.md)). Évaluation lecteur de notice : **[BRICK-NE](../sprints/BRICK-NE.md)** ([brick-lab-notice-reader.md](brick-lab-notice-reader.md)). Prédécoupe du PDF : [brick-lab-notice-layout.md](brick-lab-notice-layout.md). Sélection catalogue : **[BRICK-CG](../sprints/BRICK-CG.md)** en code (`find_parts`), pas encore commité. Suite rendu matière : **[BRICK-MT](../sprints/BRICK-MT.md)** ([brick-materials.md](brick-materials.md)). Autre suite contenu : playtest overlay ±1 stud ; spawn mesh sur `city-test` ; ED7 fontaine.
+Frontière actuelle : **[BRICK-UIM3](../sprints/BRICK-UIM3.md)** prêt à PR ; suite React atelier = Dockview (lot 2). Hierarchy / stud grid / w3dts npm stack mergés (`develop` via #12). Suite agent : **[BRICK-BA](../sprints/BRICK-BA.md)**. Matériaux : **[BRICK-MT](../sprints/BRICK-MT.md)**.
 
 Pas commencé :
 
 - **[MT](../sprints/BRICK-MT.md)** — matériaux / palette officielle / stickers (plan [brick-materials.md](brick-materials.md)).
 - **[BA](../sprints/BRICK-BA.md)** — agent constructeur MCP lot 2 + skill/subagent (plan [brick-lab-agent.md](brick-lab-agent.md)).
-- **[GS](../sprints/BRICK-GS.md)** — grille de studs visible, rayon sur le plan de pose, fantôme sans tenon (plan [brick-lab-stud-grid.md](brick-lab-stud-grid.md)).
-- **[SS](../sprints/BRICK-SS.md)** — pose sur les tenons de flanc, témoin `22885` (plan [brick-lab-side-studs.md](brick-lab-side-studs.md)).
 - **P1 / [BRICK-B3](../sprints/BRICK-B3.md)** — 3 tours, checkpoints, 3 IA, items, finish. `SessionFlow` le dit explicitement.
-- **[UI1](../sprints/BRICK-UI1.md)** — écrans joueur React (titre, HUD course, hub, garage). Seulement les maquettes HTML.
+- **[UI1](../sprints/BRICK-UI1.md)** — écrans joueur React ; calqué sur canon UIM3 (après retheme mocup).
 - **P2** — vraie Lego City (pads, POI, PNJ). `city-test` reste un blockout.
 - **P3–P5** — garage, boutique, moto/avion comme véhicules produit, multi 2–4. Docs seulement.
 
@@ -94,4 +93,4 @@ Pas commencé :
 
 ## Lecture courte
 
-Le workspace est un **atelier de prototypage jouable**, pas encore le jeu de la roadmap. On conduit sur un ovale et un hub blockout, on prévisualise le catalogue et la minifig, on author des décors brick. La prochaine marche produit côté gameplay serait P1 (boucle course). Côté rendu matière : [BRICK-MT](../sprints/BRICK-MT.md) (palette officielle + stickers). Côté agent : [BRICK-BA](../sprints/BRICK-BA.md). Côté sélection catalogue : [BRICK-CG](../sprints/BRICK-CG.md). Côté pose brick-lab : [BRICK-GS](../sprints/BRICK-GS.md) (grille + accroche) puis [BRICK-SS](../sprints/BRICK-SS.md) (tenons de flanc).
+Le workspace est un **atelier de prototypage jouable**, pas encore le jeu de la roadmap. Frontière UI : [BRICK-UIM3](../sprints/BRICK-UIM3.md) (retheme mocup `w3dts`). Gameplay suivant : P1. Agent : [BRICK-BA](../sprints/BRICK-BA.md). Matériaux : [BRICK-MT](../sprints/BRICK-MT.md).

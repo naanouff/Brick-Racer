@@ -111,16 +111,30 @@ body,
   line-height: 1.45;
 }
 
-/* —— Catalog lab browser (CL1) — Atelier design system —— */
+/* —— Catalog lab browser (CL1) — editor-ui w3dts —— */
 .br-catalog {
-  --br-paper: #fff6ec;
-  --br-ink: #1a1520;
-  --br-garage: #e87a3a;
-  --br-stud-yellow: #f5c518;
-  --br-garage-oil: #e87a3a;
   --br-radius: 6px;
-  --br-font-display: 'Fredoka', 'Nunito', system-ui, sans-serif;
-  --br-font-body: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  --theme-accent-color: #ee7b18;
+  --color-background-page: #121820;
+  --color-text-primary: #f5f5f7;
+  --color-text-secondary: #a1a1a6;
+  --color-text-tertiary: #6e6e73;
+  --color-surface-elevated: #1c2838;
+  --color-surface-input: #161e28;
+  --color-surface-hover: rgba(255, 255, 255, 0.08);
+  --color-surface-active: rgba(238, 123, 24, 0.2);
+  --color-border-default: rgba(255, 255, 255, 0.1);
+  --color-scrollbar-track: rgba(0, 0, 0, 0.25);
+  --color-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --color-scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
+  --font-family-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --br-paper: var(--color-surface-elevated);
+  --br-ink: var(--color-text-primary);
+  --br-garage: var(--theme-accent-color);
+  --br-stud-yellow: var(--theme-accent-color);
+  --br-garage-oil: var(--theme-accent-color);
+  --br-font-display: var(--font-family-ui);
+  --br-font-body: var(--font-family-ui);
   position: absolute;
   top: 1rem;
   right: 1rem;
@@ -130,11 +144,11 @@ body,
   flex-direction: column;
   gap: 0.55rem;
   padding: 0.7rem 0.75rem;
-  background: var(--br-paper);
-  color: var(--br-ink);
-  border: 4px solid var(--br-ink);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--br-radius);
-  font-family: var(--br-font-body);
+  font-family: var(--font-family-ui);
   pointer-events: auto;
   z-index: 2;
 }
@@ -162,21 +176,34 @@ body,
 
 .br-catalog__list {
   overflow: auto;
-  border: 2px solid rgb(26 21 32 / 18%);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--br-radius);
-  background: #fff;
-  box-shadow: 2px 2px 0 rgb(26 21 32 / 8%);
+  background: var(--color-surface-input);
+  box-shadow: none;
   scrollbar-width: thin;
-  scrollbar-color: rgb(26 21 32 / 35%) transparent;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
 }
 
 .br-catalog__list::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+  height: 10px;
+}
+
+.br-catalog__list::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--color-scrollbar-track, transparent);
 }
 
 .br-catalog__list::-webkit-scrollbar-thumb {
-  background: rgb(26 21 32 / 28%);
-  border-radius: 4px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--color-scrollbar-thumb, rgba(0, 0, 0, 0.28));
+  background-clip: padding-box;
+}
+
+.br-catalog__list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-thumb-hover, rgba(0, 0, 0, 0.4));
+  background-clip: padding-box;
 }
 
 .br-catalog__row {
@@ -209,14 +236,14 @@ body,
 }
 
 .br-catalog__row:hover {
-  border-color: rgb(26 21 32 / 18%);
-  background: rgb(232 122 58 / 10%);
+  border-color: var(--color-border-default);
+  background: var(--color-surface-hover);
 }
 
 .br-catalog__row--active {
-  border-color: var(--br-stud-yellow);
-  background: #fff8d6;
-  box-shadow: 1px 1px 0 rgb(245 197 24 / 35%);
+  border-color: var(--theme-accent-color);
+  background: var(--color-surface-active);
+  box-shadow: none;
 }
 
 .br-catalog__id {
