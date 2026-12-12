@@ -2,13 +2,13 @@
 
 Découpage de [docs/design/ui-ux.md](../design/ui-ux.md). Réfs : [tone.md](../design/tone.md), [gdd.md](../design/gdd.md) §16–17, [test-slice.md](../design/test-slice.md).
 
-Objectif : remplacer le placeholder titre dans `src/renderer` par une **coque UI** (machine d’états + écrans React) fidèle aux **maquettes HTML** ([docs/mocup/](../mocup/) · [BRICK-UIM1](BRICK-UIM1.md)) — tokens, layouts, microcopy. Les écrans course/hub/garage peuvent tourner en **données mock** tant que P1–P3 host ne publient pas les events.
+Objectif : remplacer le placeholder titre dans `src/renderer` par une **coque UI** (machine d’états + écrans React) fidèle aux **maquettes HTML** ([docs/mocup/](../mocup/) · [BRICK-UIM3](BRICK-UIM3.md)) — tokens **editor-ui thème `w3dts`**, layouts, microcopy. Les écrans course/hub/garage peuvent tourner en **données mock** tant que P1–P3 host ne publient pas les events. **Pas de Dockview** sur la coque joueur (overlays uniquement) — voir [ui-editor-ui.md](../plans/ui-editor-ui.md).
 
 Ordre : UI1a → UI1b → UI1c → UI1d → UI1e → UI1f. Chaque ticket de code se termine par `pnpm test` et `pnpm check`. Aucun commit sans demande.
 
 Branche prévue : `feature/ui-shell` depuis `develop`. PR cible : `develop`.
 
-Prérequis : maquettes [BRICK-UIM1](BRICK-UIM1.md) reviewées (ou accord de paralléliser). Soft : coque Electron (B1) OK ; host kart (B2) **non bloquant** pour les stubs UI (canvas peut rester sous les overlays).
+Prérequis : retheme maquettes [BRICK-UIM3](BRICK-UIM3.md) (canon `w3dts`) reviewé ; UIM1 = structure historique. Soft : coque Electron (B1) OK ; host kart (B2) **non bloquant** pour les stubs UI (canvas peut rester sous les overlays).
 
 ---
 
@@ -22,8 +22,8 @@ Fichiers cibles (indicatif) :
 
 Fait quand :
 
-- Tokens CSS (`--br-*`) alignés [ui-ux.md](../design/ui-ux.md) §2.
-- Police display + body chargées (ou link fonts) ; plus de stack « Segoe only » pour les titres.
+- Tokens CSS editor-ui (`--theme-*` / `--color-*`, `data-theme="w3dts"`) alignés [ui-ux.md](../design/ui-ux.md) §2 et [ui-editor-ui.md](../plans/ui-editor-ui.md).
+- Typo alignée editor-ui (stack système UI) ; plus de Fredoka / Nunito / `--br-*`.
 - Machine d’états UI : au minimum `title` | `loading` | `hub` | `race` | `race_countdown` | `race_pause` | `race_results` | `garage` | `shop` | `settings`.
 - Canvas reste visible sous les overlays (pointer-events corrects).
 

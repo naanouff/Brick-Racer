@@ -8,7 +8,7 @@ Séquence : **course jouable d’abord**, puis **Lego City hub**, puis **custom*
 | Phase | Contenu | Doc / sprint |
 | ----- | ------- | ------------ |
 | **P0** | Host kart jouable (SceneDD + raycast) | [lego-kart-host.md](lego-kart-host.md) · [BRICK-B2](../sprints/BRICK-B2.md) |
-| **UI** | Maquettes HTML puis coque React (tokens, HUD) — parallèle P0/P1. Atelier dev = maquette HTML à part | [ui-ux.md](../design/ui-ux.md) · [dev-atelier.md](dev-atelier.md) · [mocup/](../mocup/) · [BRICK-UIM1](../sprints/BRICK-UIM1.md) → [BRICK-UI1](../sprints/BRICK-UI1.md) · [BRICK-UIM2](../sprints/BRICK-UIM2.md) |
+| **UI** | Maquettes HTML puis coque React — thème `@naanouff/w3dts-editor-ui` (`w3dts`). Atelier React → Dockview après UIM3 | [ui-editor-ui.md](ui-editor-ui.md) · [ui-ux.md](../design/ui-ux.md) · [mocup/](../mocup/) · [BRICK-UIM1](../sprints/BRICK-UIM1.md) · [BRICK-UIM2](../sprints/BRICK-UIM2.md) · [BRICK-UIM3](../sprints/BRICK-UIM3.md) → [BRICK-UI1](../sprints/BRICK-UI1.md) |
 | **BO1** | Blockout `race-test` + `city-test` (TS levels) | [test-slice-blockout.md](test-slice-blockout.md) · [BRICK-BO1](../sprints/BRICK-BO1.md) |
 | **P1** | Boucle course solo minimale (1 piste, règles de base) + binding HUD | [BRICK-B3](../sprints/BRICK-B3.md) · consomme UI1c · après BO1 |
 | **H1** | Hub blockout : descendre, marcher (minifig), changer kart / moto / avion sur `city-test` | [hub-on-foot.md](hub-on-foot.md) · [BRICK-H1](../sprints/BRICK-H1.md) · après BO1 + MF1 |

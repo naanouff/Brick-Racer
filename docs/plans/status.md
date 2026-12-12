@@ -8,9 +8,9 @@ Vision : [../design/vision.md](../design/vision.md). Roadmap : [roadmap.md](road
 
 ## Stack et layout
 
-- **Electron 35 + React 19 + TypeScript**, bundlé par electron-vite. WebGPU obligatoire (D3D12 sous Windows). Pas de build web.
-- Moteur **W3DTS** (`@naanouff/w3dts-*`). Plusieurs paquets (scripts, gproc, physics, input) sont aliasés vers un checkout sibling du monorepo — voir [../build.md](../build.md).
-- **Pas de SceneDD.** Un level = un module TypeScript sous [`src/racer/levels/`](../../src/racer/levels/). UI React = overlay sur le canvas.
+- **Electron 45 + React 19 + TypeScript**, bundlé par electron-vite. WebGPU obligatoire (D3D12 sous Windows). Pas de build web.
+- Moteur **W3DTS** (`@naanouff/w3dts-*`) en paquets npm pinés (plus d’alias mono) — voir [../build.md](../build.md). gproc preview MeshMaps : `0.2.9-preview.sha238616b`.
+- **Pas de SceneDD.** Un level = un module TypeScript sous [`src/racer/levels/`](../../src/racer/levels/). UI React = overlay atelier aujourd’hui ; migration editor-ui / Dockview planifiée — [ui-editor-ui.md](ui-editor-ui.md) · [BRICK-UIM3](../sprints/BRICK-UIM3.md).
 - pnpm 10. Scripts : `dev`, `check`, `test` (Vitest, ~47 fichiers), `dist` (NSIS Windows). CI : [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) (`pnpm check` + `pnpm test` + politique semver).
 - Données locales gitignorées : `data/ldraw/`, `data/ldraw-cache/`, `data/rebrickable/`.
 
